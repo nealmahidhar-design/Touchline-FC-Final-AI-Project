@@ -920,21 +920,21 @@ A CI grep fails the build on any match of: `border-radius:(?!0)`, `gradient\(`, 
 
 ### 15.3 Migration checklist
 
-- [ ] Load `data/nations.json`. Rename `PEN` → `NATIONS`, `S.pen` → `S.nation`, `pen()` → `nation()`. Remove the `' Peninsula'` replaces.
-- [ ] Delete `genClubNames`, `prefixes` and `suffixes`; `clubPool(n, t)` reads JSON. `buildLeague` takes `leagueSize − 1` others (15 or 19).
-- [ ] `shortName()` → use `club.code`.
-- [ ] Onboarding: add Currency → Nation → Hometown (three starters) before Manager. `S.currency`, `S.clubId` = the starter's id. Remove "Touchline FC" as a club name everywhere, including the canvas boards.
+- [x] Load `data/nations.json`. Rename `PEN` → `NATIONS`, `S.pen` → `S.nation`, `pen()` → `nation()`. Remove the `' Peninsula'` replaces.
+- [x] Delete `genClubNames`, `prefixes` and `suffixes`; `clubPool(n, t)` reads JSON. `buildLeague` takes `leagueSize − 1` others (15 or 19).
+- [x] `shortName()` → use `club.code`.
+- [x] Onboarding: add Currency → Nation → Hometown (three starters) before Manager. `S.currency`, `S.clubId` = the starter's id. Remove "Touchline FC" as a club name everywhere, including the canvas boards. *(Done in the game; the canvas boards in `files/` still say "Touchline FC" and get rebuilt in step 3.)*
 - [ ] `applyPalette` on career start and on club change; nation color on `--nation`.
 - [ ] Tokens per §15.1. Remove `data-tier` color blocks (~lines 236–239, 304–307, 720–723) and add tier marks.
 - [ ] Fonts per §4. Sweep radius, gradients and blurred shadows (§15.2). Pitch, tokens and rings become SVG.
 - [ ] Motion: remove flash frames and invert frames; add pulse and wipe; apply flash limits; tap-to-skip; Quick chances.
 - [ ] Shot: swipe adapter emits `ShotInput` with `grade` from the power band. Add `g`, `OFF_FRAME_P`, `res.xg`, `res.deflected`, the 8.6b presentation and `DEFLECTED IN!`. Charge scheme and timing ring go behind settings. Swipe-only tutorial. Compact shot card. Remove any streak stat bonus.
 - [ ] Scouting: three ratings per scout, a scouting allocation bar, report generation per §9.3, styles on AI clubs, countermeasures into `strength()` / `chanceBase()`, and a Pre-match screen.
-- [ ] Calendar: replace `WEEKS` with the JSON calendar, Advance / Sim to next event, a Calendar screen, Colombia's two-tournament format with cuadrangulares, and per-nation promotion and relegation.
-- [ ] Money: `fmtM` / `fmtW` use `S.currency.symbol`.
-- [ ] Korean name order and `M.J. KIM` shirt names.
+- [ ] Calendar: replace `WEEKS` with the JSON calendar, Advance / Sim to next event, a Calendar screen, Colombia's two-tournament format with cuadrangulares, and per-nation promotion and relegation. Starter ground traits (§11.3) take effect here too: most are tied to months.
+- [x] Money: `fmtM` / `fmtW` use `S.currency.symbol`.
+- [x] Korean name order and `M.J. KIM` shirt names.
 - [ ] Accessibility per §13; axe-core in CI.
-- [ ] Saves: bump the `Store` version. Old saves start a new career.
+- [x] Saves: bump the `Store` version. Old saves start a new career.
 
 ---
 

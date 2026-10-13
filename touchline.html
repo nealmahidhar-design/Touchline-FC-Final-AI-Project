@@ -789,8 +789,9 @@ const TL = (() => {
   // loadWorld() runs once at boot, before any career exists. Runtime-only conveniences:
   // n.tiers / n.tierNotes become arrays of names / notes (n.tierInfo keeps the full objects), n.towns lists every town.
   const C = (name, c1, c2, motto, shape) => ({ name, c1, c2, motto: motto || '', shape: shape || 'shield' });
-  const NATIONS = {};
+  const NATIONS = {}, CURRENCIES = [];
   function loadWorld(doc) {
+    CURRENCIES.splice(0, CURRENCIES.length, ...doc.currencies);
     for (const [id, n] of Object.entries(doc.nations)) {
       n.tierInfo = n.tiers;
       n.tiers = n.tiers.map(t => t.name);
@@ -801,6 +802,14 @@ const TL = (() => {
   }
   const PERS = ['Leader', 'Grafter', 'Showman', 'Joker', 'Professional', 'Hothead', 'Quiet type', 'Dreamer'];
   function clubInfo(c) { return { ...C(c.name, c.kit[0], c.kit[1], '', c.crest), code: c.code, town: c.town, hook: c.hook, wid: c.id }; }
+  // the three hand-built hometowns a career can start in (DESIGN.md §11.3)
+  function starters(nationId) {
+    const n = NATIONS[nationId];
+    return n.starters.map(id => {
+      const c = n.clubs.find(x => x.id === id), rival = c.starter.rival && n.clubs.find(x => x.id === c.starter.rival);
+      return { ...clubInfo(c), region: c.region, starter: c.starter, rivalName: rival ? rival.name : null };
+    });
+  }
   function clubPool(nationId, tier) { return NATIONS[nationId].clubs.filter(c => c.tier === tier).map(clubInfo); }
   function leagueSize(nationId) { return NATIONS[nationId || S.nation].leagueSize; }
   // the league and season shape follow the league size: 16 clubs = 30 matchdays, 20 clubs = 38
@@ -923,7 +932,9 @@ const TL = (() => {
     clubs.push(userClub);
     if (tier === 3 && S.stars) S.stars.forEach(st => { const c = clubs.find(x => x.name === st.club && x.id !== userClub.id); if (!c) return; const p = genPlayer(st.ovr, st.pos, st.age); let g = 0; while (ovr(p) < st.ovr && g++ < 60) p.a = p.a.map((v, i) => Math.min(97, v + (W[st.pos][i] > .1 ? 1 : 0))); p.n = initials(st.fn) + ' ' + st.ln; p.fn = st.fn; p.nick = st.nick; p.star = true; p.pot = Math.max(p.pot, ovr(p)); p.club = c.id; p.con = 3; p.wage = wageFor(p); c.players.push(p); });
     const table = {}; clubs.forEach(c => table[c.id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] });
-    const rival = pick(clubs.filter(c => c.id !== userClub.id)).id;
+    const fixed = userClub.rivalWid && clubs.find(c => c.wid === userClub.rivalWid);
+    // rivalWid: a world id = fixed derby; null = a starter with no rival (Røros); undefined = pick one
+    const rival = fixed ? fixed.id : userClub.rivalWid === null ? null : pick(clubs.filter(c => c.id !== userClub.id)).id;
     return { tier, clubs, fixtures: fixtures(shuffle(clubs.map(c => c.id))), table, rival };
   }
   function clubById(id) { return S.league.clubs.find(c => c.id === id); }
@@ -1370,16 +1381,16 @@ const TL = (() => {
   // ---------- career setup ----------
   function begin(opts) {
     setSeed(Date.now() % 1e9);
-    S = { v: 3, nextId: 1, nation: opts.nation, season: 1, history: [], shortlist: [], negotiations: {}, offers: [], prospects: [], seen: {} };
+    S = { v: 3, nextId: 1, nation: opts.nation, currency: { ...(CURRENCIES.find(c => c.code === opts.currency) || CURRENCIES[0]) }, season: 1, history: [], shortlist: [], negotiations: {}, offers: [], prospects: [], seen: {} };
     S.coach = { name: opts.name || 'The Gaffer', born: opts.born || '', age: opts.age || 34, look: opts.look || {}, stats: { tactics: 2, manage: 2, youth: 2, negotiate: 2 }, rep: 4, xp: 0, level: 1, pendingLevel: 0 };
     // flashback club & position
     const highTier = pick([2, 3]);
     const fbClub = pick(clubPool(S.nation, highTier));
     S.coach.flash = { club: fbClub.name, kit: fbClub.c1, kit2: fbClub.c2, tier: highTier, pos: pick(['winger', 'striker', 'midfielder', 'centre-back']), year: 2026 - (S.coach.age - 27) };
     makeStars();
-    // three club options, all 2 stars
-    const pool = shuffle(clubPool(S.nation, 0));
-    S.options = pool.slice(0, 3).map(info => ({ ...info }));
+    // the hometown the player picked (one of the nation's three starters)
+    const home = starters(S.nation).find(x => x.wid === opts.hometown) || starters(S.nation)[0];
+    S.options = [home];
     return S;
   }
   function makeStars() { const n = nation(), clubName = id => (n.clubs.find(c => c.id === id) || {}).name; S.stars = n.stars.map((s, i) => ({ id: 's' + i, fn: s.first, ln: s.last, nick: s.nick, pos: s.pos, ovr: s.ovr, age: s.age, club: clubName(s.club) })); }
@@ -1387,6 +1398,7 @@ const TL = (() => {
   function chooseClub(idx) {
     const info = S.options[idx];
     const uc = newClub(info, 0, 0);
+    if (info.starter) { uc.palette = info.starter.palette; uc.ground = info.starter.ground; uc.rivalWid = info.starter.rival; uc.board = info.starter.board; }
     // force a two-star squad
     let guard = 0;
     while (guard++ < 30) { const s = stars(uc, autoLineup(uc, '4-3-3')); if (s === 2) break; const d = s > 2 ? -1 : 1; uc.players.forEach(p => { p.a = p.a.map(v => clamp(v + d, 15, 97)); }); }
@@ -1887,8 +1899,10 @@ const TL = (() => {
   }
 
   // ---------- helpers ----------
-  function fmtM(v) { if (v >= 1) return '€' + (Math.round(v * 10) / 10).toFixed(1) + 'M'; const k = v * 1000; return '€' + (k >= 10 ? Math.round(k) : (Math.round(k * 10) / 10)) + 'K'; }
-  function fmtW(v) { return v >= 1000 ? '€' + (Math.round(v / 100) / 10).toString().replace(/\.0$/, '') + 'K' : '€' + Math.round(v); }
+  const money = () => (S && S.currency && S.currency.symbol) || '€';
+  function setCurrency(code) { const c = CURRENCIES.find(x => x.code === code); if (c && S) S.currency = { ...c }; }
+  function fmtM(v) { if (v >= 1) return money() + (Math.round(v * 10) / 10).toFixed(1) + 'M'; const k = v * 1000; return money() + (k >= 10 ? Math.round(k) : (Math.round(k * 10) / 10)) + 'K'; }
+  function fmtW(v) { return v >= 1000 ? money() + (Math.round(v / 100) / 10).toString().replace(/\.0$/, '') + 'K' : money() + Math.round(v); }
   function ord(n) { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   const TITLES = [[0, 'Nobody'], [10, 'Local name'], [20, 'Mud legend'], [35, 'Rising coach'], [50, 'Respected'], [65, 'Renowned'], [80, 'Elite']];
   function nextTitle(r) { return TITLES.find(t => t[0] > r) || null; }
@@ -1897,7 +1911,7 @@ const TL = (() => {
 
   return {
     get S() { return S; }, set S(v) { S = v; },
-    get WEEKS() { return weeks(); }, NATIONS, loadWorld, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
+    get WEEKS() { return weeks(); }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
     standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
@@ -2241,7 +2255,7 @@ function moneySplit() {
   <div class="split2"><span style="width:${(pool - v) / pool * 100}%;background:var(--teal)">${(pool - v) / pool > .18 ? 'Transfers ' + fmtM(tb) : ''}</span><span style="width:${v / pool * 100}%;background:var(--pink)">${v / pool > .18 ? 'Wages ' + fmtW(wr) + '/wk' : ''}</span></div>
   <input id="split" class="slider" type="range" min="0" max="${pool}" step="${Math.max(1, Math.round(pool / 100))}" value="${v}" aria-label="Money for wages">
   <div class="moodline" style="font:700 13px/1.3 Archivo,sans-serif"><span>Buy players: <b>${fmtM(tb)}</b></span><span>Pay players: <b>${fmtW(wr)}/wk</b></span></div>
-  <div class="hint">Every €40K of transfer money pays €1K a week in wages.</div>${U.splitV != null && U.splitV !== Math.round(roomK) ? `<button class="btn primary" style="width:100%;margin-top:8px" data-act="splitok">Lock it in</button>` : ''}</div>`;
+  <div class="hint">Every ${fmtM(.04)} of transfer money pays ${fmtW(1000)} a week in wages.</div>${U.splitV != null && U.splitV !== Math.round(roomK) ? `<button class="btn primary" style="width:100%;margin-top:8px" data-act="splitok">Lock it in</button>` : ''}</div>`;
 }
 function boardCard() {
   const gs = (S.board && S.board.goals) || []; if (!gs.length) return '';
@@ -2622,41 +2636,55 @@ function render() {
 function restoreFocus(id, pos) { if (!id) return; const el = document.getElementById(id); if (el) { el.focus(); if (pos != null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch (e) {} } }
 
 // ---------- onboarding ----------
-function stepsBar(n) { return `<div class="steps" aria-label="Step ${n} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function stepsBar(n) { return `<div class="steps" aria-label="Step ${n} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function draft() { return U.draft || (U.draft = { currency: 'EUR', nation: 'norway', hometown: null, name: '', born: '', age: 34, look: { skin: 1, hairC: 0, hair: 'short', beard: 'stubble', jacket: '#2F5BFF' } }); }
 function onboarding() {
   const st = S ? (S.onb || 'flashback') : U.step;
   if (st === 'title') return `<div class="title-screen"><div class="mud tierband" style="padding:28px 22px"><div class="label" style="color:rgba(255,255,255,.8)">A coaching career game</div><div class="display big-t" style="margin-top:8px">Touchline</div><p style="margin:12px 0 0;font:700 17px/1.4 Archivo,sans-serif">Start in the mud. Coach your way to the summit.</p></div>
-    <button class="btn primary big" data-act="go" data-arg="nation">New career</button><p class="muted" style="text-align:center;margin:0;font-size:13px">One save slot. Everything saves automatically.</p></div>`;
+    <button class="btn primary big" data-act="go" data-arg="currency">New career</button><p class="muted" style="text-align:center;margin:0;font-size:13px">One save slot. Everything saves automatically.</p></div>`;
+  if (st === 'currency') {
+    const d = draft();
+    return `<div class="onb">${stepsBar(1)}<div><div class="display" style="font-size:36px">Pick a currency</div><p class="muted" style="margin:6px 0 0">Every fee and wage shows in this. You can change it later on the Career page.</p></div>
+    <div class="list">${TL.CURRENCIES.map(c => `<button class="optcard${d.currency === c.code ? ' on' : ''}" data-act="currency" data-arg="${c.code}" aria-pressed="${d.currency === c.code}"><div class="hd"><div class="display" style="font-size:44px;width:56px;text-align:center">${esc(c.symbol)}</div><div><b>${esc(c.name)}</b><div class="muted" style="font:600 13px/1.4 Archivo,sans-serif">Budget ${esc(c.symbol)}6.8M · wages ${esc(c.symbol)}18K/wk</div></div></div></button>`).join('')}</div>
+    <button class="btn primary big" data-act="go" data-arg="nation">Continue</button></div>`;
+  }
   if (st === 'nation') {
-    const d = U.draft || (U.draft = { nation: 'norway', name: '', born: '', age: 34, look: { skin: 1, hairC: 0, hair: 'short', beard: 'stubble', jacket: '#2F5BFF' } });
-    return `<div class="onb">${stepsBar(1)}<div><div class="display" style="font-size:36px">Pick a nation</div><p class="muted" style="margin:6px 0 0">This is where your career starts, at the very bottom.</p></div>
+    const d = draft();
+    return `<div class="onb">${stepsBar(2)}<div><div class="display" style="font-size:36px">Pick a nation</div><p class="muted" style="margin:6px 0 0">This is where your career starts, at the very bottom.</p></div>
     <div class="list">${Object.values(TL.NATIONS).map(P => `<button class="pencard${d.nation === P.id ? ' on' : ''}" data-act="nation" data-arg="${P.id}" aria-pressed="${d.nation === P.id}">${nationTile(P)}<div><b>${esc(P.name)}</b><p>${esc(P.blurb)}</p><div class="tierchips">${P.tiers.map(t => `<span>${t}</span>`).join('')}</div></div></button>`).join('')}</div>
-    <button class="btn primary big" data-act="go" data-arg="manager">Continue</button></div>`;
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="btn" data-act="go" data-arg="currency">Back</button><button class="btn primary big" data-act="go" data-arg="hometown">Continue</button></div></div>`;
+  }
+  if (st === 'hometown') {
+    const d = draft(), P = TL.NATIONS[d.nation], opts = TL.starters(d.nation), cur = d.hometown || opts[0].wid;
+    const sw = (hex, name) => `<span style="display:inline-flex;align-items:center;gap:6px;font:600 12px/1 Archivo,sans-serif"><i style="display:inline-block;width:18px;height:18px;background:${hex};border:1px solid rgba(0,0,0,.25)"></i>${esc(name)}</span>`;
+    return `<div class="onb">${stepsBar(3)}<div><div class="display" style="font-size:36px">Pick your hometown</div><p class="muted" style="margin:6px 0 0">Three real towns in ${esc(P.tiers[0])}, ${esc(P.tierNotes[0].toLowerCase())}. Each club just sacked its manager eight games in. Its colours become yours.</p></div>
+    <div class="list">${opts.map(o => { const st = o.starter, pal = st.palette; return `<button class="optcard${cur === o.wid ? ' on' : ''}" data-act="hometown" data-arg="${o.wid}" aria-pressed="${cur === o.wid}">
+      <div class="hd">${crest({ ...o, short: o.code }, 60)}<div style="flex:1"><b>${esc(o.name)}</b>${starsSvg(2, 16)}<div class="motto">${esc(o.town)}, ${esc(o.region)} · ${esc(o.hook)}</div></div>${kit(o.c1, o.c2, null, 44)}</div>
+      <span style="font:600 14px/1.45 Archivo,sans-serif">${esc(st.story)}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">${sw(pal.primary, pal.colorNames.primary)}${sw(pal.secondary, pal.colorNames.secondary)}${sw(pal.good, pal.colorNames.good)}</div>
+      <span class="muted" style="font:600 13px/1.45 Archivo,sans-serif"><b>${esc(st.ground.name)}</b> · ${esc(st.ground.trait)}: ${esc(st.ground.note)}</span>
+      <span class="muted" style="font:600 13px/1.45 Archivo,sans-serif">${o.rivalName ? `Rival: ${esc(o.rivalName)} · ` : 'No local rival · '}${esc(st.board)}</span>
+      <span class="muted" style="font:600 13px/1.4 Archivo,sans-serif">Board goal: stay out of the bottom three</span></button>`; }).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="btn" data-act="go" data-arg="nation">Back</button><button class="btn primary big" data-act="go" data-arg="manager">Continue</button></div></div>`;
   }
   if (st === 'manager') {
-    const d = U.draft, P = TL.NATIONS[d.nation], L = d.look;
+    const d = draft(), P = TL.NATIONS[d.nation], L = d.look, home = TL.starters(d.nation).find(o => o.wid === d.hometown) || TL.starters(d.nation)[0];
     const sw = (key, arr) => `<div class="swatches">${arr.map((c, i) => `<button class="sw${(key === 'jacket' ? L.jacket === c : L[key] === i) ? ' on' : ''}" style="background:${c}" data-act="look" data-arg="${key}:${key === 'jacket' ? c : i}" aria-label="${key} option ${i + 1}"></button>`).join('')}</div>`;
-    return `<div class="onb">${stepsBar(2)}<div><div class="display" style="font-size:36px">Your manager</div><p class="muted" style="margin:6px 0 0">Who walks out to the touchline?</p></div>
+    return `<div class="onb">${stepsBar(4)}<div><div class="display" style="font-size:36px">Your manager</div><p class="muted" style="margin:6px 0 0">Who walks out to the touchline?</p></div>
     <div class="card avatar-edit"><div id="avprev">${avatar(L, 140)}</div><div class="stack">
       <div class="field"><label class="label" for="mname">Name</label><input id="mname" class="search" maxlength="24" placeholder="Your name" value="${esc(d.name)}" autocomplete="off"></div>
-      <div class="field"><label class="label" for="mborn">Place of birth</label><input id="mborn" class="search" maxlength="28" list="towns" placeholder="${esc(P.towns[0])}" value="${esc(d.born)}" autocomplete="off"><datalist id="towns">${P.towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
+      <div class="field"><label class="label" for="mborn">Place of birth</label><input id="mborn" class="search" maxlength="28" list="towns" placeholder="${esc(home.town)}" value="${esc(d.born)}" autocomplete="off"><datalist id="towns">${P.towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
       <div class="field"><span class="label">Age</span><div class="stepper" style="grid-template-columns:44px 1fr 44px"><button data-act="age" data-arg="-1" aria-label="Younger">−</button><div class="display v" style="font-size:28px">${d.age}</div><button data-act="age" data-arg="1" aria-label="Older">+</button></div></div>
     </div></div>
     <div class="card stack"><div class="field"><span class="label">Skin</span>${sw('skin', LOOK.skin)}</div><div class="field"><span class="label">Hair</span><div class="chips">${LOOK.hair.map(h => `<button class="chip${L.hair === h ? ' on' : ''}" data-act="look" data-arg="hair:${h}">${h[0].toUpperCase() + h.slice(1)}</button>`).join('')}</div>${sw('hairC', LOOK.hairC)}</div><div class="field"><span class="label">Beard</span><div class="chips">${LOOK.beard.map(b => `<button class="chip${L.beard === b ? ' on' : ''}" data-act="look" data-arg="beard:${b}">${b[0].toUpperCase() + b.slice(1)}</button>`).join('')}</div></div><div class="field"><span class="label">Tracksuit</span>${sw('jacket', LOOK.jacket)}</div></div>
-    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="btn" data-act="go" data-arg="nation">Back</button><button class="btn primary big" data-act="begin">Continue</button></div></div>`;
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="btn" data-act="go" data-arg="hometown">Back</button><button class="btn primary big" data-act="begin">Continue</button></div></div>`;
   }
   if (st === 'flashback') return flashbackView();
   if (st === 'scout') {
     const cur = U.scoutPick || 'local';
-    return `<div class="onb">${stepsBar(4)}<div><div class="display" style="font-size:36px">Pick a scout</div><p class="muted" style="margin:6px 0 0">Every scout starts with one star. They earn more by finding players for you.</p></div>
+    return `<div class="onb">${stepsBar(6)}<div><div class="display" style="font-size:36px">Pick a scout</div><p class="muted" style="margin:6px 0 0">Every scout starts with one star. They earn more by finding players for you.</p></div>
     <div class="list">${TL.SCOUTS.map((s, i) => `<button class="optcard${cur === s.id ? ' on' : ''}" data-act="scoutpick" data-arg="${s.id}" aria-pressed="${cur === s.id}"><div class="hd">${avatar(SCOUT_LOOK[s.id], 56)}<div><b>${esc(s.name)}</b>${starsSvg(1, 14)}</div></div><span style="font:600 14px/1.4 Archivo,sans-serif">${esc(s.note)}</span></button>`).join('')}</div>
-    <button class="btn primary big" data-act="scoutok">Hire scout</button></div>`;
-  }
-  if (st === 'club') {
-    const cur = U.clubPick == null ? 0 : U.clubPick;
-    return `<div class="onb">${stepsBar(5)}<div><div class="display" style="font-size:36px">Three clubs called</div><p class="muted" style="margin:6px 0 0">All three are two-star clubs in ${esc(TL.NATIONS[S.nation].tiers[0])}, ${esc(TL.NATIONS[S.nation].tierNotes[0].toLowerCase())}. Each just sacked its manager eight games in.</p></div>
-    <div class="list">${S.options.map((o, i) => `<button class="optcard${cur === i ? ' on' : ''}" data-act="clubpick" data-arg="${i}" aria-pressed="${cur === i}"><div class="hd">${crest({ ...o, short: o.code || shortOf(o.name) }, 60)}<div style="flex:1"><b>${esc(o.name)}</b>${starsSvg(2, 16)}${o.hook ? `<div class="motto">${esc(o.town)} · ${esc(o.hook)}</div>` : ''}</div>${kit(o.c1, o.c2, null, 44)}</div><span class="muted" style="font:600 13px/1.4 Archivo,sans-serif">Board goal: stay out of the bottom three</span></button>`).join('')}</div>
-    <button class="btn primary big" data-act="clubok">Take the job</button></div>`;
+    <button class="btn primary big" data-act="scoutok">Hire scout and take the job</button></div>`;
   }
   return '';
 }
@@ -2665,13 +2693,13 @@ function crowdSvg(n, color) { let s = ''; for (let i = 0; i < n; i++) { const x 
 function flashbackView() {
   const f = S.coach.flash, P = TL.NATIONS[S.nation];
   const tierLabel = P.tiers[f.tier];
-  if (U.flash === 0) return `<div class="onb">${stepsBar(3)}<div class="flash"><div class="lights"></div><div class="in"><div class="label" style="color:rgba(255,255,255,.7)">Before the touchline</div><div class="display year">${f.year}</div>
+  if (U.flash === 0) return `<div class="onb">${stepsBar(5)}<div class="flash"><div class="lights"></div><div class="in"><div class="label" style="color:rgba(255,255,255,.7)">Before the touchline</div><div class="display year">${f.year}</div>
     <div style="display:flex;gap:14px;align-items:center">${kit(f.kit, f.kit2, 7, 72)}<div><div class="display" style="font-size:26px">${esc(f.club)}</div><div style="font:600 14px/1.4 Archivo,sans-serif;opacity:.85">${esc(tierLabel)} · you were their ${esc(f.pos)}</div></div></div>
     ${crowdSvg(60, f.kit)}
     <p style="margin:0;font:600 16px/1.5 Archivo,sans-serif">Final day. 90 minutes gone. All square. The ball drops to you.</p>
     <button class="btn primary big" data-act="flashshot">Take the shot</button></div></div></div>`;
   const scored = U.flashRes === 'goal';
-  return `<div class="onb">${stepsBar(3)}<div class="flash"><div class="lights"></div><div class="in"><div class="display year" style="color:${scored ? 'var(--lime)' : '#fff'}">${scored ? 'Goal' : 'So close'}</div>
+  return `<div class="onb">${stepsBar(5)}<div class="flash"><div class="lights"></div><div class="in"><div class="display year" style="color:${scored ? 'var(--lime)' : '#fff'}">${scored ? 'Goal' : 'So close'}</div>
     <p style="margin:0;font:600 16px/1.5 Archivo,sans-serif">${scored ? `${esc(f.club)} won it. That night the whole town sang your name.` : `The keeper got a hand to it. You'd replay that moment for years.`}</p>
     <p style="margin:0;font:600 16px/1.5 Archivo,sans-serif">Two years later your knee went. Boots in the cupboard. The game never left you.</p>
     <div style="border-top:1px solid rgba(255,255,255,.2);padding-top:12px"><div class="label" style="color:rgba(255,255,255,.7)">Now</div><div class="display" style="font-size:30px">${esc(P.tiers[0])}</div><p style="margin:4px 0 0;font:600 15px/1.4 Archivo,sans-serif;opacity:.85">${esc(P.tierNotes[0])}. Coach rating ${TL.coachRating()}. Nobody knows your name yet.</p></div>
@@ -2959,7 +2987,7 @@ function careerView() {
     ${hist ? `<section><div class="sec-h"><h2>History</h2></div><div class="list">${hist}</div></section>` : ''}
   </div><div class="stack"><section><div class="sec-h"><h2>Stars of the ${esc(TL.NATIONS[S.nation].name)} game</h2></div><div class="list">${(S.stars || []).map(s => `<div class="starcard">${avatar(starLook(s), 52)}<div style="min-width:0"><div class="nick">${esc(s.nick)}</div><div style="font:700 13px/1.3 Archivo,sans-serif">${esc(TL.fullName(s.fn, s.ln))} · ${s.pos} · ${s.age}</div><div style="font:600 12px/1.3 Archivo,sans-serif">${esc(s.club)} · ${esc(TL.NATIONS[S.nation].tiers[3])}</div></div><span class="ovrb">${s.ovr}</span></div>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 2px 0">Reach ${esc(TL.NATIONS[S.nation].tiers[3])} to play against them. Maybe one day, sign one.</p></section>
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>${esc(TL.tierName())} · week ${Math.min(S.week, TL.WEEKS)}</h2></div>${leagueTable(TL.standings().map((r, i) => ({ r, i })))}<div class="muted" style="font-size:12px;margin-top:8px">${tier < 3 ? 'Top 2 go up · 3rd to 6th play-offs' : 'The summit: finish as high as you can'}${tier > 0 ? ' · bottom 3 go down' : ''}</div></section>
-    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Save</h2></div><p class="muted" style="margin:0 0 10px;font-size:13px">One save slot, saved automatically${Store.db ? ' to your account' : ' in this browser'}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tutreplay">Replay the tour</button><button class="btn danger" data-act="newcareer">Start a new career</button></div></section></div></div>`;
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Save</h2></div><div class="field" style="margin:0 0 12px"><span class="label">Currency</span><div class="chips">${TL.CURRENCIES.map(c => `<button class="chip${S.currency && S.currency.code === c.code ? ' on' : ''}" data-act="setcurrency" data-arg="${c.code}" aria-pressed="${!!(S.currency && S.currency.code === c.code)}">${esc(c.symbol)} ${esc(c.name)}</button>`).join('')}</div></div><p class="muted" style="margin:0 0 10px;font-size:13px">One save slot, saved automatically${Store.db ? ' to your account' : ' in this browser'}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tutreplay">Replay the tour</button><button class="btn danger" data-act="newcareer">Start a new career</button></div></section></div></div>`;
 }
 
 // ---------- season end ----------
@@ -3191,7 +3219,8 @@ function rippleNet(tx, ty, power) {
   const c = U.chance || {};   // was referenced but never defined: every swipe goal threw here
   const lines = [...document.querySelectorAll('#net polyline')]; if (!lines.length) return;
   const base = lines.map(l => l.getAttribute('points').split(' ').map(s => s.split(',').map(Number)));
-  const fl = document.getElementById('netflash'), A = 10 + Math.min(1.3, power || .8) * 8, t0 = performance.now(), dur = reduced() ? 1 : 1300;
+  const fl = document.getElementById('netflash'), A = 10 + Math.min(1.3, power || .8) * 8, dur = reduced() ? 1 : 1300;
+  let t0 = performance.now();   // reset after the hit-pause below, so it can't be const
   const frame = now => {
     const t = now - t0, decay = Math.exp(-t / 420);
     lines.forEach((l, i) => l.setAttribute('points', base[i].map(([x, y]) => { const dx = x - tx, dy = y - ty, r = Math.hypot(dx, dy) || 1; const bulge = A * Math.exp(-r / 34) * decay; const wave = A * .55 * Math.exp(-r / 70) * decay * Math.sin(t / 55 - r / 10); const k = (bulge * .9 + wave) / r; return (x + dx * k * .55).toFixed(1) + ',' + (y + dy * k * .55 + bulge * .35).toFixed(1); }).join(' ')));
@@ -3408,16 +3437,17 @@ function act(a, arg) {
   const m = S && S.match;
   switch (a) {
     case 'go': readDraftInputs(); U.step = arg; render(); window.scrollTo(0, 0); return;
-    case 'nation': U.draft.nation = arg; render(); return;
+    case 'currency': draft().currency = arg; render(); return;
+    case 'nation': if (draft().nation !== arg) { U.draft.nation = arg; U.draft.hometown = null; } render(); return;
+    case 'hometown': draft().hometown = arg; render(); return;
+    case 'setcurrency': TL.setCurrency(arg); render(); return;
     case 'age': readDraftInputs(); U.draft.age = TL.clamp(U.draft.age + +arg, 28, 60); render(); return;
     case 'look': { readDraftInputs(); const [k, v] = arg.split(':'); U.draft.look[k] = (k === 'skin' || k === 'hairC') ? +v : v; render(); return; }
-    case 'begin': { readDraftInputs(); const d = U.draft; S = TL.begin({ nation: d.nation, name: (d.name || '').trim() || 'The Gaffer', born: (d.born || '').trim() || TL.NATIONS[d.nation].towns[0], age: d.age, look: d.look }); S.onb = 'flashback'; U.flash = 0; Store.save(true); render(); window.scrollTo(0, 0); return; }
+    case 'begin': { readDraftInputs(); const d = U.draft; const home = TL.starters(d.nation).find(o => o.wid === d.hometown) || TL.starters(d.nation)[0]; S = TL.begin({ nation: d.nation, currency: d.currency, hometown: home.wid, name: (d.name || '').trim() || 'The Gaffer', born: (d.born || '').trim() || home.town, age: d.age, look: d.look }); S.onb = 'flashback'; U.flash = 0; Store.save(true); render(); window.scrollTo(0, 0); return; }
     case 'flashshot': openChance(true); return;
     case 'flashdone': S.onb = 'scout'; render(); window.scrollTo(0, 0); return;
     case 'scoutpick': U.scoutPick = arg; render(); return;
-    case 'scoutok': TL.pickScout(U.scoutPick || 'local'); S.onb = 'club'; render(); window.scrollTo(0, 0); return;
-    case 'clubpick': U.clubPick = +arg; render(); return;
-    case 'clubok': TL.chooseClub(U.clubPick || 0); S.onb = null; S.tut = 0; S.tips = {}; U.tab = 'hub'; toast('Welcome to ' + uc().name, 'good'); render(); window.scrollTo(0, 0); return;
+    case 'scoutok': TL.pickScout(U.scoutPick || 'local'); TL.chooseClub(0); S.onb = null; S.tut = 0; S.tips = {}; U.tab = 'hub'; toast('Welcome to ' + uc().name, 'good'); render(); window.scrollTo(0, 0); return;
     case 'welcomed': S.welcomed = true; render(); return;
     case 'tab': SFX.tap(); U.tab = arg; U.player = null; U.sel = null; if (arg === 'scout' && newFinds().length && !(typeof S.tut === 'number' && S.tut < TUT.length)) { const f = newFinds(); f.forEach(p => { if (TL.rarity(p) === 'Legendary' && !p.tag) p.tag = 'The next ' + S.stars[Math.floor(Math.random() * S.stars.length)].nick; }); U.modal = { type: 'reveal', ids: f.map(p => p.id), flipped: [] }; } render(); window.scrollTo(0, 0); return;
     case 'kickoff': { U.userPaused = false; U.lastPlayN = 0; U.mkPrev = null; SFX.whistle(); S.welcomed = true; if (typeof S.tut === 'number' && S.tut < TUT.length) S.tut = TUT.length; const md = S.matchMode || 'watch'; if (!S.match && md === 'quick' && !U.derbyOk) { const fx = TL.weekFixture(); if (fx && S.league.rival === (fx[0] === S.clubId ? fx[1] : fx[0])) { U.modal = { type: 'derbyq' }; ov.innerHTML = modalSheet(); return; } } U.derbyOk = false;
