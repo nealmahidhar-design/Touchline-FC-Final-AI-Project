@@ -1,0 +1,5239 @@
+{
+  "version": "3.1.0",
+  "note": "Source of truth for the Touchline world. DESIGN.md describes the rules; this file holds the data. Calendar months are approximate: verify exact window dates each real season.",
+  "brand": {
+    "name": "Touchline",
+    "primary": "#D4FF3D",
+    "primaryName": "Touchline Volt",
+    "onPrimary": "#000000",
+    "secondary": "#FFFFFF",
+    "onSecondary": "#000000",
+    "usage": "Title, currency, nation and hometown screens, app icon and marketing. Never inside a career."
+  },
+  "neutrals": {
+    "bg": "#111215",
+    "surface": "#1A1C20",
+    "surface2": "#23262C",
+    "seam": "#2B2E34",
+    "ink": "#FFFFFF",
+    "ink2": "#A6ABB4",
+    "ink3": "#6C717B"
+  },
+  "threatPool": {
+    "magenta": "#FF3EA5",
+    "cyan": "#19D3FF",
+    "violet": "#A98BFF",
+    "orange": "#FF8A1F",
+    "lemon": "#F2EA3B",
+    "blue": "#5C7CFF"
+  },
+  "currencies": [
+    {
+      "code": "EUR",
+      "symbol": "€",
+      "name": "Euros"
+    },
+    {
+      "code": "GBP",
+      "symbol": "£",
+      "name": "Pounds"
+    },
+    {
+      "code": "USD",
+      "symbol": "$",
+      "name": "US dollars"
+    }
+  ],
+  "nations": {
+    "norway": {
+      "id": "norway",
+      "name": "Norway",
+      "flag": "🇳🇴",
+      "nationColor": "#3D8BFF",
+      "nationColorName": "Fjord",
+      "good": "#43EE96",
+      "nameOrder": "given-family",
+      "clubFormat": "{Town} {Hook}",
+      "blurb": "Frozen pitches, fjord towns and midnight sun. From Svalbard's ice to Oslo's floodlights.",
+      "leagueSize": 16,
+      "tiers": [
+        {
+          "index": 0,
+          "name": "Myra",
+          "local": null,
+          "note": "The bog"
+        },
+        {
+          "index": 1,
+          "name": "Grusbanen",
+          "local": null,
+          "note": "The gravel"
+        },
+        {
+          "index": 2,
+          "name": "Lia",
+          "local": null,
+          "note": "The hillside"
+        },
+        {
+          "index": 3,
+          "name": "Toppen",
+          "local": null,
+          "note": "The top"
+        }
+      ],
+      "calendar": {
+        "model": "calendar-year",
+        "turn": "week",
+        "preseason": {
+          "from": "01",
+          "to": "03",
+          "note": "Warm-weather camp in Spain in February, three friendlies"
+        },
+        "league": {
+          "from": "04",
+          "to": "12",
+          "matchdays": 30,
+          "format": "double-round-robin"
+        },
+        "windows": [
+          {
+            "name": "Primary",
+            "from": "01",
+            "to": "03"
+          },
+          {
+            "name": "Summer",
+            "from": "07",
+            "to": "08"
+          }
+        ],
+        "internationalBreaks": [
+          "03",
+          "06",
+          "09",
+          "10",
+          "11"
+        ],
+        "contractsExpire": "12-31",
+        "preContractFrom": "07-01",
+        "promotion": {
+          "auto": 2,
+          "playoff": [
+            3,
+            6
+          ],
+          "playoffVsAbove": 14
+        },
+        "relegation": {
+          "auto": 2,
+          "playoff": 14
+        },
+        "weather": [
+          {
+            "kind": "snow",
+            "months": [
+              "04",
+              "11",
+              "12"
+            ],
+            "tiers": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "midnightSun",
+            "months": [
+              "06"
+            ]
+          },
+          {
+            "kind": "artificialTurf",
+            "regions": [
+              "Finnmark",
+              "Troms",
+              "Nordland",
+              "Svalbard"
+            ]
+          }
+        ]
+      },
+      "kitPool": {
+        "fjord": "#3D8BFF",
+        "flagRed": "#D2102E",
+        "navy": "#0A2463",
+        "birch": "#F4F1E8",
+        "black": "#111111",
+        "aurora": "#43EE96",
+        "ice": "#8FDBFF",
+        "copper": "#E8834A",
+        "pine": "#1F5A3A",
+        "gold": "#E3B341"
+      },
+      "reservedColorways": {
+        "bergen": [
+          "flagRed"
+        ],
+        "trondheim": [
+          "black",
+          "birch"
+        ],
+        "bodo": [
+          "gold"
+        ],
+        "tromso": [
+          "flagRed"
+        ],
+        "molde": [
+          "fjord",
+          "navy"
+        ],
+        "stavanger": [
+          "navy"
+        ],
+        "oslo": [
+          "fjord",
+          "flagRed"
+        ],
+        "fredrikstad": [
+          "flagRed"
+        ],
+        "sarpsborg": [
+          "fjord",
+          "navy"
+        ],
+        "kristiansand": [
+          "gold",
+          "black"
+        ],
+        "aalesund": [
+          "copper"
+        ],
+        "alesund": [
+          "copper"
+        ],
+        "hamar": [
+          "pine",
+          "aurora"
+        ],
+        "haugesund": [
+          "navy"
+        ]
+      },
+      "starters": [
+        "no-svolvar",
+        "no-hammerfest",
+        "no-roros"
+      ],
+      "names": {
+        "first": [
+          "Erik",
+          "Lars",
+          "Magnus",
+          "Sindre",
+          "Jonas",
+          "Henrik",
+          "Tobias",
+          "Oskar",
+          "Viktor",
+          "Anders",
+          "Mats",
+          "Eskil",
+          "Kasper",
+          "Nils",
+          "Sander",
+          "Fredrik",
+          "Isak",
+          "Jesper",
+          "Ola",
+          "Rune"
+        ],
+        "last": [
+          "Aasen",
+          "Berg",
+          "Dahl",
+          "Ekeland",
+          "Fossum",
+          "Gran",
+          "Haugen",
+          "Iversen",
+          "Johansen",
+          "Kvist",
+          "Lund",
+          "Moe",
+          "Nygård",
+          "Ødegaard",
+          "Pettersen",
+          "Rønning",
+          "Strand",
+          "Tveit",
+          "Ulset",
+          "Vik",
+          "Bakke",
+          "Hagen",
+          "Holm",
+          "Lie",
+          "Myhre",
+          "Næss",
+          "Solberg",
+          "Sæther",
+          "Thorsen",
+          "Wold",
+          "Bjørnstad",
+          "Eide",
+          "Hovland",
+          "Lien",
+          "Rød",
+          "Skog",
+          "Aune",
+          "Brekke",
+          "Engen",
+          "Fjeld"
+        ]
+      },
+      "stars": [
+        {
+          "first": "Erik",
+          "last": "Haugen",
+          "nick": "Isbjørn",
+          "pos": "FWD",
+          "ovr": 91,
+          "age": 27,
+          "club": "no-tromso"
+        },
+        {
+          "first": "Magnus",
+          "last": "Lund",
+          "nick": "Dirigenten",
+          "pos": "MID",
+          "ovr": 89,
+          "age": 29,
+          "club": "no-bergen"
+        },
+        {
+          "first": "Sindre",
+          "last": "Bakke",
+          "nick": "Fjellet",
+          "pos": "DEF",
+          "ovr": 87,
+          "age": 30,
+          "club": "no-trondheim"
+        },
+        {
+          "first": "Oskar",
+          "last": "Dahl",
+          "nick": "Katten",
+          "pos": "GK",
+          "ovr": 88,
+          "age": 31,
+          "club": "no-stavanger"
+        },
+        {
+          "first": "Isak",
+          "last": "Strand",
+          "nick": "Gutten",
+          "pos": "FWD",
+          "ovr": 86,
+          "age": 19,
+          "club": "no-bodo"
+        },
+        {
+          "first": "Rune",
+          "last": "Solberg",
+          "nick": "Kapteinen",
+          "pos": "MID",
+          "ovr": 87,
+          "age": 33,
+          "club": "no-oslo"
+        }
+      ],
+      "clubs": [
+        {
+          "id": "no-hammerfest",
+          "code": "HFT",
+          "town": "Hammerfest",
+          "region": "Finnmark",
+          "tier": 0,
+          "name": "Hammerfest Isbjørn",
+          "hook": "home of the Royal & Ancient Polar Bear Society",
+          "crest": "shield",
+          "kit": [
+            "#8FDBFF",
+            "#3F5BFF"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Polar",
+              "primary": "#8FDBFF",
+              "onPrimary": "#000000",
+              "primaryPress": "#70ABC7",
+              "secondary": "#3F5BFF",
+              "onSecondary": "#FFFFFF",
+              "good": "#43EE96",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Polar Ice",
+                "secondary": "Polar Night",
+                "good": "Aurora"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "magenta",
+                  "hex": "#FF3EA5"
+                },
+                {
+                  "rank": 2,
+                  "pool": "orange",
+                  "hex": "#FF8A1F"
+                },
+                {
+                  "rank": 3,
+                  "pool": "violet",
+                  "hex": "#A98BFF"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 12.26,
+                "textOnPrimary": 13.74,
+                "secondaryVsBg": 3.7,
+                "textOnSecondary": 5.06,
+                "goodVsBg": 12.41,
+                "goodVsPrimaryDeltaE": 0.183
+              }
+            },
+            "ground": {
+              "name": "Isbanen",
+              "trait": "Polar light",
+              "effect": {
+                "awayStaminaLate": -0.05,
+                "months": [
+                  4,
+                  11,
+                  12
+                ]
+              },
+              "note": "Season-opening and season-closing home games are played in the dark and the cold; visitors tire late."
+            },
+            "rival": "no-honningsvag",
+            "board": "Gas-town money: a bigger budget than tier peers, and less patience.",
+            "story": "The northern edge of the map: a gas plant on the island, polar-bear society certificates in every pub."
+          }
+        },
+        {
+          "id": "no-vadso",
+          "code": "VAD",
+          "town": "Vadsø",
+          "region": "Finnmark",
+          "tier": 0,
+          "name": "Vadsø Luftskip",
+          "hook": "the polar airship mast",
+          "crest": "diamond",
+          "kit": [
+            "#F4F1E8",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "birch",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-kirkenes",
+          "code": "KIR",
+          "town": "Kirkenes",
+          "region": "Finnmark",
+          "tier": 0,
+          "name": "Kirkenes Kongekrabbe",
+          "hook": "king crab",
+          "crest": "medallion",
+          "kit": [
+            "#D2102E",
+            "#111111"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "black"
+          ]
+        },
+        {
+          "id": "no-vardo",
+          "code": "VAR",
+          "town": "Vardø",
+          "region": "Finnmark",
+          "tier": 0,
+          "name": "Vardø Ishav",
+          "hook": "Arctic Ocean fortress town",
+          "crest": "plate",
+          "kit": [
+            "#D2102E",
+            "#0A2463"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "navy"
+          ]
+        },
+        {
+          "id": "no-honningsvag",
+          "code": "HVG",
+          "town": "Honningsvåg",
+          "region": "Finnmark",
+          "tier": 0,
+          "name": "Honningsvåg Nordkapp",
+          "hook": "North Cape",
+          "crest": "medallion",
+          "kit": [
+            "#43EE96",
+            "#0A2463"
+          ],
+          "kitKeys": [
+            "aurora",
+            "navy"
+          ]
+        },
+        {
+          "id": "no-svolvar",
+          "code": "SVO",
+          "town": "Svolvær",
+          "region": "Nordland",
+          "tier": 0,
+          "name": "Svolvær Skrei",
+          "hook": "Lofoten's migrating cod",
+          "crest": "diamond",
+          "kit": [
+            "#E8412C",
+            "#1FA3C7"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Rorbu",
+              "primary": "#E8412C",
+              "onPrimary": "#000000",
+              "primaryPress": "#B53322",
+              "secondary": "#1FA3C7",
+              "onSecondary": "#000000",
+              "good": "#43EE96",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Rorbu Red",
+                "secondary": "Vestfjord",
+                "good": "Aurora"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "violet",
+                  "hex": "#A98BFF"
+                },
+                {
+                  "rank": 2,
+                  "pool": "lemon",
+                  "hex": "#F2EA3B"
+                },
+                {
+                  "rank": 3,
+                  "pool": "magenta",
+                  "hex": "#FF3EA5"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 4.66,
+                "textOnPrimary": 5.22,
+                "secondaryVsBg": 6.35,
+                "textOnSecondary": 7.12,
+                "goodVsBg": 12.41,
+                "goodVsPrimaryDeltaE": 0.413
+              }
+            },
+            "ground": {
+              "name": "Skreibanen",
+              "trait": "Vestfjord wind",
+              "effect": {
+                "longBallAccuracy": -0.06,
+                "appliesTo": "both",
+                "homeHalved": true
+              },
+              "note": "Long balls and crosses lose accuracy on windy days; the home side is used to it (penalty halved)."
+            },
+            "rival": "no-leknes",
+            "board": "Fishing co-op: patient, rewards local players.",
+            "story": "Wooden rorbu cabins, drying racks of stockfish and a pitch that faces straight into the Vestfjord."
+          }
+        },
+        {
+          "id": "no-leknes",
+          "code": "LEK",
+          "town": "Leknes",
+          "region": "Nordland",
+          "tier": 0,
+          "name": "Leknes Lofot",
+          "hook": "Lofoten peaks",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#3D8BFF"
+          ],
+          "kitKeys": [
+            "black",
+            "fjord"
+          ]
+        },
+        {
+          "id": "no-sortland",
+          "code": "SOR",
+          "town": "Sortland",
+          "region": "Nordland",
+          "tier": 0,
+          "name": "Sortland Blå",
+          "hook": "\"the blue town\"",
+          "crest": "plate",
+          "kit": [
+            "#E3B341",
+            "#0A2463"
+          ],
+          "kitKeys": [
+            "gold",
+            "navy"
+          ]
+        },
+        {
+          "id": "no-bronnoysund",
+          "code": "BRO",
+          "town": "Brønnøysund",
+          "region": "Nordland",
+          "tier": 0,
+          "name": "Brønnøysund Torghatten",
+          "hook": "the mountain with a hole",
+          "crest": "plate",
+          "kit": [
+            "#F4F1E8",
+            "#111111"
+          ],
+          "kitKeys": [
+            "birch",
+            "black"
+          ]
+        },
+        {
+          "id": "no-roros",
+          "code": "ROR",
+          "town": "Røros",
+          "region": "Trøndelag",
+          "tier": 0,
+          "name": "Røros Kobber",
+          "hook": "UNESCO copper-mining town",
+          "crest": "shield",
+          "kit": [
+            "#E8834A",
+            "#3CC2A8"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Kobber",
+              "primary": "#E8834A",
+              "onPrimary": "#000000",
+              "primaryPress": "#B5663A",
+              "secondary": "#3CC2A8",
+              "onSecondary": "#000000",
+              "good": "#A6F04A",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Copper",
+                "secondary": "Verdigris",
+                "good": "Fjellgras"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "blue",
+                  "hex": "#5C7CFF"
+                },
+                {
+                  "rank": 2,
+                  "pool": "magenta",
+                  "hex": "#FF3EA5"
+                },
+                {
+                  "rank": 3,
+                  "pool": "cyan",
+                  "hex": "#19D3FF"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 6.94,
+                "textOnPrimary": 7.78,
+                "secondaryVsBg": 8.45,
+                "textOnSecondary": 9.47,
+                "goodVsBg": 13.54,
+                "goodVsPrimaryDeltaE": 0.287
+              }
+            },
+            "ground": {
+              "name": "Smeltehytta",
+              "trait": "Frost plateau",
+              "effect": {
+                "tempoEarlySeason": -1,
+                "homeBoost": 0.04
+              },
+              "note": "One of Norway's coldest towns: early-season matches are slow, and the isolated home crowd is loud."
+            },
+            "rival": null,
+            "board": "Heritage trust: values academy players and a balanced budget.",
+            "story": "A UNESCO mining town of turf roofs and slag heaps; the nearest league rival is a long bus ride away."
+          }
+        },
+        {
+          "id": "no-odda",
+          "code": "ODD",
+          "town": "Odda",
+          "region": "Vestland",
+          "tier": 0,
+          "name": "Odda Trolltunga",
+          "hook": "Trolltunga cliff",
+          "crest": "roundel",
+          "kit": [
+            "#D2102E",
+            "#E3B341"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "gold"
+          ]
+        },
+        {
+          "id": "no-sogndal",
+          "code": "SOG",
+          "town": "Sogndal",
+          "region": "Vestland",
+          "tier": 0,
+          "name": "Sogndal Sognefjord",
+          "hook": "the longest fjord",
+          "crest": "diamond",
+          "kit": [
+            "#E8834A",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "copper",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-stryn",
+          "code": "STR",
+          "town": "Stryn",
+          "region": "Vestland",
+          "tier": 0,
+          "name": "Stryn Isbre",
+          "hook": "glacier summer ski",
+          "crest": "medallion",
+          "kit": [
+            "#43EE96",
+            "#111111"
+          ],
+          "kitKeys": [
+            "aurora",
+            "black"
+          ]
+        },
+        {
+          "id": "no-flekkefjord",
+          "code": "FLE",
+          "town": "Flekkefjord",
+          "region": "Agder",
+          "tier": 0,
+          "name": "Flekkefjord Hollender",
+          "hook": "the \"Dutch town\" quarter",
+          "crest": "shield",
+          "kit": [
+            "#E3B341",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "gold",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-orsta",
+          "code": "ORS",
+          "town": "Ørsta",
+          "region": "Møre og Romsdal",
+          "tier": 0,
+          "name": "Ørsta Alpene",
+          "hook": "the Sunnmøre Alps",
+          "crest": "plate",
+          "kit": [
+            "#1F5A3A",
+            "#8FDBFF"
+          ],
+          "kitKeys": [
+            "pine",
+            "ice"
+          ]
+        },
+        {
+          "id": "no-longyearbyen",
+          "code": "LYR",
+          "town": "Longyearbyen",
+          "region": "Svalbard",
+          "tier": 0,
+          "name": "Longyearbyen Frøhvelv",
+          "hook": "world's northernmost town; the seed vault",
+          "crest": "medallion",
+          "kit": [
+            "#E8834A",
+            "#111111"
+          ],
+          "kitKeys": [
+            "copper",
+            "black"
+          ]
+        },
+        {
+          "id": "no-narvik",
+          "code": "NAR",
+          "town": "Narvik",
+          "region": "Nordland",
+          "tier": 1,
+          "name": "Narvik Malm",
+          "hook": "iron-ore railway port",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#E3B341"
+          ],
+          "kitKeys": [
+            "black",
+            "gold"
+          ]
+        },
+        {
+          "id": "no-elverum",
+          "code": "ELV",
+          "town": "Elverum",
+          "region": "Innlandet",
+          "tier": 1,
+          "name": "Elverum Skog",
+          "hook": "forest country",
+          "crest": "plate",
+          "kit": [
+            "#0A2463",
+            "#E8834A"
+          ],
+          "kitKeys": [
+            "navy",
+            "copper"
+          ]
+        },
+        {
+          "id": "no-steinkjer",
+          "code": "STK",
+          "town": "Steinkjer",
+          "region": "Trøndelag",
+          "tier": 1,
+          "name": "Steinkjer Elg",
+          "hook": "moose country",
+          "crest": "roundel",
+          "kit": [
+            "#E3B341",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "gold",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-alta",
+          "code": "ALT",
+          "town": "Alta",
+          "region": "Finnmark",
+          "tier": 1,
+          "name": "Alta Laks",
+          "hook": "Alta river salmon",
+          "crest": "shield",
+          "kit": [
+            "#111111",
+            "#43EE96"
+          ],
+          "kitKeys": [
+            "black",
+            "aurora"
+          ]
+        },
+        {
+          "id": "no-grimstad",
+          "code": "GRI",
+          "town": "Grimstad",
+          "region": "Agder",
+          "tier": 1,
+          "name": "Grimstad Skipper",
+          "hook": "old shipping town",
+          "crest": "medallion",
+          "kit": [
+            "#D2102E",
+            "#43EE96"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "aurora"
+          ]
+        },
+        {
+          "id": "no-mandal",
+          "code": "MAN",
+          "town": "Mandal",
+          "region": "Agder",
+          "tier": 1,
+          "name": "Mandal Sjøsand",
+          "hook": "Sjøsanden beach",
+          "crest": "medallion",
+          "kit": [
+            "#D2102E",
+            "#E3B341"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "gold"
+          ]
+        },
+        {
+          "id": "no-egersund",
+          "code": "EGE",
+          "town": "Egersund",
+          "region": "Rogaland",
+          "tier": 1,
+          "name": "Egersund Fajanse",
+          "hook": "faience pottery",
+          "crest": "roundel",
+          "kit": [
+            "#0A2463",
+            "#F4F1E8"
+          ],
+          "kitKeys": [
+            "navy",
+            "birch"
+          ]
+        },
+        {
+          "id": "no-rjukan",
+          "code": "RJU",
+          "town": "Rjukan",
+          "region": "Telemark",
+          "tier": 1,
+          "name": "Rjukan Solspeil",
+          "hook": "the giant sun mirrors over the valley",
+          "crest": "shield",
+          "kit": [
+            "#D2102E",
+            "#0A2463"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "navy"
+          ]
+        },
+        {
+          "id": "no-namsos",
+          "code": "NAM",
+          "town": "Namsos",
+          "region": "Trøndelag",
+          "tier": 1,
+          "name": "Namsos Tømmer",
+          "hook": "timber port",
+          "crest": "roundel",
+          "kit": [
+            "#D2102E",
+            "#F4F1E8"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "birch"
+          ]
+        },
+        {
+          "id": "no-levanger",
+          "code": "LEV",
+          "town": "Levanger",
+          "region": "Trøndelag",
+          "tier": 1,
+          "name": "Levanger Ravn",
+          "hook": "raven",
+          "crest": "medallion",
+          "kit": [
+            "#8FDBFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "ice",
+            "black"
+          ]
+        },
+        {
+          "id": "no-notodden",
+          "code": "NOT",
+          "town": "Notodden",
+          "region": "Telemark",
+          "tier": 1,
+          "name": "Notodden Blues",
+          "hook": "blues festival",
+          "crest": "diamond",
+          "kit": [
+            "#F4F1E8",
+            "#111111"
+          ],
+          "kitKeys": [
+            "birch",
+            "black"
+          ]
+        },
+        {
+          "id": "no-forde",
+          "code": "FOR",
+          "town": "Førde",
+          "region": "Vestland",
+          "tier": 1,
+          "name": "Førde Fossekall",
+          "hook": "white-throated dipper, the national bird",
+          "crest": "roundel",
+          "kit": [
+            "#D2102E",
+            "#111111"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "black"
+          ]
+        },
+        {
+          "id": "no-floro",
+          "code": "FLO",
+          "town": "Florø",
+          "region": "Vestland",
+          "tier": 1,
+          "name": "Florø Vest",
+          "hook": "Norway's westernmost town",
+          "crest": "medallion",
+          "kit": [
+            "#3D8BFF",
+            "#0A2463"
+          ],
+          "kitKeys": [
+            "fjord",
+            "navy"
+          ]
+        },
+        {
+          "id": "no-honefoss",
+          "code": "HNF",
+          "town": "Hønefoss",
+          "region": "Buskerud",
+          "tier": 1,
+          "name": "Hønefoss Ringerike",
+          "hook": "the Ringerike district",
+          "crest": "roundel",
+          "kit": [
+            "#E8834A",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "copper",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-askim",
+          "code": "ASK",
+          "town": "Askim",
+          "region": "Østfold",
+          "tier": 1,
+          "name": "Askim Glomma",
+          "hook": "Glomma, Norway's longest river",
+          "crest": "shield",
+          "kit": [
+            "#43EE96",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "aurora",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-bryne",
+          "code": "BRY",
+          "town": "Bryne",
+          "region": "Rogaland",
+          "tier": 1,
+          "name": "Bryne Jærbonde",
+          "hook": "Jæren farming country",
+          "crest": "diamond",
+          "kit": [
+            "#8FDBFF",
+            "#D2102E"
+          ],
+          "kitKeys": [
+            "ice",
+            "flagRed"
+          ]
+        },
+        {
+          "id": "no-haugesund",
+          "code": "HAU",
+          "town": "Haugesund",
+          "region": "Rogaland",
+          "tier": 2,
+          "name": "Haugesund Sild",
+          "hook": "herring port",
+          "crest": "medallion",
+          "kit": [
+            "#43EE96",
+            "#D2102E"
+          ],
+          "kitKeys": [
+            "aurora",
+            "flagRed"
+          ]
+        },
+        {
+          "id": "no-arendal",
+          "code": "ARE",
+          "town": "Arendal",
+          "region": "Agder",
+          "tier": 2,
+          "name": "Arendal Seil",
+          "hook": "sailing-ship harbour (Pollen)",
+          "crest": "plate",
+          "kit": [
+            "#F4F1E8",
+            "#111111"
+          ],
+          "kitKeys": [
+            "birch",
+            "black"
+          ]
+        },
+        {
+          "id": "no-hamar",
+          "code": "HMR",
+          "town": "Hamar",
+          "region": "Innlandet",
+          "tier": 2,
+          "name": "Hamar Mjøsa",
+          "hook": "Norway's largest lake",
+          "crest": "plate",
+          "kit": [
+            "#0A2463",
+            "#3D8BFF"
+          ],
+          "kitKeys": [
+            "navy",
+            "fjord"
+          ]
+        },
+        {
+          "id": "no-fauske",
+          "code": "FAU",
+          "town": "Fauske",
+          "region": "Nordland",
+          "tier": 2,
+          "name": "Fauske Marmor",
+          "hook": "the Norwegian Rose marble quarries",
+          "crest": "roundel",
+          "kit": [
+            "#0A2463",
+            "#43EE96"
+          ],
+          "kitKeys": [
+            "navy",
+            "aurora"
+          ]
+        },
+        {
+          "id": "no-halden",
+          "code": "HAL",
+          "town": "Halden",
+          "region": "Østfold",
+          "tier": 2,
+          "name": "Halden Fredriksten",
+          "hook": "Fredriksten fortress",
+          "crest": "roundel",
+          "kit": [
+            "#8FDBFF",
+            "#D2102E"
+          ],
+          "kitKeys": [
+            "ice",
+            "flagRed"
+          ]
+        },
+        {
+          "id": "no-lillehammer",
+          "code": "LIL",
+          "town": "Lillehammer",
+          "region": "Innlandet",
+          "tier": 2,
+          "name": "Lillehammer Hopp",
+          "hook": "1994 Olympic ski jump",
+          "crest": "roundel",
+          "kit": [
+            "#1F5A3A",
+            "#43EE96"
+          ],
+          "kitKeys": [
+            "pine",
+            "aurora"
+          ]
+        },
+        {
+          "id": "no-molde",
+          "code": "MOL",
+          "town": "Molde",
+          "region": "Møre og Romsdal",
+          "tier": 2,
+          "name": "Molde Jazz",
+          "hook": "international jazz festival",
+          "crest": "plate",
+          "kit": [
+            "#1F5A3A",
+            "#F4F1E8"
+          ],
+          "kitKeys": [
+            "pine",
+            "birch"
+          ]
+        },
+        {
+          "id": "no-harstad",
+          "code": "HAR",
+          "town": "Harstad",
+          "region": "Troms",
+          "tier": 2,
+          "name": "Harstad Midnattsol",
+          "hook": "midnight sun",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#E8834A"
+          ],
+          "kitKeys": [
+            "black",
+            "copper"
+          ]
+        },
+        {
+          "id": "no-kongsberg",
+          "code": "KON",
+          "town": "Kongsberg",
+          "region": "Buskerud",
+          "tier": 2,
+          "name": "Kongsberg Sølv",
+          "hook": "historic silver mines",
+          "crest": "diamond",
+          "kit": [
+            "#0A2463",
+            "#E8834A"
+          ],
+          "kitKeys": [
+            "navy",
+            "copper"
+          ]
+        },
+        {
+          "id": "no-gjovik",
+          "code": "GJO",
+          "town": "Gjøvik",
+          "region": "Innlandet",
+          "tier": 2,
+          "name": "Gjøvik Fjellhall",
+          "hook": "the Olympic cavern hall",
+          "crest": "roundel",
+          "kit": [
+            "#D2102E",
+            "#111111"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "black"
+          ]
+        },
+        {
+          "id": "no-porsgrunn",
+          "code": "POR",
+          "town": "Porsgrunn",
+          "region": "Telemark",
+          "tier": 2,
+          "name": "Porsgrunn Porselen",
+          "hook": "porcelain factory town",
+          "crest": "roundel",
+          "kit": [
+            "#0A2463",
+            "#8FDBFF"
+          ],
+          "kitKeys": [
+            "navy",
+            "ice"
+          ]
+        },
+        {
+          "id": "no-horten",
+          "code": "HOR",
+          "town": "Horten",
+          "region": "Vestfold",
+          "tier": 2,
+          "name": "Horten Marine",
+          "hook": "naval base and museum",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#E3B341"
+          ],
+          "kitKeys": [
+            "black",
+            "gold"
+          ]
+        },
+        {
+          "id": "no-jessheim",
+          "code": "JES",
+          "town": "Jessheim",
+          "region": "Akershus",
+          "tier": 2,
+          "name": "Jessheim Gardermoen",
+          "hook": "Oslo airport town",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#43EE96"
+          ],
+          "kitKeys": [
+            "black",
+            "aurora"
+          ]
+        },
+        {
+          "id": "no-stjordal",
+          "code": "STJ",
+          "town": "Stjørdal",
+          "region": "Trøndelag",
+          "tier": 2,
+          "name": "Stjørdal Hell",
+          "hook": "home of Hell station",
+          "crest": "roundel",
+          "kit": [
+            "#8FDBFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "ice",
+            "black"
+          ]
+        },
+        {
+          "id": "no-verdal",
+          "code": "VER",
+          "town": "Verdal",
+          "region": "Trøndelag",
+          "tier": 2,
+          "name": "Verdal Stiklestad",
+          "hook": "the battle of Stiklestad, 1030",
+          "crest": "shield",
+          "kit": [
+            "#3D8BFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "fjord",
+            "black"
+          ]
+        },
+        {
+          "id": "no-mo-i-rana",
+          "code": "MQN",
+          "town": "Mo i Rana",
+          "region": "Nordland",
+          "tier": 2,
+          "name": "Mo i Rana Polarsirkel",
+          "hook": "gateway to the Arctic Circle",
+          "crest": "diamond",
+          "kit": [
+            "#8FDBFF",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "ice",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-oslo",
+          "code": "OSL",
+          "town": "Oslo",
+          "region": "Oslo",
+          "tier": 3,
+          "name": "Oslo Tigerstad",
+          "hook": "\"Tigerstaden\", the capital's old nickname",
+          "crest": "shield",
+          "kit": [
+            "#0A2463",
+            "#43EE96"
+          ],
+          "kitKeys": [
+            "navy",
+            "aurora"
+          ]
+        },
+        {
+          "id": "no-bergen",
+          "code": "BER",
+          "town": "Bergen",
+          "region": "Vestland",
+          "tier": 3,
+          "name": "Bergen Syvfjell",
+          "hook": "the seven mountains around the city",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#8FDBFF"
+          ],
+          "kitKeys": [
+            "black",
+            "ice"
+          ]
+        },
+        {
+          "id": "no-trondheim",
+          "code": "TRD",
+          "town": "Trondheim",
+          "region": "Trøndelag",
+          "tier": 3,
+          "name": "Trondheim Nidaros",
+          "hook": "Nidaros, the city's medieval name and cathedral",
+          "crest": "roundel",
+          "kit": [
+            "#E3B341",
+            "#D2102E"
+          ],
+          "kitKeys": [
+            "gold",
+            "flagRed"
+          ]
+        },
+        {
+          "id": "no-stavanger",
+          "code": "SVG",
+          "town": "Stavanger",
+          "region": "Rogaland",
+          "tier": 3,
+          "name": "Stavanger Sardin",
+          "hook": "sardine-canning capital",
+          "crest": "medallion",
+          "kit": [
+            "#F4F1E8",
+            "#111111"
+          ],
+          "kitKeys": [
+            "birch",
+            "black"
+          ]
+        },
+        {
+          "id": "no-kristiansand",
+          "code": "KRS",
+          "town": "Kristiansand",
+          "region": "Agder",
+          "tier": 3,
+          "name": "Kristiansand Skjærgård",
+          "hook": "the southern archipelago",
+          "crest": "diamond",
+          "kit": [
+            "#D2102E",
+            "#F4F1E8"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "birch"
+          ]
+        },
+        {
+          "id": "no-drammen",
+          "code": "DRA",
+          "town": "Drammen",
+          "region": "Buskerud",
+          "tier": 3,
+          "name": "Drammen Elv",
+          "hook": "the Drammenselva river",
+          "crest": "shield",
+          "kit": [
+            "#D2102E",
+            "#43EE96"
+          ],
+          "kitKeys": [
+            "flagRed",
+            "aurora"
+          ]
+        },
+        {
+          "id": "no-fredrikstad",
+          "code": "FRE",
+          "town": "Fredrikstad",
+          "region": "Østfold",
+          "tier": 3,
+          "name": "Fredrikstad Festning",
+          "hook": "the fortified Old Town",
+          "crest": "shield",
+          "kit": [
+            "#0A2463",
+            "#8FDBFF"
+          ],
+          "kitKeys": [
+            "navy",
+            "ice"
+          ]
+        },
+        {
+          "id": "no-tromso",
+          "code": "TOS",
+          "town": "Tromsø",
+          "region": "Troms",
+          "tier": 3,
+          "name": "Tromsø Nordlys",
+          "hook": "northern lights capital",
+          "crest": "plate",
+          "kit": [
+            "#0A2463",
+            "#E3B341"
+          ],
+          "kitKeys": [
+            "navy",
+            "gold"
+          ]
+        },
+        {
+          "id": "no-sandnes",
+          "code": "SND",
+          "town": "Sandnes",
+          "region": "Rogaland",
+          "tier": 3,
+          "name": "Sandnes Jærblest",
+          "hook": "the wind off the Jæren coast",
+          "crest": "medallion",
+          "kit": [
+            "#0A2463",
+            "#F4F1E8"
+          ],
+          "kitKeys": [
+            "navy",
+            "birch"
+          ]
+        },
+        {
+          "id": "no-sarpsborg",
+          "code": "SAR",
+          "town": "Sarpsborg",
+          "region": "Østfold",
+          "tier": 3,
+          "name": "Sarpsborg Foss",
+          "hook": "Sarpsfossen waterfall",
+          "crest": "shield",
+          "kit": [
+            "#111111",
+            "#E3B341"
+          ],
+          "kitKeys": [
+            "black",
+            "gold"
+          ]
+        },
+        {
+          "id": "no-skien",
+          "code": "SKI",
+          "town": "Skien",
+          "region": "Telemark",
+          "tier": 3,
+          "name": "Skien Kanal",
+          "hook": "start of the Telemark Canal",
+          "crest": "shield",
+          "kit": [
+            "#E8834A",
+            "#0A2463"
+          ],
+          "kitKeys": [
+            "copper",
+            "navy"
+          ]
+        },
+        {
+          "id": "no-bodo",
+          "code": "BOD",
+          "town": "Bodø",
+          "region": "Nordland",
+          "tier": 3,
+          "name": "Bodø Malstrøm",
+          "hook": "Saltstraumen, the strongest tidal current",
+          "crest": "plate",
+          "kit": [
+            "#8FDBFF",
+            "#1F5A3A"
+          ],
+          "kitKeys": [
+            "ice",
+            "pine"
+          ]
+        },
+        {
+          "id": "no-alesund",
+          "code": "ALE",
+          "town": "Ålesund",
+          "region": "Møre og Romsdal",
+          "tier": 3,
+          "name": "Ålesund Jugend",
+          "hook": "Art Nouveau rebuilt town",
+          "crest": "plate",
+          "kit": [
+            "#3D8BFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "fjord",
+            "black"
+          ]
+        },
+        {
+          "id": "no-tonsberg",
+          "code": "TON",
+          "town": "Tønsberg",
+          "region": "Vestfold",
+          "tier": 3,
+          "name": "Tønsberg Oseberg",
+          "hook": "the Oseberg Viking ship found nearby",
+          "crest": "diamond",
+          "kit": [
+            "#1F5A3A",
+            "#E3B341"
+          ],
+          "kitKeys": [
+            "pine",
+            "gold"
+          ]
+        },
+        {
+          "id": "no-moss",
+          "code": "MOS",
+          "town": "Moss",
+          "region": "Østfold",
+          "tier": 3,
+          "name": "Moss Jeløy",
+          "hook": "Jeløy island",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#E8834A"
+          ],
+          "kitKeys": [
+            "black",
+            "copper"
+          ]
+        },
+        {
+          "id": "no-larvik",
+          "code": "LAR",
+          "town": "Larvik",
+          "region": "Vestfold",
+          "tier": 3,
+          "name": "Larvik Kon-Tiki",
+          "hook": "Thor Heyerdahl's hometown",
+          "crest": "plate",
+          "kit": [
+            "#3D8BFF",
+            "#0A2463"
+          ],
+          "kitKeys": [
+            "fjord",
+            "navy"
+          ]
+        }
+      ]
+    },
+    "colombia": {
+      "id": "colombia",
+      "name": "Colombia",
+      "flag": "🇨🇴",
+      "nationColor": "#FFCD00",
+      "nationColorName": "Oro",
+      "good": "#2BE38B",
+      "nameOrder": "given-family",
+      "clubFormat": "{Hook} de {Town}",
+      "blurb": "Altitude, river heat and brass in the stands. From the Magdalena's river towns to Bogotá at 2,640 m.",
+      "leagueSize": 20,
+      "tiers": [
+        {
+          "index": 0,
+          "name": "El Barro",
+          "local": null,
+          "note": "The mud"
+        },
+        {
+          "index": 1,
+          "name": "El Polvo",
+          "local": null,
+          "note": "The dust"
+        },
+        {
+          "index": 2,
+          "name": "La Ladera",
+          "local": null,
+          "note": "The slope"
+        },
+        {
+          "index": 3,
+          "name": "La Cumbre",
+          "local": null,
+          "note": "The summit"
+        }
+      ],
+      "calendar": {
+        "model": "two-tournaments",
+        "turn": "week",
+        "preseason": {
+          "from": "12",
+          "to": "01",
+          "note": "Short pre-season, two friendlies"
+        },
+        "tournaments": [
+          {
+            "name": "Apertura",
+            "from": "01",
+            "to": "06",
+            "regular": {
+              "matchdays": 19,
+              "format": "single-round-robin"
+            },
+            "playoff": {
+              "qualify": 8,
+              "format": "cuadrangulares",
+              "groups": 2,
+              "groupMatchdays": 6,
+              "final": "two-legged"
+            }
+          },
+          {
+            "name": "Finalización",
+            "from": "07",
+            "to": "12",
+            "regular": {
+              "matchdays": 19,
+              "format": "single-round-robin"
+            },
+            "playoff": {
+              "qualify": 8,
+              "format": "cuadrangulares",
+              "groups": 2,
+              "groupMatchdays": 6,
+              "final": "two-legged"
+            }
+          }
+        ],
+        "windows": [
+          {
+            "name": "Primary",
+            "from": "01",
+            "to": "02"
+          },
+          {
+            "name": "Mid-year",
+            "from": "06",
+            "to": "07"
+          }
+        ],
+        "internationalBreaks": [
+          "03",
+          "06",
+          "09",
+          "10",
+          "11"
+        ],
+        "contractsExpire": "12-31",
+        "preContractFrom": "07-01",
+        "promotion": {
+          "auto": 2,
+          "table": "combined-annual"
+        },
+        "relegation": {
+          "auto": 2,
+          "table": "combined-annual",
+          "note": "Real Colombia relegates on a three-season average (promedio). v3 simplifies to the combined annual table."
+        },
+        "weather": [
+          {
+            "kind": "altitude",
+            "minAltitudeM": 2000
+          },
+          {
+            "kind": "rainySeason",
+            "months": [
+              "04",
+              "05",
+              "10",
+              "11"
+            ]
+          },
+          {
+            "kind": "caribbeanHeat",
+            "regions": [
+              "Atlántico",
+              "Bolívar",
+              "Magdalena",
+              "Sucre",
+              "Córdoba",
+              "La Guajira",
+              "Cesar"
+            ]
+          }
+        ]
+      },
+      "kitPool": {
+        "oro": "#FFCD00",
+        "caribe": "#0038A8",
+        "fuego": "#CE1126",
+        "esmeralda": "#12A060",
+        "cafe": "#6F3B1E",
+        "coral": "#FF6F59",
+        "white": "#FFFFFF",
+        "black": "#111111",
+        "selva": "#0B6E4F",
+        "boto": "#FF7FB2"
+      },
+      "reservedColorways": {
+        "bogota": [
+          "caribe",
+          "fuego"
+        ],
+        "medellin": [
+          "esmeralda",
+          "selva",
+          "fuego"
+        ],
+        "cali": [
+          "esmeralda",
+          "selva",
+          "fuego"
+        ],
+        "barranquilla": [
+          "fuego"
+        ],
+        "bucaramanga": [
+          "oro",
+          "esmeralda"
+        ],
+        "pereira": [
+          "oro",
+          "fuego"
+        ],
+        "manizales": [
+          "white"
+        ],
+        "ibague": [
+          "cafe",
+          "oro"
+        ],
+        "pasto": [
+          "fuego",
+          "caribe"
+        ],
+        "cucuta": [
+          "fuego",
+          "black"
+        ],
+        "santa-marta": [
+          "caribe",
+          "fuego"
+        ],
+        "neiva": [
+          "oro",
+          "esmeralda"
+        ],
+        "monteria": [
+          "esmeralda",
+          "oro"
+        ],
+        "armenia": [
+          "esmeralda",
+          "oro"
+        ],
+        "envigado": [
+          "coral"
+        ],
+        "tunja": [
+          "oro"
+        ],
+        "villavicencio": [
+          "oro",
+          "esmeralda"
+        ]
+      },
+      "starters": [
+        "co-mompox",
+        "co-leticia",
+        "co-guatape"
+      ],
+      "names": {
+        "first": [
+          "Juan",
+          "Andrés",
+          "Carlos",
+          "Santiago",
+          "Sebastián",
+          "Mateo",
+          "Camilo",
+          "Julián",
+          "Felipe",
+          "Daniel",
+          "Jhon",
+          "Brayan",
+          "Yeison",
+          "Kevin",
+          "Luis",
+          "Miguel",
+          "Nicolás",
+          "Esteban",
+          "Cristian",
+          "Jefferson",
+          "Óscar",
+          "Edwin",
+          "Harold",
+          "Wílmar",
+          "Duván",
+          "Jhonatan",
+          "Stiven",
+          "Samuel",
+          "Emanuel",
+          "Alexis"
+        ],
+        "last": [
+          "Rodríguez",
+          "Gómez",
+          "González",
+          "Martínez",
+          "López",
+          "Hernández",
+          "Díaz",
+          "Moreno",
+          "Ramírez",
+          "Rojas",
+          "Valencia",
+          "Mosquera",
+          "Murillo",
+          "Palacios",
+          "Cuesta",
+          "Arboleda",
+          "Banguero",
+          "Caicedo",
+          "Hinestroza",
+          "Perea",
+          "Quintero",
+          "Zapata",
+          "Borja",
+          "Rentería",
+          "Angulo",
+          "Castillo",
+          "Vargas",
+          "Ortiz",
+          "Salazar",
+          "Restrepo",
+          "Montoya",
+          "Cárdenas",
+          "Bedoya",
+          "Ocampo",
+          "Giraldo",
+          "Arango",
+          "Mejía",
+          "Londoño",
+          "Escobar",
+          "Sinisterra"
+        ]
+      },
+      "stars": [
+        {
+          "first": "Andrés",
+          "last": "Mosquera",
+          "nick": "La Pantera",
+          "pos": "FWD",
+          "ovr": 91,
+          "age": 27,
+          "club": "co-cali"
+        },
+        {
+          "first": "Sebastián",
+          "last": "Arboleda",
+          "nick": "El Profe",
+          "pos": "MID",
+          "ovr": 89,
+          "age": 29,
+          "club": "co-medellin"
+        },
+        {
+          "first": "Yeison",
+          "last": "Palacios",
+          "nick": "El Muro",
+          "pos": "DEF",
+          "ovr": 87,
+          "age": 30,
+          "club": "co-barranquilla"
+        },
+        {
+          "first": "Camilo",
+          "last": "Rojas",
+          "nick": "El Gato",
+          "pos": "GK",
+          "ovr": 88,
+          "age": 31,
+          "club": "co-bogota"
+        },
+        {
+          "first": "Kevin",
+          "last": "Perea",
+          "nick": "Rayo",
+          "pos": "FWD",
+          "ovr": 86,
+          "age": 19,
+          "club": "co-cartagena"
+        },
+        {
+          "first": "Carlos",
+          "last": "Valencia",
+          "nick": "El Capitán",
+          "pos": "MID",
+          "ovr": 87,
+          "age": 33,
+          "club": "co-bucaramanga"
+        }
+      ],
+      "clubs": [
+        {
+          "id": "co-mompox",
+          "code": "MOM",
+          "town": "Mompox",
+          "region": "Bolívar",
+          "tier": 0,
+          "name": "Filigrana de Mompox",
+          "hook": "gold filigree, UNESCO river town",
+          "crest": "shield",
+          "kit": [
+            "#F2C230",
+            "#24A8B4"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Filigrana",
+              "primary": "#F2C230",
+              "onPrimary": "#000000",
+              "primaryPress": "#BD9725",
+              "secondary": "#24A8B4",
+              "onSecondary": "#000000",
+              "good": "#2BE38B",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Filigree Gold",
+                "secondary": "Río Magdalena",
+                "good": "Esmeralda"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "magenta",
+                  "hex": "#FF3EA5"
+                },
+                {
+                  "rank": 2,
+                  "pool": "violet",
+                  "hex": "#A98BFF"
+                },
+                {
+                  "rank": 3,
+                  "pool": "cyan",
+                  "hex": "#19D3FF"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 11.18,
+                "textOnPrimary": 12.53,
+                "secondaryVsBg": 6.54,
+                "textOnSecondary": 7.34,
+                "goodVsBg": 11.12,
+                "goodVsPrimaryDeltaE": 0.194
+              }
+            },
+            "ground": {
+              "name": "La Albarrada",
+              "trait": "River heat",
+              "effect": {
+                "awayStaminaLate": -0.05
+              },
+              "note": "Humid Magdalena afternoons drain visitors after 60 minutes."
+            },
+            "rival": "co-aracataca",
+            "board": "Goldsmiths' guild: patient, prizes technical players.",
+            "academy": {
+              "youthTEC": 2
+            },
+            "story": "Rocking chairs on the riverfront, filigree workshops behind every door."
+          }
+        },
+        {
+          "id": "co-leticia",
+          "code": "LET",
+          "town": "Leticia",
+          "region": "Amazonas",
+          "tier": 0,
+          "name": "Delfines de Leticia",
+          "hook": "Amazon pink river dolphins",
+          "crest": "plate",
+          "kit": [
+            "#FF7FB2",
+            "#F2A33A"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Boto",
+              "primary": "#FF7FB2",
+              "onPrimary": "#000000",
+              "primaryPress": "#C7638B",
+              "secondary": "#F2A33A",
+              "onSecondary": "#000000",
+              "good": "#2BE38B",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Boto Pink",
+                "secondary": "Amazon Dusk",
+                "good": "Esmeralda"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "blue",
+                  "hex": "#5C7CFF"
+                },
+                {
+                  "rank": 2,
+                  "pool": "cyan",
+                  "hex": "#19D3FF"
+                },
+                {
+                  "rank": 3,
+                  "pool": "lemon",
+                  "hex": "#F2EA3B"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 7.97,
+                "textOnPrimary": 8.93,
+                "secondaryVsBg": 8.99,
+                "textOnSecondary": 10.08,
+                "goodVsBg": 11.12,
+                "goodVsPrimaryDeltaE": 0.35
+              }
+            },
+            "ground": {
+              "name": "El Malecón",
+              "trait": "No road in",
+              "effect": {
+                "awayTravelFatigue": 0.06,
+                "ownTravelCost": 1.25
+              },
+              "note": "Reachable only by air or river: visitors arrive tired, and your away trips cost more."
+            },
+            "rival": "co-mitu",
+            "board": "Frontier town: cheap foreign youth from the Brazil and Peru border, tight money.",
+            "story": "The triple frontier: Colombia, Brazil and Peru meet on the Amazon; pink dolphins at the river's edge."
+          }
+        },
+        {
+          "id": "co-salento",
+          "code": "SAL",
+          "town": "Salento",
+          "region": "Quindío",
+          "tier": 0,
+          "name": "Palmeras de Salento",
+          "hook": "Cocora wax palms",
+          "crest": "shield",
+          "kit": [
+            "#0B6E4F",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "selva",
+            "white"
+          ]
+        },
+        {
+          "id": "co-jardin",
+          "code": "JAR",
+          "town": "Jardín",
+          "region": "Antioquia",
+          "tier": 0,
+          "name": "Gallitos de Jardín",
+          "hook": "Andean cock-of-the-rock",
+          "crest": "shield",
+          "kit": [
+            "#FF6F59",
+            "#111111"
+          ],
+          "kitKeys": [
+            "coral",
+            "black"
+          ]
+        },
+        {
+          "id": "co-guatape",
+          "code": "GUA",
+          "town": "Guatapé",
+          "region": "Antioquia",
+          "tier": 0,
+          "name": "Zócalos de Guatapé",
+          "hook": "painted zócalo façades, El Peñol",
+          "crest": "plate",
+          "kit": [
+            "#3D7BFF",
+            "#FF5A4A"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Zócalo",
+              "primary": "#3D7BFF",
+              "onPrimary": "#000000",
+              "primaryPress": "#3060C7",
+              "secondary": "#FF5A4A",
+              "onSecondary": "#000000",
+              "good": "#2BE38B",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Zócalo Cobalt",
+                "secondary": "Zócalo Coral",
+                "good": "Esmeralda"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "lemon",
+                  "hex": "#F2EA3B"
+                },
+                {
+                  "rank": 2,
+                  "pool": "cyan",
+                  "hex": "#19D3FF"
+                },
+                {
+                  "rank": 3,
+                  "pool": "violet",
+                  "hex": "#A98BFF"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 4.88,
+                "textOnPrimary": 5.48,
+                "secondaryVsBg": 6.08,
+                "textOnSecondary": 6.81,
+                "goodVsBg": 11.12,
+                "goodVsPrimaryDeltaE": 0.372
+              }
+            },
+            "ground": {
+              "name": "El Malecón del Embalse",
+              "trait": "Tourist town",
+              "effect": {
+                "matchdayRevenue": 1.2
+              },
+              "note": "Lake and El Peñol visitors fill the stands: matchday income is higher than the tier average."
+            },
+            "rival": "co-jardin",
+            "board": "Tourism board: wants attractive, attacking football.",
+            "story": "Every façade painted with zócalos, 740 steps up El Peñol, and the reservoir on three sides."
+          }
+        },
+        {
+          "id": "co-barichara",
+          "code": "BAR",
+          "town": "Barichara",
+          "region": "Santander",
+          "tier": 0,
+          "name": "Canteros de Barichara",
+          "hook": "stone-cutters' town",
+          "crest": "medallion",
+          "kit": [
+            "#FF6F59",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "coral",
+            "white"
+          ]
+        },
+        {
+          "id": "co-cienaga",
+          "code": "CIE",
+          "town": "Ciénaga",
+          "region": "Magdalena",
+          "tier": 0,
+          "name": "Pelícanos de Ciénaga",
+          "hook": "Ciénaga Grande lagoon",
+          "crest": "roundel",
+          "kit": [
+            "#FFFFFF",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "white",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-aracataca",
+          "code": "ARA",
+          "town": "Aracataca",
+          "region": "Magdalena",
+          "tier": 0,
+          "name": "Mariposas de Aracataca",
+          "hook": "García Márquez's town, yellow butterflies",
+          "crest": "plate",
+          "kit": [
+            "#0B6E4F",
+            "#111111"
+          ],
+          "kitKeys": [
+            "selva",
+            "black"
+          ]
+        },
+        {
+          "id": "co-mitu",
+          "code": "MIT",
+          "town": "Mitú",
+          "region": "Vaupés",
+          "tier": 0,
+          "name": "Raudales de Mitú",
+          "hook": "Vaupés river rapids",
+          "crest": "diamond",
+          "kit": [
+            "#12A060",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "esmeralda",
+            "white"
+          ]
+        },
+        {
+          "id": "co-san-agustin",
+          "code": "SAG",
+          "town": "San Agustín",
+          "region": "Huila",
+          "tier": 0,
+          "name": "Colosos de San Agustín",
+          "hook": "ancient stone statues",
+          "crest": "roundel",
+          "kit": [
+            "#0038A8",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "caribe",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-ipiales",
+          "code": "IPI",
+          "town": "Ipiales",
+          "region": "Nariño",
+          "tier": 0,
+          "name": "Lajas de Ipiales",
+          "hook": "Las Lajas sanctuary",
+          "crest": "diamond",
+          "altitudeM": 2900,
+          "kit": [
+            "#FFFFFF",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "white",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-tumaco",
+          "code": "TCO",
+          "town": "Tumaco",
+          "region": "Nariño",
+          "tier": 0,
+          "name": "Currulao de Tumaco",
+          "hook": "Pacific currulao and marimba",
+          "crest": "plate",
+          "kit": [
+            "#FFCD00",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "oro",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-puerto-carreno",
+          "code": "PCR",
+          "town": "Puerto Carreño",
+          "region": "Vichada",
+          "tier": 0,
+          "name": "Pavones de Puerto Carreño",
+          "hook": "Orinoco peacock bass",
+          "crest": "shield",
+          "kit": [
+            "#FFFFFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "white",
+            "black"
+          ]
+        },
+        {
+          "id": "co-honda",
+          "code": "HON",
+          "town": "Honda",
+          "region": "Tolima",
+          "tier": 0,
+          "name": "Puentes de Honda",
+          "hook": "\"city of bridges\"",
+          "crest": "shield",
+          "kit": [
+            "#FFCD00",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "oro",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-nobsa",
+          "code": "NOB",
+          "town": "Nobsa",
+          "region": "Boyacá",
+          "tier": 0,
+          "name": "Ruanas de Nobsa",
+          "hook": "hand-woven wool ruanas",
+          "crest": "plate",
+          "altitudeM": 2500,
+          "kit": [
+            "#0B6E4F",
+            "#FFCD00"
+          ],
+          "kitKeys": [
+            "selva",
+            "oro"
+          ]
+        },
+        {
+          "id": "co-filandia",
+          "code": "FIL",
+          "town": "Filandia",
+          "region": "Quindío",
+          "tier": 0,
+          "name": "Canasteros de Filandia",
+          "hook": "basket-weaving town",
+          "crest": "roundel",
+          "kit": [
+            "#6F3B1E",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "cafe",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-inirida",
+          "code": "INI",
+          "town": "Inírida",
+          "region": "Guainía",
+          "tier": 0,
+          "name": "Cerros de Inírida",
+          "hook": "the Mavecure hills",
+          "crest": "roundel",
+          "kit": [
+            "#FFCD00",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "oro",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-capurgana",
+          "code": "CPB",
+          "town": "Capurganá",
+          "region": "Chocó",
+          "tier": 0,
+          "name": "Arrecifes de Capurganá",
+          "hook": "car-free reef village",
+          "crest": "diamond",
+          "kit": [
+            "#6F3B1E",
+            "#FF6F59"
+          ],
+          "kitKeys": [
+            "cafe",
+            "coral"
+          ]
+        },
+        {
+          "id": "co-tuchin",
+          "code": "TCH",
+          "town": "Tuchín",
+          "region": "Córdoba",
+          "tier": 0,
+          "name": "Vueltiaos de Tuchín",
+          "hook": "weavers of the sombrero vueltiao",
+          "crest": "shield",
+          "kit": [
+            "#111111",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "black",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-nuqui",
+          "code": "NUQ",
+          "town": "Nuquí",
+          "region": "Chocó",
+          "tier": 0,
+          "name": "Ballenas de Nuquí",
+          "hook": "humpback whale coast",
+          "crest": "shield",
+          "kit": [
+            "#111111",
+            "#FF7FB2"
+          ],
+          "kitKeys": [
+            "black",
+            "boto"
+          ]
+        },
+        {
+          "id": "co-duitama",
+          "code": "DUI",
+          "town": "Duitama",
+          "region": "Boyacá",
+          "tier": 1,
+          "name": "Escarabajos de Duitama",
+          "hook": "Boyacá's climbing cyclists",
+          "crest": "medallion",
+          "altitudeM": 2590,
+          "kit": [
+            "#0B6E4F",
+            "#FF7FB2"
+          ],
+          "kitKeys": [
+            "selva",
+            "boto"
+          ]
+        },
+        {
+          "id": "co-zipaquira",
+          "code": "ZIP",
+          "town": "Zipaquirá",
+          "region": "Cundinamarca",
+          "tier": 1,
+          "name": "Salineros de Zipaquirá",
+          "hook": "the Salt Cathedral",
+          "crest": "medallion",
+          "altitudeM": 2650,
+          "kit": [
+            "#FFCD00",
+            "#111111"
+          ],
+          "kitKeys": [
+            "oro",
+            "black"
+          ]
+        },
+        {
+          "id": "co-rionegro",
+          "code": "RNG",
+          "town": "Rionegro",
+          "region": "Antioquia",
+          "tier": 1,
+          "name": "Aviadores de Rionegro",
+          "hook": "Medellín's airport town",
+          "crest": "diamond",
+          "altitudeM": 2125,
+          "kit": [
+            "#FF7FB2",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "boto",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-buga",
+          "code": "BUG",
+          "town": "Buga",
+          "region": "Valle del Cauca",
+          "tier": 1,
+          "name": "Peregrinos de Buga",
+          "hook": "the Basilica pilgrimage",
+          "crest": "plate",
+          "kit": [
+            "#6F3B1E",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "cafe",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-apartado",
+          "code": "APA",
+          "town": "Apartadó",
+          "region": "Antioquia",
+          "tier": 1,
+          "name": "Bananeros de Apartadó",
+          "hook": "Urabá banana belt",
+          "crest": "roundel",
+          "kit": [
+            "#FFFFFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "white",
+            "black"
+          ]
+        },
+        {
+          "id": "co-turbo",
+          "code": "TUR",
+          "town": "Turbo",
+          "region": "Antioquia",
+          "tier": 1,
+          "name": "Marineros de Turbo",
+          "hook": "Gulf of Urabá port",
+          "crest": "medallion",
+          "kit": [
+            "#FF6F59",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "coral",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-yopal",
+          "code": "YOP",
+          "town": "Yopal",
+          "region": "Casanare",
+          "tier": 1,
+          "name": "Garzas de Yopal",
+          "hook": "herons of the Llanos",
+          "crest": "diamond",
+          "kit": [
+            "#FFCD00",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "oro",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-ocana",
+          "code": "OCA",
+          "town": "Ocaña",
+          "region": "Norte de Santander",
+          "tier": 1,
+          "name": "Cebolleros de Ocaña",
+          "hook": "the famous Ocaña onion",
+          "crest": "shield",
+          "kit": [
+            "#FFFFFF",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "white",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-pamplona",
+          "code": "PAM",
+          "town": "Pamplona",
+          "region": "Norte de Santander",
+          "tier": 1,
+          "name": "Estudiantes de Pamplona",
+          "hook": "university town",
+          "crest": "plate",
+          "altitudeM": 2340,
+          "kit": [
+            "#111111",
+            "#FF7FB2"
+          ],
+          "kitKeys": [
+            "black",
+            "boto"
+          ]
+        },
+        {
+          "id": "co-quibdo",
+          "code": "QUI",
+          "town": "Quibdó",
+          "region": "Chocó",
+          "tier": 1,
+          "name": "Aguaceros de Quibdó",
+          "hook": "one of the rainiest cities on earth",
+          "crest": "shield",
+          "kit": [
+            "#FFFFFF",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "white",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-facatativa",
+          "code": "FAC",
+          "town": "Facatativá",
+          "region": "Cundinamarca",
+          "tier": 1,
+          "name": "Piedras de Facatativá",
+          "hook": "Piedras del Tunjo park",
+          "crest": "plate",
+          "altitudeM": 2586,
+          "kit": [
+            "#12A060",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "esmeralda",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-fusagasuga",
+          "code": "FUS",
+          "town": "Fusagasugá",
+          "region": "Cundinamarca",
+          "tier": 1,
+          "name": "Orquídeas de Fusagasugá",
+          "hook": "\"Ciudad Jardín\", orchids",
+          "crest": "medallion",
+          "kit": [
+            "#FF6F59",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "coral",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-magangue",
+          "code": "MGN",
+          "town": "Magangué",
+          "region": "Bolívar",
+          "tier": 1,
+          "name": "Bogas de Magangué",
+          "hook": "Magdalena river boatmen",
+          "crest": "shield",
+          "kit": [
+            "#CE1126",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "fuego",
+            "white"
+          ]
+        },
+        {
+          "id": "co-mariquita",
+          "code": "MRQ",
+          "town": "Mariquita",
+          "region": "Tolima",
+          "tier": 1,
+          "name": "Botánicos de Mariquita",
+          "hook": "base of Mutis's Royal Botanical Expedition",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#FF6F59"
+          ],
+          "kitKeys": [
+            "black",
+            "coral"
+          ]
+        },
+        {
+          "id": "co-roldanillo",
+          "code": "ROL",
+          "town": "Roldanillo",
+          "region": "Valle del Cauca",
+          "tier": 1,
+          "name": "Parapentes de Roldanillo",
+          "hook": "paragliding cliffs",
+          "crest": "roundel",
+          "kit": [
+            "#FFCD00",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "oro",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-raquira",
+          "code": "RAQ",
+          "town": "Ráquira",
+          "region": "Boyacá",
+          "tier": 1,
+          "name": "Alfareros de Ráquira",
+          "hook": "pottery village",
+          "crest": "shield",
+          "altitudeM": 2150,
+          "kit": [
+            "#0B6E4F",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "selva",
+            "white"
+          ]
+        },
+        {
+          "id": "co-socorro",
+          "code": "SCR",
+          "town": "Socorro",
+          "region": "Santander",
+          "tier": 1,
+          "name": "Comuneros de Socorro",
+          "hook": "the 1781 Comuneros revolt",
+          "crest": "roundel",
+          "kit": [
+            "#6F3B1E",
+            "#FF7FB2"
+          ],
+          "kitKeys": [
+            "cafe",
+            "boto"
+          ]
+        },
+        {
+          "id": "co-paipa",
+          "code": "PAI",
+          "town": "Paipa",
+          "region": "Boyacá",
+          "tier": 1,
+          "name": "Termales de Paipa",
+          "hook": "hot springs",
+          "crest": "roundel",
+          "altitudeM": 2500,
+          "kit": [
+            "#0B6E4F",
+            "#FFCD00"
+          ],
+          "kitKeys": [
+            "selva",
+            "oro"
+          ]
+        },
+        {
+          "id": "co-aguadas",
+          "code": "AGU",
+          "town": "Aguadas",
+          "region": "Caldas",
+          "tier": 1,
+          "name": "Sombrereros de Aguadas",
+          "hook": "the aguadeño hat",
+          "crest": "medallion",
+          "altitudeM": 2200,
+          "kit": [
+            "#FFFFFF",
+            "#FF6F59"
+          ],
+          "kitKeys": [
+            "white",
+            "coral"
+          ]
+        },
+        {
+          "id": "co-covenas",
+          "code": "COV",
+          "town": "Coveñas",
+          "region": "Sucre",
+          "tier": 1,
+          "name": "Playeros de Coveñas",
+          "hook": "Gulf of Morrosquillo beaches",
+          "crest": "plate",
+          "kit": [
+            "#111111",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "black",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-armenia",
+          "code": "ARM",
+          "town": "Armenia",
+          "region": "Quindío",
+          "tier": 2,
+          "name": "Guaduales de Armenia",
+          "hook": "guadua bamboo",
+          "crest": "roundel",
+          "kit": [
+            "#FFFFFF",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "white",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-popayan",
+          "code": "PPN",
+          "town": "Popayán",
+          "region": "Cauca",
+          "tier": 2,
+          "name": "Blancos de Popayán",
+          "hook": "\"la Ciudad Blanca\"",
+          "crest": "diamond",
+          "kit": [
+            "#FFCD00",
+            "#0B6E4F"
+          ],
+          "kitKeys": [
+            "oro",
+            "selva"
+          ]
+        },
+        {
+          "id": "co-valledupar",
+          "code": "VUP",
+          "town": "Valledupar",
+          "region": "Cesar",
+          "tier": 2,
+          "name": "Acordeoneros de Valledupar",
+          "hook": "vallenato accordion",
+          "crest": "diamond",
+          "kit": [
+            "#6F3B1E",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "cafe",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-tunja",
+          "code": "TUN",
+          "town": "Tunja",
+          "region": "Boyacá",
+          "tier": 2,
+          "name": "Páramo de Tunja",
+          "hook": "high-páramo capital",
+          "crest": "shield",
+          "altitudeM": 2780,
+          "kit": [
+            "#FFFFFF",
+            "#FF6F59"
+          ],
+          "kitKeys": [
+            "white",
+            "coral"
+          ]
+        },
+        {
+          "id": "co-sincelejo",
+          "code": "SIN",
+          "town": "Sincelejo",
+          "region": "Sucre",
+          "tier": 2,
+          "name": "Sabaneros de Sincelejo",
+          "hook": "the Sabanas plains",
+          "crest": "medallion",
+          "kit": [
+            "#6F3B1E",
+            "#FFCD00"
+          ],
+          "kitKeys": [
+            "cafe",
+            "oro"
+          ]
+        },
+        {
+          "id": "co-riohacha",
+          "code": "RCH",
+          "town": "Riohacha",
+          "region": "La Guajira",
+          "tier": 2,
+          "name": "Flamencos de Riohacha",
+          "hook": "flamingo sanctuary nearby",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#FFCD00"
+          ],
+          "kitKeys": [
+            "black",
+            "oro"
+          ]
+        },
+        {
+          "id": "co-envigado",
+          "code": "ENV",
+          "town": "Envigado",
+          "region": "Antioquia",
+          "tier": 2,
+          "name": "Semillero de Envigado",
+          "hook": "famous youth academy town",
+          "crest": "plate",
+          "kit": [
+            "#111111",
+            "#FF7FB2"
+          ],
+          "kitKeys": [
+            "black",
+            "boto"
+          ]
+        },
+        {
+          "id": "co-bello",
+          "code": "BEL",
+          "town": "Bello",
+          "region": "Antioquia",
+          "tier": 2,
+          "name": "Textileros de Bello",
+          "hook": "textile mills",
+          "crest": "shield",
+          "kit": [
+            "#FF7FB2",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "boto",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-itagui",
+          "code": "ITA",
+          "town": "Itagüí",
+          "region": "Antioquia",
+          "tier": 2,
+          "name": "Obreros de Itagüí",
+          "hook": "industrial city",
+          "crest": "shield",
+          "kit": [
+            "#FF7FB2",
+            "#0B6E4F"
+          ],
+          "kitKeys": [
+            "boto",
+            "selva"
+          ]
+        },
+        {
+          "id": "co-palmira",
+          "code": "PAL",
+          "town": "Palmira",
+          "region": "Valle del Cauca",
+          "tier": 2,
+          "name": "Cañeros de Palmira",
+          "hook": "sugarcane",
+          "crest": "shield",
+          "kit": [
+            "#FFFFFF",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "white",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-buenaventura",
+          "code": "BUE",
+          "town": "Buenaventura",
+          "region": "Valle del Cauca",
+          "tier": 2,
+          "name": "Marea de Buenaventura",
+          "hook": "Pacific port",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "black",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-tulua",
+          "code": "TUL",
+          "town": "Tuluá",
+          "region": "Valle del Cauca",
+          "tier": 2,
+          "name": "Corazón de Tuluá",
+          "hook": "\"corazón del Valle\"",
+          "crest": "medallion",
+          "kit": [
+            "#FF6F59",
+            "#111111"
+          ],
+          "kitKeys": [
+            "coral",
+            "black"
+          ]
+        },
+        {
+          "id": "co-florencia",
+          "code": "FLA",
+          "town": "Florencia",
+          "region": "Caquetá",
+          "tier": 2,
+          "name": "Guacamayas de Florencia",
+          "hook": "gateway to the Amazon",
+          "crest": "plate",
+          "kit": [
+            "#0038A8",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "caribe",
+            "white"
+          ]
+        },
+        {
+          "id": "co-sogamoso",
+          "code": "SOG",
+          "town": "Sogamoso",
+          "region": "Boyacá",
+          "tier": 2,
+          "name": "Sol de Sogamoso",
+          "hook": "the Sun Temple",
+          "crest": "medallion",
+          "altitudeM": 2570,
+          "kit": [
+            "#0038A8",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "caribe",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-girardot",
+          "code": "GIR",
+          "town": "Girardot",
+          "region": "Cundinamarca",
+          "tier": 2,
+          "name": "Ribereños de Girardot",
+          "hook": "Magdalena river port",
+          "crest": "roundel",
+          "kit": [
+            "#6F3B1E",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "cafe",
+            "white"
+          ]
+        },
+        {
+          "id": "co-maicao",
+          "code": "MAI",
+          "town": "Maicao",
+          "region": "La Guajira",
+          "tier": 2,
+          "name": "Comerciantes de Maicao",
+          "hook": "border trading town",
+          "crest": "shield",
+          "kit": [
+            "#111111",
+            "#0B6E4F"
+          ],
+          "kitKeys": [
+            "black",
+            "selva"
+          ]
+        },
+        {
+          "id": "co-lorica",
+          "code": "LOR",
+          "town": "Lorica",
+          "region": "Córdoba",
+          "tier": 2,
+          "name": "Bocachicos de Lorica",
+          "hook": "Sinú river market town",
+          "crest": "medallion",
+          "kit": [
+            "#CE1126",
+            "#FFCD00"
+          ],
+          "kitKeys": [
+            "fuego",
+            "oro"
+          ]
+        },
+        {
+          "id": "co-espinal",
+          "code": "ESP",
+          "town": "Espinal",
+          "region": "Tolima",
+          "tier": 2,
+          "name": "Lechoneros de Espinal",
+          "hook": "home of the Tolima lechona",
+          "crest": "roundel",
+          "kit": [
+            "#6F3B1E",
+            "#FF6F59"
+          ],
+          "kitKeys": [
+            "cafe",
+            "coral"
+          ]
+        },
+        {
+          "id": "co-pitalito",
+          "code": "PIT",
+          "town": "Pitalito",
+          "region": "Huila",
+          "tier": 2,
+          "name": "Chiveros de Pitalito",
+          "hook": "ceramic chiva buses",
+          "crest": "roundel",
+          "kit": [
+            "#FF6F59",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "coral",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-chinchina",
+          "code": "CHN",
+          "town": "Chinchiná",
+          "region": "Caldas",
+          "tier": 2,
+          "name": "Cafetales de Chinchiná",
+          "hook": "heart of the coffee axis",
+          "crest": "shield",
+          "kit": [
+            "#0038A8",
+            "#FF7FB2"
+          ],
+          "kitKeys": [
+            "caribe",
+            "boto"
+          ]
+        },
+        {
+          "id": "co-bogota",
+          "code": "BOG",
+          "town": "Bogotá",
+          "region": "Bogotá D.C.",
+          "tier": 3,
+          "name": "Cerros de Bogotá",
+          "hook": "the eastern hills",
+          "crest": "roundel",
+          "altitudeM": 2640,
+          "kit": [
+            "#FFFFFF",
+            "#12A060"
+          ],
+          "kitKeys": [
+            "white",
+            "esmeralda"
+          ]
+        },
+        {
+          "id": "co-medellin",
+          "code": "MDE",
+          "town": "Medellín",
+          "region": "Antioquia",
+          "tier": 3,
+          "name": "Silleteros de Medellín",
+          "hook": "flower-fair silleteros",
+          "crest": "plate",
+          "kit": [
+            "#FF6F59",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "coral",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-cali",
+          "code": "CLO",
+          "town": "Cali",
+          "region": "Valle del Cauca",
+          "tier": 3,
+          "name": "Salseros de Cali",
+          "hook": "salsa capital",
+          "crest": "plate",
+          "kit": [
+            "#FFCD00",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "oro",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-barranquilla",
+          "code": "BAQ",
+          "town": "Barranquilla",
+          "region": "Atlántico",
+          "tier": 3,
+          "name": "Marimondas de Barranquilla",
+          "hook": "the carnival marimonda",
+          "crest": "diamond",
+          "kit": [
+            "#6F3B1E",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "cafe",
+            "white"
+          ]
+        },
+        {
+          "id": "co-cartagena",
+          "code": "CTG",
+          "town": "Cartagena",
+          "region": "Bolívar",
+          "tier": 3,
+          "name": "Murallas de Cartagena",
+          "hook": "the colonial walls",
+          "crest": "shield",
+          "kit": [
+            "#FF7FB2",
+            "#0B6E4F"
+          ],
+          "kitKeys": [
+            "boto",
+            "selva"
+          ]
+        },
+        {
+          "id": "co-bucaramanga",
+          "code": "BGA",
+          "town": "Bucaramanga",
+          "region": "Santander",
+          "tier": 3,
+          "name": "Hormigas de Bucaramanga",
+          "hook": "hormiga culona, the Santander delicacy",
+          "crest": "shield",
+          "kit": [
+            "#6F3B1E",
+            "#FF7FB2"
+          ],
+          "kitKeys": [
+            "cafe",
+            "boto"
+          ]
+        },
+        {
+          "id": "co-cucuta",
+          "code": "CUC",
+          "town": "Cúcuta",
+          "region": "Norte de Santander",
+          "tier": 3,
+          "name": "Fronterizos de Cúcuta",
+          "hook": "border city",
+          "crest": "roundel",
+          "kit": [
+            "#FFFFFF",
+            "#0B6E4F"
+          ],
+          "kitKeys": [
+            "white",
+            "selva"
+          ]
+        },
+        {
+          "id": "co-pereira",
+          "code": "PEI",
+          "town": "Pereira",
+          "region": "Risaralda",
+          "tier": 3,
+          "name": "Querendones de Pereira",
+          "hook": "\"Pereira la querendona\"",
+          "crest": "shield",
+          "kit": [
+            "#FF6F59",
+            "#111111"
+          ],
+          "kitKeys": [
+            "coral",
+            "black"
+          ]
+        },
+        {
+          "id": "co-manizales",
+          "code": "MZL",
+          "town": "Manizales",
+          "region": "Caldas",
+          "tier": 3,
+          "name": "Nevados de Manizales",
+          "hook": "Nevado del Ruiz",
+          "crest": "diamond",
+          "altitudeM": 2150,
+          "kit": [
+            "#FFCD00",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "oro",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-ibague",
+          "code": "IBA",
+          "town": "Ibagué",
+          "region": "Tolima",
+          "tier": 3,
+          "name": "Tiples de Ibagué",
+          "hook": "the \"musical capital\"",
+          "crest": "medallion",
+          "kit": [
+            "#12A060",
+            "#111111"
+          ],
+          "kitKeys": [
+            "esmeralda",
+            "black"
+          ]
+        },
+        {
+          "id": "co-santa-marta",
+          "code": "SMR",
+          "town": "Santa Marta",
+          "region": "Magdalena",
+          "tier": 3,
+          "name": "Bahía de Santa Marta",
+          "hook": "the bay, oldest city",
+          "crest": "diamond",
+          "kit": [
+            "#12A060",
+            "#6F3B1E"
+          ],
+          "kitKeys": [
+            "esmeralda",
+            "cafe"
+          ]
+        },
+        {
+          "id": "co-pasto",
+          "code": "PSO",
+          "town": "Pasto",
+          "region": "Nariño",
+          "tier": 3,
+          "name": "Galeras de Pasto",
+          "hook": "Galeras volcano",
+          "crest": "medallion",
+          "altitudeM": 2527,
+          "kit": [
+            "#FF6F59",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "coral",
+            "white"
+          ]
+        },
+        {
+          "id": "co-villavicencio",
+          "code": "VVC",
+          "town": "Villavicencio",
+          "region": "Meta",
+          "tier": 3,
+          "name": "Arpistas de Villavicencio",
+          "hook": "llanero harp",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "black",
+            "fuego"
+          ]
+        },
+        {
+          "id": "co-neiva",
+          "code": "NEI",
+          "town": "Neiva",
+          "region": "Huila",
+          "tier": 3,
+          "name": "Bambuqueros de Neiva",
+          "hook": "bambuco and the San Pedro festival",
+          "crest": "shield",
+          "kit": [
+            "#FFFFFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "white",
+            "black"
+          ]
+        },
+        {
+          "id": "co-monteria",
+          "code": "MTR",
+          "town": "Montería",
+          "region": "Córdoba",
+          "tier": 3,
+          "name": "Vaqueros de Montería",
+          "hook": "Sinú cattle country",
+          "crest": "medallion",
+          "kit": [
+            "#FF7FB2",
+            "#0038A8"
+          ],
+          "kitKeys": [
+            "boto",
+            "caribe"
+          ]
+        },
+        {
+          "id": "co-soacha",
+          "code": "SOA",
+          "town": "Soacha",
+          "region": "Cundinamarca",
+          "tier": 3,
+          "name": "Saltos de Soacha",
+          "hook": "Tequendama Falls",
+          "crest": "roundel",
+          "altitudeM": 2565,
+          "kit": [
+            "#0038A8",
+            "#FFCD00"
+          ],
+          "kitKeys": [
+            "caribe",
+            "oro"
+          ]
+        },
+        {
+          "id": "co-soledad",
+          "code": "SOL",
+          "town": "Soledad",
+          "region": "Atlántico",
+          "tier": 3,
+          "name": "Butifarreros de Soledad",
+          "hook": "the butifarra soledeña",
+          "crest": "plate",
+          "kit": [
+            "#FFCD00",
+            "#0B6E4F"
+          ],
+          "kitKeys": [
+            "oro",
+            "selva"
+          ]
+        },
+        {
+          "id": "co-chia",
+          "code": "CHI",
+          "town": "Chía",
+          "region": "Cundinamarca",
+          "tier": 3,
+          "name": "Lunas de Chía",
+          "hook": "\"Chía\" means moon",
+          "crest": "diamond",
+          "altitudeM": 2562,
+          "kit": [
+            "#0038A8",
+            "#FF6F59"
+          ],
+          "kitKeys": [
+            "caribe",
+            "coral"
+          ]
+        },
+        {
+          "id": "co-dosquebradas",
+          "code": "DOS",
+          "town": "Dosquebradas",
+          "region": "Risaralda",
+          "tier": 3,
+          "name": "Viaductos de Dosquebradas",
+          "hook": "the Pereira viaduct",
+          "crest": "plate",
+          "kit": [
+            "#0B6E4F",
+            "#111111"
+          ],
+          "kitKeys": [
+            "selva",
+            "black"
+          ]
+        },
+        {
+          "id": "co-yumbo",
+          "code": "YUM",
+          "town": "Yumbo",
+          "region": "Valle del Cauca",
+          "tier": 3,
+          "name": "Industriales de Yumbo",
+          "hook": "\"industrial capital of the Valle\"",
+          "crest": "diamond",
+          "kit": [
+            "#FFFFFF",
+            "#CE1126"
+          ],
+          "kitKeys": [
+            "white",
+            "fuego"
+          ]
+        }
+      ]
+    },
+    "korea": {
+      "id": "korea",
+      "name": "Korea",
+      "flag": "🇰🇷",
+      "nationColor": "#FF2A3D",
+      "nationColorName": "Taegeuk",
+      "good": "#3DDC97",
+      "nameOrder": "family-given",
+      "clubFormat": "{Town} {Hook}",
+      "blurb": "Island harbours, coal valleys and neon nights. From Ulleung's squid boats to Seoul's skyline.",
+      "leagueSize": 16,
+      "tiers": [
+        {
+          "index": 0,
+          "name": "Jinheuk",
+          "local": "진흙",
+          "note": "Mud"
+        },
+        {
+          "index": 1,
+          "name": "Meonji",
+          "local": "먼지",
+          "note": "Dust"
+        },
+        {
+          "index": 2,
+          "name": "Bital",
+          "local": "비탈",
+          "note": "Slope"
+        },
+        {
+          "index": 3,
+          "name": "Jeongsang",
+          "local": "정상",
+          "note": "Summit"
+        }
+      ],
+      "calendar": {
+        "model": "calendar-year",
+        "turn": "week",
+        "preseason": {
+          "from": "01",
+          "to": "02",
+          "note": "Training camp on Jeju or the south coast, two friendlies"
+        },
+        "league": {
+          "from": "03",
+          "to": "11",
+          "matchdays": 30,
+          "format": "double-round-robin"
+        },
+        "windows": [
+          {
+            "name": "Primary",
+            "from": "01",
+            "to": "03"
+          },
+          {
+            "name": "Summer",
+            "from": "06",
+            "to": "07"
+          }
+        ],
+        "internationalBreaks": [
+          "03",
+          "06",
+          "09",
+          "10",
+          "11"
+        ],
+        "contractsExpire": "12-31",
+        "preContractFrom": "07-01",
+        "promotion": {
+          "auto": 1,
+          "playoff": [
+            2,
+            4
+          ],
+          "playoffVsAbove": [
+            14,
+            15
+          ]
+        },
+        "relegation": {
+          "auto": 1,
+          "playoff": [
+            14,
+            15
+          ]
+        },
+        "weather": [
+          {
+            "kind": "hwangsa",
+            "months": [
+              "03",
+              "04",
+              "05"
+            ]
+          },
+          {
+            "kind": "jangma",
+            "months": [
+              "06",
+              "07"
+            ]
+          },
+          {
+            "kind": "heat",
+            "months": [
+              "08"
+            ]
+          },
+          {
+            "kind": "typhoon",
+            "months": [
+              "08",
+              "09"
+            ],
+            "coastalOnly": true
+          }
+        ]
+      },
+      "kitPool": {
+        "taegeuk": "#CD2E3A",
+        "cheong": "#0047A0",
+        "jade": "#00A88F",
+        "hwang": "#F2C230",
+        "white": "#FFFFFF",
+        "black": "#111111",
+        "plum": "#7A2E5A",
+        "sky": "#5BA4E6",
+        "tangerine": "#FF8A1F",
+        "charcoal": "#333333"
+      },
+      "reservedColorways": {
+        "seoul": [
+          "taegeuk",
+          "black"
+        ],
+        "suwon": [
+          "cheong",
+          "sky"
+        ],
+        "ulsan": [
+          "cheong",
+          "sky"
+        ],
+        "jeonju": [
+          "jade"
+        ],
+        "pohang": [
+          "taegeuk",
+          "black"
+        ],
+        "daegu": [
+          "sky"
+        ],
+        "incheon": [
+          "cheong",
+          "black"
+        ],
+        "busan": [
+          "taegeuk"
+        ],
+        "gwangju": [
+          "hwang"
+        ],
+        "daejeon": [
+          "plum",
+          "jade"
+        ],
+        "seogwipo": [
+          "tangerine"
+        ],
+        "jeju-city": [
+          "tangerine"
+        ],
+        "changwon": [
+          "taegeuk"
+        ],
+        "gimcheon": [
+          "taegeuk"
+        ],
+        "cheongju": [
+          "cheong"
+        ]
+      },
+      "starters": [
+        "kr-ulleung",
+        "kr-wando",
+        "kr-uljin"
+      ],
+      "names": {
+        "family": [
+          "Kim",
+          "Lee",
+          "Park",
+          "Choi",
+          "Jung",
+          "Kang",
+          "Cho",
+          "Yoon",
+          "Jang",
+          "Lim",
+          "Han",
+          "Oh",
+          "Seo",
+          "Shin",
+          "Kwon",
+          "Hwang",
+          "Ahn",
+          "Song",
+          "Hong",
+          "Jeon",
+          "Ko",
+          "Moon",
+          "Yang",
+          "Baek",
+          "Nam"
+        ],
+        "given": [
+          "Min-jun",
+          "Seo-jun",
+          "Do-yun",
+          "Ha-jun",
+          "Ji-ho",
+          "Jun-woo",
+          "Hyun-woo",
+          "Ji-hoon",
+          "Seung-min",
+          "Tae-yang",
+          "Dong-hyun",
+          "Sung-min",
+          "Jae-won",
+          "Woo-jin",
+          "Yong-jun",
+          "Jin-su",
+          "Sang-woo",
+          "Min-seok",
+          "Tae-hee",
+          "Ye-jun",
+          "Si-woo",
+          "Eun-seong",
+          "Gun-woo",
+          "Hyeon-jun",
+          "Joon-ho"
+        ],
+        "shirt": "initials-family"
+      },
+      "stars": [
+        {
+          "first": "Tae-yang",
+          "last": "Kim",
+          "nick": "Typhoon",
+          "pos": "FWD",
+          "ovr": 91,
+          "age": 27,
+          "club": "kr-busan"
+        },
+        {
+          "first": "Do-yun",
+          "last": "Lee",
+          "nick": "The Professor",
+          "pos": "MID",
+          "ovr": 89,
+          "age": 29,
+          "club": "kr-seoul"
+        },
+        {
+          "first": "Jae-won",
+          "last": "Choi",
+          "nick": "The Wall",
+          "pos": "DEF",
+          "ovr": 87,
+          "age": 30,
+          "club": "kr-ulsan"
+        },
+        {
+          "first": "Seung-woo",
+          "last": "Han",
+          "nick": "The Cat",
+          "pos": "GK",
+          "ovr": 88,
+          "age": 31,
+          "club": "kr-pohang"
+        },
+        {
+          "first": "Ha-jun",
+          "last": "Kang",
+          "nick": "Rookie",
+          "pos": "FWD",
+          "ovr": 86,
+          "age": 19,
+          "club": "kr-suwon"
+        },
+        {
+          "first": "Dong-hyun",
+          "last": "Yoon",
+          "nick": "Captain",
+          "pos": "MID",
+          "ovr": 87,
+          "age": 33,
+          "club": "kr-jeonju"
+        }
+      ],
+      "clubs": [
+        {
+          "id": "kr-donghae",
+          "code": "DHE",
+          "town": "Donghae",
+          "region": "Gangwon",
+          "tier": 0,
+          "name": "Donghae Mureung",
+          "hook": "Mureung valley",
+          "crest": "diamond",
+          "kit": [
+            "#CD2E3A",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "taegeuk",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-samcheok",
+          "code": "SCK",
+          "town": "Samcheok",
+          "region": "Gangwon",
+          "tier": 0,
+          "name": "Samcheok Caves",
+          "hook": "Hwanseongul cave",
+          "crest": "shield",
+          "kit": [
+            "#0047A0",
+            "#00A88F"
+          ],
+          "kitKeys": [
+            "cheong",
+            "jade"
+          ]
+        },
+        {
+          "id": "kr-taebaek",
+          "code": "TBK",
+          "town": "Taebaek",
+          "region": "Gangwon",
+          "tier": 0,
+          "name": "Taebaek Miners",
+          "hook": "coal-mining highlands",
+          "crest": "diamond",
+          "kit": [
+            "#0047A0",
+            "#FF8A1F"
+          ],
+          "kitKeys": [
+            "cheong",
+            "tangerine"
+          ]
+        },
+        {
+          "id": "kr-yangyang",
+          "code": "YNY",
+          "town": "Yangyang",
+          "region": "Gangwon",
+          "tier": 0,
+          "name": "Yangyang Surf",
+          "hook": "the east coast's surf town",
+          "crest": "roundel",
+          "kit": [
+            "#5BA4E6",
+            "#0047A0"
+          ],
+          "kitKeys": [
+            "sky",
+            "cheong"
+          ]
+        },
+        {
+          "id": "kr-yeongwol",
+          "code": "YWL",
+          "town": "Yeongwol",
+          "region": "Gangwon",
+          "tier": 0,
+          "name": "Yeongwol Rapids",
+          "hook": "Donggang river rafting",
+          "crest": "medallion",
+          "kit": [
+            "#5BA4E6",
+            "#333333"
+          ],
+          "kitKeys": [
+            "sky",
+            "charcoal"
+          ]
+        },
+        {
+          "id": "kr-boseong",
+          "code": "BSG",
+          "town": "Boseong",
+          "region": "Jeonnam",
+          "tier": 0,
+          "name": "Boseong Tea",
+          "hook": "green-tea terraces",
+          "crest": "plate",
+          "kit": [
+            "#111111",
+            "#F2C230"
+          ],
+          "kitKeys": [
+            "black",
+            "hwang"
+          ]
+        },
+        {
+          "id": "kr-haenam",
+          "code": "HNM",
+          "town": "Haenam",
+          "region": "Jeonnam",
+          "tier": 0,
+          "name": "Haenam Ttangkkeut",
+          "hook": "\"land's end\", the mainland's southern tip",
+          "crest": "plate",
+          "kit": [
+            "#00A88F",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "jade",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-wando",
+          "code": "WND",
+          "town": "Wando",
+          "region": "Jeonnam",
+          "tier": 0,
+          "name": "Wando Abalone",
+          "hook": "abalone farms",
+          "crest": "shield",
+          "kit": [
+            "#B58CFF",
+            "#4C8DFF"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Jeonbok",
+              "primary": "#B58CFF",
+              "onPrimary": "#000000",
+              "primaryPress": "#8D6DC7",
+              "secondary": "#4C8DFF",
+              "onSecondary": "#000000",
+              "good": "#3DDC97",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Nacre",
+                "secondary": "Wando Blue",
+                "good": "Jade"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "orange",
+                  "hex": "#FF8A1F"
+                },
+                {
+                  "rank": 2,
+                  "pool": "magenta",
+                  "hex": "#FF3EA5"
+                },
+                {
+                  "rank": 3,
+                  "pool": "lemon",
+                  "hex": "#F2EA3B"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 7.28,
+                "textOnPrimary": 8.16,
+                "secondaryVsBg": 5.85,
+                "textOnSecondary": 6.56,
+                "goodVsBg": 10.6,
+                "goodVsPrimaryDeltaE": 0.316
+              }
+            },
+            "ground": {
+              "name": "Cheonghaejin Field",
+              "trait": "Sea farm money",
+              "effect": {
+                "weeklySponsor": 1.15
+              },
+              "note": "Abalone farms sponsor the club: steadier weekly income than tier peers."
+            },
+            "rival": "kr-haenam",
+            "board": "Aquaculture families: risk-averse, love a clean sheet.",
+            "story": "Abalone cages to the horizon and the old sea base of Jang Bogo; a causeway to Land's End."
+          }
+        },
+        {
+          "id": "kr-damyang",
+          "code": "DYG",
+          "town": "Damyang",
+          "region": "Jeonnam",
+          "tier": 0,
+          "name": "Damyang Bamboo",
+          "hook": "Juknokwon bamboo forest",
+          "crest": "roundel",
+          "kit": [
+            "#111111",
+            "#5BA4E6"
+          ],
+          "kitKeys": [
+            "black",
+            "sky"
+          ]
+        },
+        {
+          "id": "kr-namhae",
+          "code": "NMH",
+          "town": "Namhae",
+          "region": "Gyeongnam",
+          "tier": 0,
+          "name": "Namhae Garlic",
+          "hook": "island garlic",
+          "crest": "diamond",
+          "kit": [
+            "#F2C230",
+            "#CD2E3A"
+          ],
+          "kitKeys": [
+            "hwang",
+            "taegeuk"
+          ]
+        },
+        {
+          "id": "kr-uljin",
+          "code": "UJN",
+          "town": "Uljin",
+          "region": "Gyeongbuk",
+          "tier": 0,
+          "name": "Uljin Snow Crab",
+          "hook": "snow crab",
+          "crest": "roundel",
+          "kit": [
+            "#FF6A3D",
+            "#2F7BFF"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Daege",
+              "primary": "#FF6A3D",
+              "onPrimary": "#000000",
+              "primaryPress": "#C75330",
+              "secondary": "#2F7BFF",
+              "onSecondary": "#000000",
+              "good": "#3DDC97",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Snow Crab",
+                "secondary": "East Sea",
+                "good": "Jade"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "lemon",
+                  "hex": "#F2EA3B"
+                },
+                {
+                  "rank": 2,
+                  "pool": "magenta",
+                  "hex": "#FF3EA5"
+                },
+                {
+                  "rank": 3,
+                  "pool": "cyan",
+                  "hex": "#19D3FF"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 6.58,
+                "textOnPrimary": 7.38,
+                "secondaryVsBg": 4.81,
+                "textOnSecondary": 5.4,
+                "goodVsBg": 10.6,
+                "goodVsPrimaryDeltaE": 0.325
+              }
+            },
+            "ground": {
+              "name": "Hupo Port Ground",
+              "trait": "Crab festival",
+              "effect": {
+                "homeBoost": 0.05,
+                "months": [
+                  3,
+                  4
+                ]
+              },
+              "note": "The snow-crab festival packs early-season home games."
+            },
+            "rival": "kr-ulleung",
+            "board": "Port authority: pragmatic, judges you on results.",
+            "story": "Snow-crab boats, Geumgang pine forests and the ferry to Ulleung at dawn."
+          }
+        },
+        {
+          "id": "kr-mungyeong",
+          "code": "MGY",
+          "town": "Mungyeong",
+          "region": "Gyeongbuk",
+          "tier": 0,
+          "name": "Mungyeong Saejae",
+          "hook": "the Saejae mountain pass",
+          "crest": "roundel",
+          "kit": [
+            "#7A2E5A",
+            "#5BA4E6"
+          ],
+          "kitKeys": [
+            "plum",
+            "sky"
+          ]
+        },
+        {
+          "id": "kr-hadong",
+          "code": "HDG",
+          "town": "Hadong",
+          "region": "Gyeongnam",
+          "tier": 0,
+          "name": "Hadong Hwagae",
+          "hook": "Hwagae market",
+          "crest": "plate",
+          "kit": [
+            "#FFFFFF",
+            "#0047A0"
+          ],
+          "kitKeys": [
+            "white",
+            "cheong"
+          ]
+        },
+        {
+          "id": "kr-seogwipo",
+          "code": "SGP",
+          "town": "Seogwipo",
+          "region": "Jeju",
+          "tier": 0,
+          "name": "Seogwipo Tangerine",
+          "hook": "Jeju tangerines",
+          "crest": "plate",
+          "kit": [
+            "#F2C230",
+            "#333333"
+          ],
+          "kitKeys": [
+            "hwang",
+            "charcoal"
+          ]
+        },
+        {
+          "id": "kr-ulleung",
+          "code": "ULL",
+          "town": "Ulleung",
+          "region": "Gyeongbuk",
+          "tier": 0,
+          "name": "Ulleung Squid",
+          "hook": "squid boats",
+          "crest": "plate",
+          "kit": [
+            "#FFE14D",
+            "#3D6BFF"
+          ],
+          "starter": {
+            "palette": {
+              "name": "Jibeodeung",
+              "primary": "#FFE14D",
+              "onPrimary": "#000000",
+              "primaryPress": "#C7B03C",
+              "secondary": "#3D6BFF",
+              "onSecondary": "#000000",
+              "good": "#3DDC97",
+              "onGood": "#000000",
+              "colorNames": {
+                "primary": "Squid Lamp",
+                "secondary": "Night Sea",
+                "good": "Jade"
+              },
+              "threats": [
+                {
+                  "rank": 1,
+                  "pool": "magenta",
+                  "hex": "#FF3EA5"
+                },
+                {
+                  "rank": 2,
+                  "pool": "orange",
+                  "hex": "#FF8A1F"
+                },
+                {
+                  "rank": 3,
+                  "pool": "violet",
+                  "hex": "#A98BFF"
+                }
+              ],
+              "checks": {
+                "primaryVsBg": 14.39,
+                "textOnPrimary": 16.13,
+                "secondaryVsBg": 4.23,
+                "textOnSecondary": 4.75,
+                "goodVsBg": 10.6,
+                "goodVsPrimaryDeltaE": 0.203
+              }
+            },
+            "ground": {
+              "name": "Dodong Harbour Ground",
+              "trait": "Island ferry",
+              "effect": {
+                "stormPostponeChance": 0.08,
+                "awayTravelFatigue": 0.05
+              },
+              "note": "Everyone arrives by ferry. Storms can postpone matches, and visitors step off the boat tired."
+            },
+            "rival": "kr-uljin",
+            "board": "Fishing co-operative: steady, superstitious about weather.",
+            "story": "Squid-boat lamps light the horizon all night; the volcano rises straight out of the East Sea."
+          }
+        },
+        {
+          "id": "kr-jindo",
+          "code": "JDO",
+          "town": "Jindo",
+          "region": "Jeonnam",
+          "tier": 0,
+          "name": "Jindo Hounds",
+          "hook": "the Jindo dog",
+          "crest": "shield",
+          "kit": [
+            "#00A88F",
+            "#7A2E5A"
+          ],
+          "kitKeys": [
+            "jade",
+            "plum"
+          ]
+        },
+        {
+          "id": "kr-gyeongju",
+          "code": "GYJ",
+          "town": "Gyeongju",
+          "region": "Gyeongbuk",
+          "tier": 1,
+          "name": "Gyeongju Silla",
+          "hook": "the Silla capital",
+          "crest": "roundel",
+          "kit": [
+            "#5BA4E6",
+            "#0047A0"
+          ],
+          "kitKeys": [
+            "sky",
+            "cheong"
+          ]
+        },
+        {
+          "id": "kr-mokpo",
+          "code": "MPK",
+          "town": "Mokpo",
+          "region": "Jeonnam",
+          "tier": 1,
+          "name": "Mokpo Octopus",
+          "hook": "nakji octopus",
+          "crest": "medallion",
+          "kit": [
+            "#F2C230",
+            "#111111"
+          ],
+          "kitKeys": [
+            "hwang",
+            "black"
+          ]
+        },
+        {
+          "id": "kr-yeosu",
+          "code": "RSU",
+          "town": "Yeosu",
+          "region": "Jeonnam",
+          "tier": 1,
+          "name": "Yeosu Camellia",
+          "hook": "Odongdo camellias",
+          "crest": "plate",
+          "kit": [
+            "#F2C230",
+            "#CD2E3A"
+          ],
+          "kitKeys": [
+            "hwang",
+            "taegeuk"
+          ]
+        },
+        {
+          "id": "kr-suncheon",
+          "code": "SCH",
+          "town": "Suncheon",
+          "region": "Jeonnam",
+          "tier": 1,
+          "name": "Suncheon Cranes",
+          "hook": "Suncheon Bay hooded cranes",
+          "crest": "diamond",
+          "kit": [
+            "#F2C230",
+            "#333333"
+          ],
+          "kitKeys": [
+            "hwang",
+            "charcoal"
+          ]
+        },
+        {
+          "id": "kr-gunsan",
+          "code": "GUN",
+          "town": "Gunsan",
+          "region": "Jeonbuk",
+          "tier": 1,
+          "name": "Gunsan Seawall",
+          "hook": "Saemangeum seawall",
+          "crest": "shield",
+          "kit": [
+            "#FFFFFF",
+            "#7A2E5A"
+          ],
+          "kitKeys": [
+            "white",
+            "plum"
+          ]
+        },
+        {
+          "id": "kr-iksan",
+          "code": "IKS",
+          "town": "Iksan",
+          "region": "Jeonbuk",
+          "tier": 1,
+          "name": "Iksan Jewels",
+          "hook": "jewelry city",
+          "crest": "roundel",
+          "kit": [
+            "#CD2E3A",
+            "#111111"
+          ],
+          "kitKeys": [
+            "taegeuk",
+            "black"
+          ]
+        },
+        {
+          "id": "kr-andong",
+          "code": "ADG",
+          "town": "Andong",
+          "region": "Gyeongbuk",
+          "tier": 1,
+          "name": "Andong Masks",
+          "hook": "Hahoe mask dance",
+          "crest": "medallion",
+          "kit": [
+            "#FFFFFF",
+            "#111111"
+          ],
+          "kitKeys": [
+            "white",
+            "black"
+          ]
+        },
+        {
+          "id": "kr-naju",
+          "code": "NJU",
+          "town": "Naju",
+          "region": "Jeonnam",
+          "tier": 1,
+          "name": "Naju Pears",
+          "hook": "pear orchards",
+          "crest": "shield",
+          "kit": [
+            "#333333",
+            "#00A88F"
+          ],
+          "kitKeys": [
+            "charcoal",
+            "jade"
+          ]
+        },
+        {
+          "id": "kr-jecheon",
+          "code": "JEC",
+          "town": "Jecheon",
+          "region": "Chungbuk",
+          "tier": 1,
+          "name": "Jecheon Herbs",
+          "hook": "herbal-medicine town",
+          "crest": "plate",
+          "kit": [
+            "#FFFFFF",
+            "#CD2E3A"
+          ],
+          "kitKeys": [
+            "white",
+            "taegeuk"
+          ]
+        },
+        {
+          "id": "kr-seosan",
+          "code": "SSN",
+          "town": "Seosan",
+          "region": "Chungnam",
+          "tier": 1,
+          "name": "Seosan Smile",
+          "hook": "the smiling Baekje rock Buddha",
+          "crest": "plate",
+          "kit": [
+            "#FFFFFF",
+            "#0047A0"
+          ],
+          "kitKeys": [
+            "white",
+            "cheong"
+          ]
+        },
+        {
+          "id": "kr-tongyeong",
+          "code": "TYG",
+          "town": "Tongyeong",
+          "region": "Gyeongnam",
+          "tier": 1,
+          "name": "Tongyeong Oysters",
+          "hook": "oyster harbour",
+          "crest": "plate",
+          "kit": [
+            "#111111",
+            "#FF8A1F"
+          ],
+          "kitKeys": [
+            "black",
+            "tangerine"
+          ]
+        },
+        {
+          "id": "kr-geoje",
+          "code": "GEO",
+          "town": "Geoje",
+          "region": "Gyeongnam",
+          "tier": 1,
+          "name": "Geoje Shipwrights",
+          "hook": "shipyards",
+          "crest": "diamond",
+          "kit": [
+            "#333333",
+            "#5BA4E6"
+          ],
+          "kitKeys": [
+            "charcoal",
+            "sky"
+          ]
+        },
+        {
+          "id": "kr-sokcho",
+          "code": "SKC",
+          "town": "Sokcho",
+          "region": "Gangwon",
+          "tier": 1,
+          "name": "Sokcho Seorak",
+          "hook": "Seoraksan",
+          "crest": "medallion",
+          "kit": [
+            "#333333",
+            "#FF8A1F"
+          ],
+          "kitKeys": [
+            "charcoal",
+            "tangerine"
+          ]
+        },
+        {
+          "id": "kr-gongju",
+          "code": "GJU",
+          "town": "Gongju",
+          "region": "Chungnam",
+          "tier": 1,
+          "name": "Gongju Baekje",
+          "hook": "the Baekje capital Ungjin",
+          "crest": "shield",
+          "kit": [
+            "#FF8A1F",
+            "#7A2E5A"
+          ],
+          "kitKeys": [
+            "tangerine",
+            "plum"
+          ]
+        },
+        {
+          "id": "kr-gimcheon",
+          "code": "GMC",
+          "town": "Gimcheon",
+          "region": "Gyeongbuk",
+          "tier": 1,
+          "name": "Gimcheon Grapes",
+          "hook": "grape country",
+          "crest": "shield",
+          "kit": [
+            "#FFFFFF",
+            "#5BA4E6"
+          ],
+          "kitKeys": [
+            "white",
+            "sky"
+          ]
+        },
+        {
+          "id": "kr-sangju",
+          "code": "SJU",
+          "town": "Sangju",
+          "region": "Gyeongbuk",
+          "tier": 1,
+          "name": "Sangju Gotgam",
+          "hook": "dried persimmons",
+          "crest": "roundel",
+          "kit": [
+            "#00A88F",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "jade",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-siheung",
+          "code": "SHG",
+          "town": "Siheung",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Siheung Oido",
+          "hook": "Oido red lighthouse",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#CD2E3A"
+          ],
+          "kitKeys": [
+            "black",
+            "taegeuk"
+          ]
+        },
+        {
+          "id": "kr-ansan",
+          "code": "ASN",
+          "town": "Ansan",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Ansan Reeds",
+          "hook": "Sihwa reed wetlands",
+          "crest": "plate",
+          "kit": [
+            "#FFFFFF",
+            "#00A88F"
+          ],
+          "kitKeys": [
+            "white",
+            "jade"
+          ]
+        },
+        {
+          "id": "kr-anyang",
+          "code": "AYG",
+          "town": "Anyang",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Anyang Current",
+          "hook": "the Anyang stream",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#FF8A1F"
+          ],
+          "kitKeys": [
+            "black",
+            "tangerine"
+          ]
+        },
+        {
+          "id": "kr-bucheon",
+          "code": "BCN",
+          "town": "Bucheon",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Bucheon Fantastic",
+          "hook": "the fantastic film festival",
+          "crest": "roundel",
+          "kit": [
+            "#FFFFFF",
+            "#CD2E3A"
+          ],
+          "kitKeys": [
+            "white",
+            "taegeuk"
+          ]
+        },
+        {
+          "id": "kr-hwaseong",
+          "code": "HWS",
+          "town": "Hwaseong",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Hwaseong Fossil",
+          "hook": "dinosaur-egg fossil site",
+          "crest": "roundel",
+          "kit": [
+            "#333333",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "charcoal",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-gimhae",
+          "code": "GMH",
+          "town": "Gimhae",
+          "region": "Gyeongnam",
+          "tier": 2,
+          "name": "Gimhae Gaya",
+          "hook": "the Gaya kingdom",
+          "crest": "diamond",
+          "kit": [
+            "#111111",
+            "#F2C230"
+          ],
+          "kitKeys": [
+            "black",
+            "hwang"
+          ]
+        },
+        {
+          "id": "kr-jeju-city",
+          "code": "CJU",
+          "town": "Jeju City",
+          "region": "Jeju",
+          "tier": 2,
+          "name": "Jeju Haenyeo",
+          "hook": "the women divers",
+          "crest": "shield",
+          "kit": [
+            "#333333",
+            "#F2C230"
+          ],
+          "kitKeys": [
+            "charcoal",
+            "hwang"
+          ]
+        },
+        {
+          "id": "kr-gimpo",
+          "code": "GMP",
+          "town": "Gimpo",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Gimpo Jetstream",
+          "hook": "Gimpo airport",
+          "crest": "diamond",
+          "kit": [
+            "#FF8A1F",
+            "#333333"
+          ],
+          "kitKeys": [
+            "tangerine",
+            "charcoal"
+          ]
+        },
+        {
+          "id": "kr-pyeongtaek",
+          "code": "PTK",
+          "town": "Pyeongtaek",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Pyeongtaek Harbor",
+          "hook": "west-coast port",
+          "crest": "shield",
+          "kit": [
+            "#0047A0",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "cheong",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-asan",
+          "code": "ASA",
+          "town": "Asan",
+          "region": "Chungnam",
+          "tier": 2,
+          "name": "Asan Onyang",
+          "hook": "Onyang hot springs",
+          "crest": "medallion",
+          "kit": [
+            "#F2C230",
+            "#7A2E5A"
+          ],
+          "kitKeys": [
+            "hwang",
+            "plum"
+          ]
+        },
+        {
+          "id": "kr-gumi",
+          "code": "GUM",
+          "town": "Gumi",
+          "region": "Gyeongbuk",
+          "tier": 2,
+          "name": "Gumi Circuit",
+          "hook": "electronics city",
+          "crest": "diamond",
+          "kit": [
+            "#CD2E3A",
+            "#F2C230"
+          ],
+          "kitKeys": [
+            "taegeuk",
+            "hwang"
+          ]
+        },
+        {
+          "id": "kr-jinju",
+          "code": "JIN",
+          "town": "Jinju",
+          "region": "Gyeongnam",
+          "tier": 2,
+          "name": "Jinju Lanterns",
+          "hook": "Namgang lantern festival",
+          "crest": "plate",
+          "kit": [
+            "#0047A0",
+            "#F2C230"
+          ],
+          "kitKeys": [
+            "cheong",
+            "hwang"
+          ]
+        },
+        {
+          "id": "kr-wonju",
+          "code": "WJU",
+          "town": "Wonju",
+          "region": "Gangwon",
+          "tier": 2,
+          "name": "Wonju Hanji",
+          "hook": "hanji paper",
+          "crest": "shield",
+          "kit": [
+            "#7A2E5A",
+            "#00A88F"
+          ],
+          "kitKeys": [
+            "plum",
+            "jade"
+          ]
+        },
+        {
+          "id": "kr-chuncheon",
+          "code": "CCN",
+          "town": "Chuncheon",
+          "region": "Gangwon",
+          "tier": 2,
+          "name": "Chuncheon Mist",
+          "hook": "the lake city's fog",
+          "crest": "roundel",
+          "kit": [
+            "#00A88F",
+            "#333333"
+          ],
+          "kitKeys": [
+            "jade",
+            "charcoal"
+          ]
+        },
+        {
+          "id": "kr-gangneung",
+          "code": "GNG",
+          "town": "Gangneung",
+          "region": "Gangwon",
+          "tier": 2,
+          "name": "Gangneung Dano",
+          "hook": "the Dano festival",
+          "crest": "medallion",
+          "kit": [
+            "#FF8A1F",
+            "#7A2E5A"
+          ],
+          "kitKeys": [
+            "tangerine",
+            "plum"
+          ]
+        },
+        {
+          "id": "kr-uijeongbu",
+          "code": "UJB",
+          "town": "Uijeongbu",
+          "region": "Gyeonggi",
+          "tier": 2,
+          "name": "Uijeongbu Budae",
+          "hook": "budae-jjigae street",
+          "crest": "roundel",
+          "kit": [
+            "#111111",
+            "#00A88F"
+          ],
+          "kitKeys": [
+            "black",
+            "jade"
+          ]
+        },
+        {
+          "id": "kr-seoul",
+          "code": "SEL",
+          "town": "Seoul",
+          "region": "Seoul",
+          "tier": 3,
+          "name": "Seoul Haetae",
+          "hook": "the Haechi, Seoul's symbol",
+          "crest": "medallion",
+          "kit": [
+            "#7A2E5A",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "plum",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-busan",
+          "code": "PUS",
+          "town": "Busan",
+          "region": "Busan",
+          "tier": 3,
+          "name": "Busan Seagulls",
+          "hook": "the city bird",
+          "crest": "diamond",
+          "kit": [
+            "#0047A0",
+            "#5BA4E6"
+          ],
+          "kitKeys": [
+            "cheong",
+            "sky"
+          ]
+        },
+        {
+          "id": "kr-incheon",
+          "code": "ICN",
+          "town": "Incheon",
+          "region": "Incheon",
+          "tier": 3,
+          "name": "Incheon Tide",
+          "hook": "one of the world's biggest tidal ranges",
+          "crest": "roundel",
+          "kit": [
+            "#CD2E3A",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "taegeuk",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-daegu",
+          "code": "DGU",
+          "town": "Daegu",
+          "region": "Daegu",
+          "tier": 3,
+          "name": "Daegu Furnace",
+          "hook": "Korea's hottest summers",
+          "crest": "medallion",
+          "kit": [
+            "#CD2E3A",
+            "#111111"
+          ],
+          "kitKeys": [
+            "taegeuk",
+            "black"
+          ]
+        },
+        {
+          "id": "kr-daejeon",
+          "code": "DJN",
+          "town": "Daejeon",
+          "region": "Daejeon",
+          "tier": 3,
+          "name": "Daejeon Nova",
+          "hook": "science city (Daedeok)",
+          "crest": "shield",
+          "kit": [
+            "#F2C230",
+            "#CD2E3A"
+          ],
+          "kitKeys": [
+            "hwang",
+            "taegeuk"
+          ]
+        },
+        {
+          "id": "kr-gwangju",
+          "code": "GWJ",
+          "town": "Gwangju",
+          "region": "Gwangju",
+          "tier": 3,
+          "name": "Gwangju Light",
+          "hook": "\"city of light\"",
+          "crest": "shield",
+          "kit": [
+            "#7A2E5A",
+            "#5BA4E6"
+          ],
+          "kitKeys": [
+            "plum",
+            "sky"
+          ]
+        },
+        {
+          "id": "kr-ulsan",
+          "code": "USN",
+          "town": "Ulsan",
+          "region": "Ulsan",
+          "tier": 3,
+          "name": "Ulsan Taehwa",
+          "hook": "the Taehwa river",
+          "crest": "shield",
+          "kit": [
+            "#333333",
+            "#F2C230"
+          ],
+          "kitKeys": [
+            "charcoal",
+            "hwang"
+          ]
+        },
+        {
+          "id": "kr-suwon",
+          "code": "SWN",
+          "town": "Suwon",
+          "region": "Gyeonggi",
+          "tier": 3,
+          "name": "Suwon Fortress",
+          "hook": "Hwaseong Fortress (UNESCO)",
+          "crest": "plate",
+          "kit": [
+            "#111111",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "black",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-seongnam",
+          "code": "SNM",
+          "town": "Seongnam",
+          "region": "Gyeonggi",
+          "tier": 3,
+          "name": "Seongnam Valley",
+          "hook": "Pangyo tech valley",
+          "crest": "medallion",
+          "kit": [
+            "#7A2E5A",
+            "#00A88F"
+          ],
+          "kitKeys": [
+            "plum",
+            "jade"
+          ]
+        },
+        {
+          "id": "kr-goyang",
+          "code": "GOY",
+          "town": "Goyang",
+          "region": "Gyeonggi",
+          "tier": 3,
+          "name": "Goyang Lakeside",
+          "hook": "Ilsan Lake Park",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#5BA4E6"
+          ],
+          "kitKeys": [
+            "black",
+            "sky"
+          ]
+        },
+        {
+          "id": "kr-yongin",
+          "code": "YGN",
+          "town": "Yongin",
+          "region": "Gyeonggi",
+          "tier": 3,
+          "name": "Yongin Mireu",
+          "hook": "mireu, old Korean for dragon",
+          "crest": "medallion",
+          "kit": [
+            "#111111",
+            "#FF8A1F"
+          ],
+          "kitKeys": [
+            "black",
+            "tangerine"
+          ]
+        },
+        {
+          "id": "kr-changwon",
+          "code": "CWN",
+          "town": "Changwon",
+          "region": "Gyeongnam",
+          "tier": 3,
+          "name": "Changwon Petals",
+          "hook": "Jinhae cherry blossoms",
+          "crest": "plate",
+          "kit": [
+            "#5BA4E6",
+            "#333333"
+          ],
+          "kitKeys": [
+            "sky",
+            "charcoal"
+          ]
+        },
+        {
+          "id": "kr-cheongju",
+          "code": "CJJ",
+          "town": "Cheongju",
+          "region": "Chungbuk",
+          "tier": 3,
+          "name": "Cheongju Jikji",
+          "hook": "the Jikji, oldest metal-type book",
+          "crest": "shield",
+          "kit": [
+            "#333333",
+            "#FFFFFF"
+          ],
+          "kitKeys": [
+            "charcoal",
+            "white"
+          ]
+        },
+        {
+          "id": "kr-jeonju",
+          "code": "JNJ",
+          "town": "Jeonju",
+          "region": "Jeonbuk",
+          "tier": 3,
+          "name": "Jeonju Hanok",
+          "hook": "hanok village",
+          "crest": "plate",
+          "kit": [
+            "#F2C230",
+            "#111111"
+          ],
+          "kitKeys": [
+            "hwang",
+            "black"
+          ]
+        },
+        {
+          "id": "kr-pohang",
+          "code": "KPO",
+          "town": "Pohang",
+          "region": "Gyeongbuk",
+          "tier": 3,
+          "name": "Pohang Sunrise",
+          "hook": "Homigot sunrise",
+          "crest": "roundel",
+          "kit": [
+            "#00A88F",
+            "#0047A0"
+          ],
+          "kitKeys": [
+            "jade",
+            "cheong"
+          ]
+        },
+        {
+          "id": "kr-paju",
+          "code": "PAJ",
+          "town": "Paju",
+          "region": "Gyeonggi",
+          "tier": 3,
+          "name": "Paju Pages",
+          "hook": "Paju Book City",
+          "crest": "plate",
+          "kit": [
+            "#FFFFFF",
+            "#0047A0"
+          ],
+          "kitKeys": [
+            "white",
+            "cheong"
+          ]
+        }
+      ]
+    }
+  }
+}

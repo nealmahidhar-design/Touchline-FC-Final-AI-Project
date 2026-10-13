@@ -1,0 +1,4 @@
+# design-package export (canvas runtime, fonts, bundles) — not game code
+files.zip
+files/
+.DS_Store
