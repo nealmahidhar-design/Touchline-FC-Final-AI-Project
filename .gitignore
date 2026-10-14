@@ -2,3 +2,4 @@
 files.zip
 files/
 .DS_Store
+tests/out/

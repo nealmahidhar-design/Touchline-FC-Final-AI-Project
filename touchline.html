@@ -3298,11 +3298,53 @@ function shotCard(c, r, compact) {
     <div class="sc-r"><span>AIM</span><b class="span2">${aimText(inp)}</b></div>
     <div class="sc-r"><span>xG</span><b>${xg}</b><b>${esc(resultLabel(r))}</b></div></div>`;
 }
-// the keeper: jointed flat-vector figure; feet at (0,0), shoulders at (±12,-54), arms 24 long
+// ---------- camera: every big moment is filmed from a different angle ----------
+// World in metres: goal line on z = 0, goal 7.32 × 2.44 m centred on x = 0, the pitch runs toward −z.
+// The camera stands behind the shooter looking at goal; presets vary height, distance and side.
+const CAMS = [   // az = orbit around the goal in degrees off the shooter's line (side chosen per chance); back/h in metres
+  { id: 'striker', az: 0, back: 4, h: 1.7 },      // behind the striker
+  { id: 'low', az: 0, back: 2.5, h: .4 },         // ground level
+  { id: 'high', az: 0, back: 10, h: 6 },          // high broadcast
+  { id: 'angle', az: 14, back: 8, h: 2.4 },       // three-quarter angle
+  { id: 'wing', az: 22, back: 12, h: 4 },         // wide from the wing: the goal's depth and side netting show
+];
+const GW = 3.66, GH = 2.44;
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+function makeCam(c) {
+  const d = (c.dist === 'close' ? 7 : c.dist === 'edge' ? 19 : 12) + (Math.random() - .5) * 2;
+  const sx = TL.clamp((c.lane || 0) * (c.dist === 'close' ? 7 : 10), -13, 13);
+  let i = Math.floor(Math.random() * CAMS.length);
+  if (i === U.lastCam) i = (i + 1 + Math.floor(Math.random() * (CAMS.length - 1))) % CAMS.length;   // never the same angle twice running
+  U.lastCam = i;
+  const v = CAMS[i], az = v.az * (Math.random() < .5 ? -1 : 1) * Math.PI / 180;
+  const ball = [sx, .11, -d], away = v3.norm([sx, 0, -d]), dir = [away[0] * Math.cos(az) - away[2] * Math.sin(az), 0, away[0] * Math.sin(az) + away[2] * Math.cos(az)], R0 = Math.hypot(sx, d) + v.back;
+  const C = [dir[0] * R0, v.h, dir[2] * R0];   // orbit the goal: each preset sees it from a new angle
+  const f = v3.norm(v3.sub([sx * .5, .7, -d * .45], C)),   // look between ball and goal so both sit in shot
+    r = v3.norm(v3.cross(f, [0, 1, 0])), u = v3.cross(r, f);
+  const raw = (X, Y, Z) => { const q = v3.sub([X, Y, Z], C), z = v3.dot(q, f); return [v3.dot(q, r) / z, v3.dot(q, u) / z, z]; };
+  // fit the goal and the ball into the 320 × 220 frame
+  const pts = [raw(-GW, 0, 0), raw(GW, 0, 0), raw(-GW, GH, 0), raw(GW, GH, 0), raw(ball[0], ball[1], ball[2])], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const gw = Math.abs(pts[1][0] - pts[0][0]), W = c.dist === 'close' ? 270 : c.dist === 'edge' ? 190 : 230;
+  const F = Math.min(W / gw, 172 / (Math.max(...ys) - Math.min(...ys)), 290 / (Math.max(...xs) - Math.min(...xs)));
+  const ox = 160 - F * (Math.min(...xs) + Math.max(...xs)) / 2, oy = 16 + F * Math.max(...ys);
+  const p = (X, Y, Z = 0) => { const q = raw(X, Y, Z); return { x: ox + F * q[0], y: oy - F * q[1], z: q[2], ok: q[2] > .3 }; };
+  const g = (gx, gh, z = 0) => p(gx * GW, gh * GH, z);   // a point on the goal face from normalised gx (−1..1), gh (0..1)
+  const bp = p(ball[0], ball[1], ball[2]);
+  return { id: v.id, p, g, F, ball: bp, ballR: TL.clamp(F * .11 / bp.z, 6.5, 14), goalW: Math.abs(g(1, 0).x - g(-1, 0).x) };
+}
+// a ground or frame segment, sampled and clipped where it passes behind the camera
+function camLine(cam, a, b, n = 24) {
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, q = cam.p(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); if (q.ok && q.x > -300 && q.x < 620 && q.y < 520) out.push(q.x.toFixed(1) + ',' + q.y.toFixed(1)); }
+  return out.join(' ');
+}
+// the keeper: jointed flat-vector figure; feet at (0,0), shoulders at (±12,-54), arms 24 long, ~72 units = 1.9 m
 const SKIN = '#C98E66', K_SHOULDER = 54, K_ARM = 24;
-function keeperSvg(kx, kit) {
+function keeperFrame(c) { const z = -.4, kx = (c.kx || 0) * GW, feet = c.cam.p(kx, 0, z), head = c.cam.p(kx, 1.9, z); return { x: feet.x, y: feet.y, s: Math.max(.25, (feet.y - head.y) / 72) }; }
+const toLocal = (k, pt) => [(pt.x - k.x) / k.s, (pt.y - k.y) / k.s];
+function keeperSvg(fr, kit) {
   const arm = (id, sx, rot) => `<g id="${id}" transform="rotate(${rot} ${sx} -${K_SHOULDER})"><path d="M${sx} -${K_SHOULDER} L${sx} -${K_SHOULDER - 15}" stroke="${kit}" stroke-width="6"/><path d="M${sx} -${K_SHOULDER - 15} L${sx} -${K_SHOULDER - K_ARM + 4}" stroke="${SKIN}" stroke-width="4.5"/><rect x="${sx - 4}" y="-${K_SHOULDER - K_ARM + 5}" width="8" height="9" fill="#fff" stroke="#000" stroke-width="1.4"/></g>`;
-  return `<g id="kp" transform="translate(${kx},130)"><g id="kbody">
+  return `<g id="kp" transform="translate(${fr.x.toFixed(1)},${fr.y.toFixed(1)}) scale(${fr.s.toFixed(3)})"><g id="kbody">
     <path d="M-10 -31 L-13 -4 L-6 -4 L-2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/><path d="M10 -31 L13 -4 L6 -4 L2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/>
     <path d="M-12.5 -16 L-6 -16 L-6 -4 L-13 -4 Z" fill="${kit}"/><path d="M12.5 -16 L6 -16 L6 -4 L13 -4 Z" fill="${kit}"/>
     <rect x="-15" y="-4" width="10" height="4" fill="#000"/><rect x="5" y="-4" width="10" height="4" fill="#000"/>
@@ -3312,16 +3354,15 @@ function keeperSvg(kx, kit) {
     <rect x="-2.5" y="-61" width="5" height="6" fill="${SKIN}"/><circle cx="0" cy="-66" r="6.5" fill="${SKIN}" stroke="#000" stroke-width="1.2"/><path d="M-6.5 -67 Q0 -76 6.5 -67 L6.5 -69 Q0 -75 -6.5 -69 Z" fill="#1A1A1A"/>
   </g></g>`;
 }
-// pose the keeper: feet slide, lift, body tilt (degrees, + = right) and arms aimed at a point (world coords)
-function keeperPose(kx0, slide, lift, tilt, aim, armBlend) {
-  const kp = document.getElementById('kp'), body = document.getElementById('kbody'); if (!kp || !body) return;
-  kp.setAttribute('transform', `translate(${kx0 + slide},130)`);
-  body.setAttribute('transform', `translate(0,${-lift}) rotate(${tilt})`);
+// pose in the keeper's own units: feet slide, lift, body tilt (degrees, + = right) and arms aimed at a local point
+function keeperPose(slide, lift, tilt, aim, armBlend) {
+  const body = document.getElementById('kbody'); if (!body) return;
+  body.setAttribute('transform', `translate(${slide.toFixed(2)},${(-lift).toFixed(2)}) rotate(${tilt.toFixed(1)})`);
   const t = tilt * Math.PI / 180, cos = Math.cos(t), sin = Math.sin(t);
   [['karmL', -12, 38], ['karmR', 12, -38]].forEach(([id, sx, rest]) => {
     let rot = rest;
     if (aim) {   // angle that points this arm at the aim point, in the body's own frame
-      const wx = kx0 + slide + sx * cos + K_SHOULDER * sin, wy = 130 - lift + sx * sin - K_SHOULDER * cos;
+      const wx = slide + sx * cos + K_SHOULDER * sin, wy = -lift + sx * sin - K_SHOULDER * cos;
       const vx = aim[0] - wx, vy = aim[1] - wy, bx = vx * cos + vy * sin, by = -vx * sin + vy * cos;
       let want = Math.atan2(-bx, by) * 180 / Math.PI;
       while (want - rest > 180) want -= 360; while (want - rest < -180) want += 360;
@@ -3330,9 +3371,9 @@ function keeperPose(kx0, slide, lift, tilt, aim, armBlend) {
     const a = document.getElementById(id); if (a) a.setAttribute('transform', `rotate(${rot.toFixed(1)} ${sx} -${K_SHOULDER})`);
   });
 }
-// where the keeper ends up for a dive at (tx, ty): reach = shoulder height + arm, solved like a hinge at the feet
-function keeperDive(kx0, tx, ty) {
-  const dx = tx - kx0, side = Math.sign(dx) || 1, h = TL.clamp(131 - ty, 0, 110), R = K_SHOULDER + K_ARM;
+// the dive to a local point: reach = shoulder height + arm, solved like a hinge at the feet
+function keeperDive(aim) {
+  const dx = aim[0], side = Math.sign(dx) || 1, h = TL.clamp(-aim[1], 0, 110), R = K_SHOULDER + K_ARM;
   const slide = side * Math.min(Math.abs(dx), 14);   // the set step
   const reachX = Math.abs(dx) - Math.abs(slide);
   const ang = Math.asin(TL.clamp(reachX / R, 0, 1));   // tilt needed to get the hands out that far
@@ -3341,19 +3382,28 @@ function keeperDive(kx0, tx, ty) {
   return { slide, lift, tilt: side * ang * 180 / Math.PI };
 }
 function swipeSvg(c) {
-  const kx = 160 + (c.kx || 0) * 120;
+  if (!c.cam) { c.cam = makeCam(c); c.kf = keeperFrame(c); }
+  const cam = c.cam, fr = c.kf, lw = TL.clamp(cam.F * .12 / cam.g(0, 0).z, 2.5, 7);
+  const ground = [
+    [[-24, 0, 0], [24, 0, 0]],                                                                   // goal line
+    [[-9.16, 0, 0], [-9.16, 0, -5.5]], [[-9.16, 0, -5.5], [9.16, 0, -5.5]], [[9.16, 0, -5.5], [9.16, 0, 0]],          // six-yard box
+    [[-20.16, 0, 0], [-20.16, 0, -16.5]], [[-20.16, 0, -16.5], [20.16, 0, -16.5]], [[20.16, 0, -16.5], [20.16, 0, 0]],  // penalty area
+  ].map(([a, b]) => `<polyline points="${camLine(cam, a, b)}"/>`).join('');
+  const back = [-1, 1].map(sd => `<polyline points="${camLine(cam, [sd * GW, GH, 0], [sd * GW, 1.5, 2], 6)} ${camLine(cam, [sd * GW, 1.5, 2], [sd * GW, 0, 2], 6)}"/>`).join('') + `<polyline points="${camLine(cam, [-GW, 0, 2], [GW, 0, 2], 12)}"/><polyline points="${camLine(cam, [-GW, 1.5, 2], [GW, 1.5, 2], 12)}"/>`;
   let net = '';
-  for (let i = 1; i < 20; i++) { const x = 40 + i * 12; net += `<polyline data-net="v" points="${Array.from({ length: 16 }, (_, j) => x + ',' + (40 + j * 6)).join(' ')}"/>`; }
-  for (let j = 1; j < 10; j++) { const y = 40 + j * 9; net += `<polyline data-net="h" points="${Array.from({ length: 31 }, (_, i) => (40 + i * 8) + ',' + y).join(' ')}"/>`; }
-  return `<svg id="sw" viewBox="0 0 320 220" aria-label="Goal. Swipe from the ball toward the goal to shoot.">
-    <g class="ln" stroke-width="1.6" fill="none" opacity=".5"><path d="M0 200 L60 130 M320 200 L260 130"/><path d="M90 220 L118 130 M230 220 L202 130"/></g>
+  for (let i = 1; i < 20; i++) { const gx = -1 + i * .1; net += `<polyline data-net="v" points="${Array.from({ length: 16 }, (_, j) => { const q = cam.g(gx, j / 15); return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' ')}"/>`; }
+  for (let j = 1; j < 10; j++) { const gh = j / 10; net += `<polyline data-net="h" points="${Array.from({ length: 31 }, (_, i) => { const q = cam.g(-1 + i / 15, gh); return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' ')}"/>`; }
+  const frame = [cam.g(-1, 0), cam.g(-1, 1), cam.g(1, 1), cam.g(1, 0)].map(q => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ');
+  const B = cam.ball, R = cam.ballR;
+  return `<svg id="sw" viewBox="0 0 320 220" aria-label="Goal. Swipe from the ball toward the goal to shoot." data-cam="${cam.id}">
+    <g class="ln" stroke-width="1.4" fill="none" opacity=".5">${ground}</g>
+    <g class="ln" stroke-width="1" fill="none" opacity=".45">${back}</g>
     <g id="net" class="ln" stroke-opacity=".35" stroke-width="1" fill="none">${net}</g>
-    <path id="frame" class="ln" d="M40 131 V40 H280 V131" stroke-width="5" fill="none"/>
-    <line class="ln" x1="0" y1="131" x2="320" y2="131" stroke-opacity=".7" stroke-width="2"/>
-    ${keeperSvg(kx, c.gkKit || '#2B2E34')}
+    <polyline id="frame" class="ln" points="${frame}" stroke-width="${lw.toFixed(1)}" fill="none"/>
+    ${keeperSvg(fr, c.gkKit || '#2B2E34')}
     <path id="trail" class="trail" d="" fill="none" stroke-width="5" stroke-linecap="square"/>
     <path id="trailcore" class="core" d="" fill="none" stroke-width="3"/>
-    <g id="ballg"><circle id="ball" cx="${c.bx || 160}" cy="${c.by || 198}" r="${c.br || 11}" fill="#fff" stroke="#000" stroke-width="2.4"/><path id="ballp" transform="translate(${(c.bx || 160) - 160},${(c.by || 198) - 198})" d="M160 191 L166 195 L164 202 L156 202 L154 195 Z" fill="#000"/></g>
+    <g id="ballg"><circle id="ball" cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="${R.toFixed(1)}" fill="#fff" stroke="#000" stroke-width="2.2"/><path id="ballp" transform="translate(${B.x.toFixed(1)},${B.y.toFixed(1)}) scale(${(R / 11).toFixed(3)})" d="M0 -5 L5 -1.4 L3 4.4 L-3 4.4 L-5 -1.4 Z" fill="#000"/></g>
   </svg>`;
 }
 function swipeStage(c) {
@@ -3374,11 +3424,11 @@ function smoothPath(pts) {
 }
 // keeper on his toes before the shot: small lateral shuffle and bob; he sets when the swipe starts
 function keeperIdle(c) {
-  const kx0 = 160 + (c.kx || 0) * 120, t0 = performance.now();
+  const t0 = performance.now();
   const f = now => {
     if (!U.chance || U.chance !== c || c.fired || c.stage !== 'swipe') return;
     const t = (now - t0) / 1000, set = c.setting ? 1 : 0;
-    keeperPose(kx0, set ? 0 : Math.sin(t * 2.1) * 3, set ? 0 : Math.abs(Math.sin(t * 4.2)) * 1.2, 0, set ? [kx0, 112] : null, set ? .35 : 0);
+    keeperPose(set ? 0 : Math.sin(t * 2.1) * 3, set ? 0 : Math.abs(Math.sin(t * 4.2)) * 1.2, 0, set ? [0, -18] : null, set ? .35 : 0);
     c.idleId = requestAnimationFrame(f);
   };
   if (!reduced()) c.idleId = requestAnimationFrame(f);
@@ -3404,11 +3454,13 @@ function bindSwipe() {
     else {
       // power comes mostly from the speed at release, like a real strike; direction from the whole swipe
       const tail = all.filter(p => e.t - p.t <= 90), t0p = tail[0] || s, vRel = Math.hypot(e.x - t0p.x, e.y - t0p.y) / Math.max(16, e.t - t0p.t);
-      const v = .55 * (len / dt) + .45 * vRel, ang = Math.atan2(dx, -dy), bx0 = (U.chance && U.chance.bx) || 160, by0 = (U.chance && U.chance.by) || 198;
+      const v = .55 * (len / dt) + .45 * vRel, cam = U.chance.cam, B = cam.ball, ux = dx / len, uy = dy / len;
+      let gxAim = 0, bestD = 1e9;
+      for (let g = -1.8; g <= 1.8001; g += .02) { const q = cam.g(g, .45), vx = q.x - B.x, vy = q.y - B.y; if (vx * ux + vy * uy <= 0) continue; const dp = Math.abs(vx * uy - vy * ux); if (dp < bestD) { bestD = dp; gxAim = g; } }
       let bow = 0; all.forEach(p => { const cr = (dx * (p.y - s.y) - dy * (p.x - s.x)) / len; if (Math.abs(cr) > Math.abs(bow)) bow = cr; });
       const raw = TL.clamp(v / 1.1, .15, 1.3), curve = TL.clamp(-bow / len, -.35, .35);
       const type = len < 55 ? 'chip' : Math.abs(curve) > .12 ? 'finesse' : 'normal';   // one motion: no hold-to-charge on the swipe
-      inp = { gx: (bx0 + Math.tan(ang) * (by0 - 85) - 160) / 120, gh: TL.clamp((v - .28) / 1.0, 0, 1.4), power: raw, raw, curve, type, grade: shotGrade(raw) };
+      inp = { gx: gxAim, gh: TL.clamp((v - .28) / 1.0, 0, 1.4), power: raw, raw, curve, type, grade: shotGrade(raw) };
       if (type === 'chip') { inp.gh = TL.clamp(.85 + (inp.gh - .5) * .1, .85, 1); inp.power = raw * .6; }
       if (type === 'finesse') inp.power = Math.min(raw, .98);
     }
@@ -3435,27 +3487,28 @@ function fireShot(inp) {
   const tr = document.getElementById('trail'), core = document.getElementById('trailcore');
   if (inp.grade === 'perfect' && tr) { tr.classList.add('perfect'); if (core) core.setAttribute('d', tr.getAttribute('d')); }
   [tr, core].forEach(el => el && el.classList.add('fade'));
-  const tx = 160 + r.fx * 120, ty = 131 - r.fh * 91;
-  const ex = r.why === 'wide' ? 160 + Math.sign(r.fx) * 150 : r.why === 'post' ? 160 + Math.sign(r.fx) * 120 : tx;
-  const ey = r.why === 'over' ? 18 : r.why === 'bar' ? 40 : r.why === 'weak' ? 150 : r.why === 'blocked' ? (c.by || 198) - 30 : ty;
-  const sx0 = c.bx || 160, sy0 = c.by || 198, br0 = c.br || 11;
-  const cpx = (sx0 + ex) / 2 + (inp.curve || 0) * 260 + (r.deflected ? -Math.sign(r.fx) * 90 : 0), cpy = (sy0 + ey) / 2;
-  const kx0 = 160 + (c.kx || 0) * 120, kx1 = 160 + TL.clamp(r.kdive, -1.1, 1.1) * 120;
+  const cam = c.cam, fr = c.kf, B = cam.ball;
+  // where the ball ends up, drawn through the camera (§8.6b: visuals agree with the aim)
+  let E = r.why === 'wide' ? cam.g(Math.sign(r.fx) * 1.3, Math.min(r.fh, .9)) : r.why === 'post' ? cam.g(Math.sign(r.fx), TL.clamp(r.fh, .1, .95)) : r.why === 'over' ? cam.g(TL.clamp(r.fx, -1.2, 1.2), 1.3) : r.why === 'bar' ? cam.g(TL.clamp(r.fx, -.95, .95), 1) : cam.g(r.fx, r.fh);
+  if (r.why === 'weak' || r.why === 'blocked') { const gq = cam.g(TL.clamp(r.fx, -1, 1), 0), kq = r.why === 'weak' ? .6 : .3; E = { x: B.x + (gq.x - B.x) * kq, y: B.y + (gq.y - B.y) * kq, z: B.z + (gq.z - B.z) * kq }; }
+  c.end = E;
+  const ex = E.x, ey = E.y, r0 = cam.ballR, r1 = TL.clamp(cam.F * .11 / E.z, 2.5, 12);
+  const cpx = (B.x + ex) / 2 + (inp.curve || 0) * cam.goalW * 1.1 + (r.deflected ? -Math.sign(r.fx) * cam.goalW * .35 : 0), cpy = (B.y + ey) / 2 - (inp.type === 'chip' ? cam.goalW * .25 : 0);
   const ball = document.getElementById('ball'), bp = document.getElementById('ballp');
   // the keeper goes for the ball on a save; otherwise for where he read it (kdive) at the ball's height
-  const saveIt = r.why === 'saved', tgt = saveIt ? [ex, ey] : [kx1, TL.clamp(ey, 40, 128)];
-  const dive = keeperDive(kx0, tgt[0], tgt[1]), gk = c.info.gkDef || 55;
+  const tgtPt = r.why === 'saved' ? E : cam.g(TL.clamp(r.kdive, -1.1, 1.1), TL.clamp(r.fh, .05, .95)), aim = toLocal(fr, tgtPt);
+  const dive = keeperDive(aim), gk = c.info.gkDef || 55;
   const delay = TL.clamp(.16 + (65 - gk) / 300, .06, .26), diveDur = 1 - delay;   // better keepers react sooner; full stretch as the ball arrives
   const dur = c.slow ? 300 : TL.clamp(1050 - (inp.power || .7) * 500, 480, 950);   // harder strike, quicker flight
   const t0 = performance.now();
   const frame = now => {
     const k = c.skip ? 1 : Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 1.55);   // leaves the boot at swipe speed, then slows
-    const bx = (1 - e) * (1 - e) * sx0 + 2 * (1 - e) * e * cpx + e * e * ex, by = (1 - e) * (1 - e) * sy0 + 2 * (1 - e) * e * cpy + e * e * ey, rad = br0 - (br0 - 5) * e;
+    const bx = (1 - e) * (1 - e) * B.x + 2 * (1 - e) * e * cpx + e * e * ex, by = (1 - e) * (1 - e) * B.y + 2 * (1 - e) * e * cpy + e * e * ey, rad = r0 + (r1 - r0) * e;
     if (ball) { ball.setAttribute('cx', bx); ball.setAttribute('cy', by); ball.setAttribute('r', rad); }
-    if (bp) bp.setAttribute('transform', `translate(${bx - 160},${by - 198}) rotate(${e * 540} 160 198) scale(1)`), bp.setAttribute('opacity', 1 - e * .6);
+    if (bp) bp.setAttribute('transform', `translate(${bx.toFixed(1)},${by.toFixed(1)}) rotate(${(e * 540).toFixed(0)}) scale(${(rad / 11).toFixed(3)})`), bp.setAttribute('opacity', 1 - e * .6);
     const q = Math.max(0, Math.min(1, (k - delay) / diveDur)), kk = 1 - Math.pow(1 - q, 3);
-    if (q <= 0) keeperPose(kx0, 0, -1.5, 0, [kx0, 112], .35);   // set position: knees bent, hands ready
-    else { c.kpose = { kx0, slide: dive.slide * kk, lift: dive.lift * Math.sin(kk * Math.PI / 2), tilt: dive.tilt * kk, tgt }; keeperPose(kx0, c.kpose.slide, c.kpose.lift, c.kpose.tilt, tgt, Math.min(1, kk * 1.4)); }
+    if (q <= 0) keeperPose(0, -1.5, 0, [0, -18], .35);   // set position: knees bent, hands ready
+    else { c.kpose = { slide: dive.slide * kk, lift: dive.lift * Math.sin(kk * Math.PI / 2), tilt: dive.tilt * kk, aim }; keeperPose(c.kpose.slide, c.kpose.lift, c.kpose.tilt, aim, Math.min(1, kk * 1.4)); }
     if (k < 1) requestAnimationFrame(frame); else afterShot();
   };
   requestAnimationFrame(frame);
@@ -3483,7 +3536,7 @@ function keeperLand(c, skip) {
   const lying = Math.abs(p.tilt) > 35, endTilt = lying ? Math.sign(p.tilt) * Math.min(90, Math.abs(p.tilt) + 12) : 0, t0 = performance.now(), dur = 420;
   const f = now => {
     const k = skip ? 1 : Math.min(1, (now - t0) / dur), e = k * k;   // gravity: slow then fast
-    keeperPose(p.kx0, p.slide, p.lift * (1 - e), p.tilt + (endTilt - p.tilt) * e, p.tgt, 1 - (lying ? 0 : e * .7));
+    keeperPose(p.slide, p.lift * (1 - e), p.tilt + (endTilt - p.tilt) * e, p.aim, 1 - (lying ? 0 : e * .7));
     if (k < 1 && U.chance === c) requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
@@ -3498,11 +3551,10 @@ function afterShot() {
   if (fx && fx.shake && wrap && !skip) { wrap.style.setProperty('--shake', fx.shake + 'px'); wrap.classList.add('camshake'); }
   if (wrap) {
     wrap.insertAdjacentHTML('beforeend', `<div class="shotlabel${r.goal ? ' goal' : ''}">${esc(resultLabel(r))}</div><div id="chconf"></div>`);
-    if (inp.grade && !skip) { const bx = (160 + r.fx * 120) / 3.2, by = (131 - r.fh * 91) / 2.2; wrap.insertAdjacentHTML('beforeend', `<div class="balltag" style="left:${TL.clamp(bx, 8, 92)}%;top:${TL.clamp(by, 12, 90)}%">${gradeTag(inp.grade)}</div>`); }
+    if (inp.grade && !skip) { const bx = c.end.x / 3.2, by = c.end.y / 2.2; wrap.insertAdjacentHTML('beforeend', `<div class="balltag" style="left:${TL.clamp(bx, 8, 92)}%;top:${TL.clamp(by, 12, 90)}%">${gradeTag(inp.grade)}</div>`); }
   }
   if (r.goal) {
-    rippleNet(160 + r.fx * 120, 131 - r.fh * 91, r.power, skip);
-    const b = document.getElementById('ball'); if (b) { b.setAttribute('r', 4.5); b.setAttribute('cy', 131 - r.fh * 91 - 2); }
+    rippleNet(c.end.x, c.end.y, r.power, skip);
     SFX.goal();
     if (!skip && fx.pulse && frameEl) frameEl.classList.add('pulse');
     if (!skip && fx.wipe && wrap) wrap.insertAdjacentHTML('beforeend', '<div class="wipe"></div>');
