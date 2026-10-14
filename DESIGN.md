@@ -351,7 +351,7 @@ Every mechanic is an **adapter** that outputs the same `ShotInput`:
 
 | Scheme | Platforms | How it fills `ShotInput` | Default? |
 |---|---|---|---|
-| **Swipe** | all (finger on touch, mouse drag on web) | direction → `gx/gh`, speed → `power`, bow → `curve`; `grade` from the power band (8.3). A tap-to-aim shot (§13.2) sends `grade: null` | **Yes, and it's the only scheme in the tutorial** |
+| **Swipe** | all (finger on touch, mouse drag on web) | direction → `gx/gh`, speed → `power`, bow → `curve`; `grade` from the power band (8.3). **Swipe only:** no tap-to-aim, no quick-shot buttons | **Yes, and it's the only scheme in the tutorial** |
 | Charge | web, keyboard + mouse | mouse aims a square reticle; hold `Space` to charge, release to shoot; `Shift` finesse, `C` chip, `F` power | settings |
 | Timed finishing | web, Charge scheme only | adds a ring after release; a second `Space` press sets `grade` instead of the power band | settings, **off by default** |
 
@@ -863,7 +863,7 @@ Concrete rules. They're testable, and the release checklist runs them.
 - **Keyboard:** every action is reachable by keyboard. Tab order follows reading order (rail → header band → content left to right → context rail).
 - **Focus ring:** `outline: 3px solid var(--ink); outline-offset: 2px;` plus a 3px `--bg` inner gap, so it's visible on any fill. Never `outline: none`.
 - **Shortcuts:** shown in mono inside buttons. `?` opens the shortcut list.
-- **Swipe alternatives:** the chance screen also accepts **click/tap-to-aim**. A tap on a goal point shoots at a fixed 0.72 power (this already exists, `inp.tap`), and arrow keys + Enter work on web. Tap and keyboard shots carry `grade: null`: fully playable, but they can't earn PERFECT (otherwise the fixed 0.72 power would sit in the perfect band and be a free PERFECT every time).
+- **The shot itself is swipe only** (a design decision: the shot screen stays uncluttered). Mouse drag works on web. Keyboard and switch users take every chance through the decision screen: **Shoot**, **Pass** or **Let him decide**. "Let him decide" resolves the chance automatically, so no chance requires a swipe. *Known gap:* the career-start flashback shot has no decision screen, so it needs a swipe or drag.
 - **Timing:** the chance countdown can be turned off ("Unlimited chance time" setting), per WCAG 2.2.1. The optional timing ring is never required.
 - **Hit targets:** at least 44×44px on xs–sm and at least 32×32px on md+. Allocation handles are 24×40 with a 44×44 hit area.
 
