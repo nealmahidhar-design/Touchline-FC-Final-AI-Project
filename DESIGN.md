@@ -657,6 +657,30 @@ Effects scale by the existing `tactScale()` (coach tactics stat). This creates t
 
 **Pacing note:** a Colombian year is up to 54 matches, against 30 in Norway and Korea. Pre-season friendlies can be simulated, and playoff legs use the same three-minute matchday. Revisit after playtests.
 
+### 10.4 As built (v3.1 implementation notes)
+
+- **Calendar model:** the engine still counts league matchdays (`S.week`). The season calendar (`S.cal`, one entry per turn) lays those matchdays over the nation's months:
+  - two pre-season weeks per pre-season month, the last three of them friendlies;
+  - matchdays spread evenly across the league months;
+  - one international-break week in each FIFA-window month;
+  - for Colombia, 8 playoff weeks at the end of each tournament (6 group rounds plus a two-legged final).
+- **Saves from before the calendar** get one, positioned at their current matchday.
+- **Transfer windows** are the calendar weeks whose month falls in the nation's window months. "Opens in N weeks" counts turns.
+- **Colombia:** the double round robin's first half is the Apertura and its second half the Finalización. Each has its own table: the top 8 go to the cuadrangulares (groups 1-4-5-8 and 2-3-6-7, home and away), and the group winners meet in a two-legged final, with a coin toss if level on aggregate. Relegation and promotion use the combined annual table.
+- **Promotion and relegation** follow the JSON rules:
+  - Norway: 2 up, a 3rd–6th playoff, 2 down plus a 14th-place playoff.
+  - Korea: 1 up, a 2nd–4th playoff, 1 down plus 14th–15th playoffs.
+  - Colombia: 2 up and 2 down.
+  - Relegation playoffs are a 55% survival roll against the tier below's challenger. The drop-zone label follows the zone size.
+- **Weekly upkeep** (scout trips, AI offers, Wando's sponsor money) runs every turn. A youth report arrives in the first week of each month, and friendlies are simulated in pre-season.
+- **Weather** (JSON `weather`) is decided at kick-off and applies to both sides. Altitude above 2,000 m hits the away side after the hour.
+- **Ground traits** apply to your home matches (by month where the JSON says so):
+  - **Team strength:** Vestfjord wind, polar light, river heat, frost plateau, and the crab festival and crowd boosts change attack, midfield or defence.
+  - **Travel and storms:** "no road in" and the island ferry tire visitors. Ulleung's storm risk plays the match in a storm rather than postponing it.
+  - **Money:** Guatapé's tourist gate pays per home match, Wando's sponsor pays weekly, and Leticia's away trips (scouting abroad) cost ×1.25.
+  - **Academy:** Mompox's academy adds +2 TEC to youth intakes.
+- **Deferred:** Deadline Day live ticker; pre-contract talks; national-team call-ups (breaks currently rest the squad).
+
 **Phase 2 (not in v3.1):** national cups (Norwegian NM Cup, Korea Cup, Copa Colombia) and a World Cup-year pause.
 
 ---
@@ -954,7 +978,7 @@ A CI grep fails the build on any match of: `border-radius:(?!0)`, `gradient\(`, 
 - [x] Motion: remove flash frames and invert frames; add pulse and wipe; apply flash limits; tap-to-skip; Quick chances.
 - [x] Shot: swipe adapter emits `ShotInput` with `grade` from the power band. Add `g`, `OFF_FRAME_P`, `res.xg`, `res.deflected`, the 8.6b presentation and `DEFLECTED IN!`. Charge scheme and timing ring go behind settings. Swipe-only tutorial. Compact shot card. Remove any streak stat bonus. *(Done except the Charge scheme and optional timing ring, which are deferred; both are off by default.)*
 - [x] Scouting: three ratings per scout, a scouting allocation bar, report generation per §9.3, styles on AI clubs, countermeasures into `strength()` / `chanceBase()`, and a Pre-match screen. *(See §9.5b for the as-built notes.)*
-- [ ] Calendar: replace `WEEKS` with the JSON calendar, Advance / Sim to next event, a Calendar screen, Colombia's two-tournament format with cuadrangulares, and per-nation promotion and relegation. Starter ground traits (§11.3) take effect here too: most are tied to months.
+- [x] Calendar: replace `WEEKS` with the JSON calendar, Advance / Sim to next event, a Calendar screen, Colombia's two-tournament format with cuadrangulares, and per-nation promotion and relegation. Starter ground traits (§11.3) take effect here too: most are tied to months. *(See §10.4.)*
 - [x] Money: `fmtM` / `fmtW` use `S.currency.symbol`.
 - [x] Korean name order and `M.J. KIM` shirt names.
 - [ ] Accessibility per §13; axe-core in CI.

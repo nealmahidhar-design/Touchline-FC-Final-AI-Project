@@ -87,6 +87,55 @@ for (const nation of Object.keys(TL.NATIONS)) TL.starters(nation).forEach((h, i)
   ok(m.marked.length === 1 && m.threats.length >= 1, 'double-marked star and revealed threats carried into the match');
   console.log(`  report: ${r.tier} · ${opp.name} plays ${opp.formation} (${TL.STYLES[opp.style[0]].name} / ${TL.STYLES[opp.style[1]].name}) · shown ${r.formation.shown} @${Math.round(r.formation.conf * 100)}% · threats ${r.threats.map(t => t.n).join(', ')}`);
 }
+// season calendar (DESIGN.md §10): play every week of a full season in each nation
+function playMatch() {
+  const m = TL.startMatch(); let g = 0;
+  while (!m.done && g++ < 600) {
+    if (m.pending) { const pt = m.pending.type; if (pt === 'chance') TL.resolveChance(m, 'auto'); else if (pt === 'defend') TL.resolveDanger(m, 'stay', true); else if (pt === 'half') m.pending = null; else TL.resolveStop(m, TL.stopDefault(m.pending, m), true); continue; }
+    TL.stepMatch(m);
+  }
+  TL.completeWeek();
+}
+for (const nation of ['norway', 'colombia', 'korea']) {
+  TL.begin({ nation, currency: 'EUR', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  TL.S.coach.rep = 0;   // keep the test on the same nation
+  TL.S.board.conf = 100; const keepJob = () => { if (TL.S.board) TL.S.board.conf = Math.max(TL.S.board.conf, 60); };
+  // jump to season 2 so the whole calendar (pre-season → end) is exercised
+  while (!TL.S.seasonOver && !TL.S.sacked) { keepJob(); if (TL.weekFixture()) playMatch(); else TL.advanceWeek(); }
+  if (TL.S.sacked) { TL.sackedMidSeason(); } else TL.seasonEnd();
+  TL.nextSeason(null);
+  const cal = TL.CAL, N = TL.WEEKS, kinds = {}; cal.forEach(e => kinds[e.phase] = (kinds[e.phase] || 0) + 1);
+  ok(cal[0].phase === 'pre' && TL.S.calIdx === 0, `${nation}: new season starts in pre-season`);
+  ok(cal.filter(e => e.md).length === N, `${nation}: calendar holds all ${N} matchdays`);
+  let weeksPlayed = 0, matches = 0, windowsSeen = 0, wasOpen = false, events = new Set();
+  while (!TL.S.seasonOver && !TL.S.sacked && weeksPlayed < 200) {
+    const wi = TL.windowInfo(); if (wi.open && !wasOpen) windowsSeen++; wasOpen = wi.open;
+    keepJob(); if (TL.weekFixture()) { playMatch(); matches++; } else TL.advanceWeek();
+    (TL.S.weekEvents || []).forEach(ev => events.add(ev.k)); weeksPlayed++;
+  }
+  ok(TL.S.seasonOver || TL.S.sacked, `${nation}: season reaches its end`);
+  if (TL.S.sacked) console.log(`  ${nation.padEnd(9)} sacked after ${weeksPlayed} weeks (week ${TL.S.week}) phases=${JSON.stringify(kinds)}`);
+  if (TL.S.seasonOver) {
+    ok(TL.S.week - 1 === N, `${nation}: all ${N} matchdays played (S.week ${TL.S.week})`);
+    const ps = TL.S.league.clubs.map(c => TL.S.league.table[c.id].p);
+    ok(ps.every(x => x === N), `${nation}: every club played ${N} (${Math.min(...ps)}–${Math.max(...ps)})`);
+    if (nation === 'colombia') ok((TL.S.titles || []).filter(t => t.season === TL.S.season).length === 2, 'colombia: Apertura and Finalización both crowned a champion');
+    const end = TL.seasonEnd();
+    console.log(`  ${nation.padEnd(9)} weeks=${weeksPlayed} your matches=${matches} phases=${JSON.stringify(kinds)} windows=${windowsSeen} events=${[...events].join(',')} → ${TL.ord(end.pos)} (${end.outcome}) titles=${(TL.S.titles || []).map(t => t.name + ':' + t.club).join(' | ')}`);
+  }
+}
+// shot camera (UI script): world left must draw on screen left for every preset and shooter position
+{
+  const ui = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][1][1], a = ui.indexOf('// ---------- camera:'), b = ui.indexOf('function keeperFrame');
+  const make = new Function('TL', 'U', 'Math', ui.slice(a, b) + '; return { makeCam, CAMS };');
+  let bad = 0, n = 0;
+  for (const dist of ['close', 'box', 'edge']) for (const lane of [-.8, 0, .8]) for (let i = 0; i < 5; i++) for (const side of [.1, .9]) {
+    const seq = [.5, i / 5 + .01, side]; let k = 0; const M = Object.create(Math); M.random = () => seq[Math.min(k++, 2)];
+    const cam = make({ clamp: (v, x, y) => Math.max(x, Math.min(y, v)) }, { lastCam: -1 }, M).makeCam({ dist, lane });
+    n++; if (!(cam.g(-1, 0).x < cam.g(1, 0).x && cam.g(0, 1).y < cam.g(0, 0).y)) bad++;
+  }
+  ok(bad === 0, `camera handedness: ${n - bad}/${n} views have left-left and up-up`);
+}
 console.log(fail ? `${fail} FAILURES` : 'ALL CHECKS PASSED');
 if (fail) process.exitCode = 1;
 // abroad: a well-known manager gets foreign offers; take one and check the new league

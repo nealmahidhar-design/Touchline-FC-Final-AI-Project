@@ -801,13 +801,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .sheet.chance.shot .btn.ghost,.sheet.chance.shot .quick button{background:transparent;color:var(--on-primary);border:2px solid var(--on-primary)}
 .sheet.chance.shot .swipehint{background:var(--black);color:var(--ink)}
 #sw .ln{stroke:var(--on-primary)}
+#sw .posts{stroke:#000;stroke-width:.8}#sw .posts polygon{fill:#fff}
+#sw .netfill polygon{fill:var(--black);opacity:.14}
+#sw .kshadow{fill:var(--black);opacity:.22}
 #sw .kb{fill:var(--on-primary)}
 #sw .trail{stroke:var(--on-primary)}
 #sw .trail.perfect{stroke-width:11}
 #sw .core{stroke:var(--good)}
 #sw .trail.fade,#sw .core.fade{transition:opacity .5s ease-out .15s;opacity:0}
 #sw #frame.pulse{animation:pulse .16s ease-out 2}
-@keyframes pulse{50%{stroke:var(--good);stroke-width:9}}
+@keyframes pulse{50%{stroke:var(--good);stroke-width:3.5}}
 .shotlabel{position:absolute;left:50%;top:9%;transform:translate(-50%,-50%);background:var(--black);color:var(--ink);padding:6px 14px;font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:clamp(28px,8vw,44px);line-height:1;text-transform:uppercase;white-space:nowrap;animation:punch .14s cubic-bezier(.2,.9,.1,1.4);pointer-events:none}
 .shotlabel.goal{background:var(--good);color:var(--on-good);box-shadow:0 0 0 2px var(--on-primary)}
 @keyframes punch{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-50%) scale(1)}}
@@ -860,6 +863,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .pmready{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;margin:0 0 10px;padding:10px 12px;background:var(--black);color:var(--ink);border:1px solid var(--seam)}
 .pmready b{font:800 12px/1 var(--font-mono);color:var(--secondary)}.pmready span{font:600 13px/1.3 var(--font-sans)}
 @media (max-width:560px){.pmrow{grid-template-columns:80px 1fr auto}.pmrow .muted{grid-column:1 / -1}}
+.nomatch .nm-t{font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:28px;text-transform:uppercase}
+.calgrid{display:grid;gap:6px}
+.calmonth{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:start}
+.calmonth .mh{font:800 12px/32px var(--font-mono);color:var(--ink-2)}
+.calmonth .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:3px}
+.calc{display:grid;gap:1px;padding:5px 6px;background:var(--surface-2);border:1px solid var(--seam);min-height:44px;position:relative}
+.calc .t{font:800 10px/1 var(--font-mono);color:var(--ink-2)}.calc .m{font:700 12px/1.2 var(--font-sans)}
+.calc b{font-size:12px}.calc b.w{color:var(--good)}.calc b.l{color:var(--ink-2)}.calc b.d{color:var(--ink)}
+.calc.league{background:var(--surface)}.calc.break{background:transparent;border-style:dashed}.calc.po{background:var(--black)}
+.calc.win{box-shadow:inset 0 3px 0 var(--secondary)}
+.calc.cur{outline:3px solid var(--primary);outline-offset:-1px}
+.calc.past{opacity:.6}
+.lg{display:inline-block;width:12px;height:8px;vertical-align:middle}.lg.win{background:var(--secondary)}.lg.cur{outline:2px solid var(--primary)}
+.pocard{display:grid;gap:8px;margin:0 0 12px}.pogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.porow{display:grid;grid-template-columns:1fr 24px 30px 30px;gap:6px;font:600 13px/1.6 var(--font-sans);border-top:1px solid var(--seam)}
+.porow.me{color:var(--primary)}
+.condline{display:flex;flex-wrap:wrap;gap:6px}
+.bcast .lower .c.cond{background:var(--surface-2);color:var(--ink)}
 /* selection is always the club primary (DESIGN.md §2.3) */
 .optcard.on,.pencard.on{background:var(--surface-2);border-color:var(--primary);box-shadow:inset 6px 0 0 var(--primary),0 0 0 1px var(--primary)}
 .nb.on,.chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
@@ -943,7 +964,8 @@ const TL = (() => {
   // the league and season shape follow the league size: 16 clubs = 30 matchdays, 20 clubs = 38
   function leagueN() { return S && S.league ? S.league.clubs.length : leagueSize(); }
   function weeks() { return S && S.league ? S.league.fixtures.length : 2 * (leagueSize() - 1); }
-  function safeLine() { return leagueN() - 3; }               // lowest position outside the bottom three
+  function safeLine() { return leagueN() - (S && S.nation ? zoneRules().zone : 3); }   // lowest position outside the drop zone
+  const zoneWord = () => ({ 1: 'bottom spot', 2: 'bottom two', 3: 'bottom three', 4: 'bottom four' })[S && S.nation ? zoneRules().zone : 3] || 'drop zone';
   function wk(w) { return Math.max(1, Math.round(w * weeks() / 30)); }   // scale a week tuned for a 30-week season
 
   const TIER = [
@@ -1063,7 +1085,7 @@ const TL = (() => {
     const fixed = userClub.rivalWid && clubs.find(c => c.wid === userClub.rivalWid);
     // rivalWid: a world id = fixed derby; null = a starter with no rival (Røros); undefined = pick one
     const rival = fixed ? fixed.id : userClub.rivalWid === null ? null : pick(clubs.filter(c => c.id !== userClub.id)).id;
-    return { tier, clubs, fixtures: fixtures(shuffle(clubs.map(c => c.id))), table, rival };
+    return { tier, clubs, fixtures: fixtures(shuffle(clubs.map(c => c.id))), table, rival, tt: NATIONS[S.nation].calendar.model === 'two-tournaments' ? [{}, {}] : null };
   }
   function clubById(id) { return S.league.clubs.find(c => c.id === id); }
   function userClub() { return clubById(S.clubId); }
@@ -1313,6 +1335,7 @@ const TL = (() => {
     if (S.tactics.press === 2 && m.phase / PHASES > .6) { u.M -= 1.2; u.D -= 1; }
     const o = aiStrength(opp, m);
     applyCounters(m, opp, u, o);
+    applyConditions(m, u, o);
     const home = m.userHome ? u : o, away = m.userHome ? o : u;
     home.A += 1.2; home.M += 1; home.D += 1.2;
     return [home, away];
@@ -1595,6 +1618,7 @@ const TL = (() => {
     else if (gh < ga) { ta.w++; th.l++; ta.pts += 3; th.form.push('L'); ta.form.push('W'); }
     else { th.d++; ta.d++; th.pts++; ta.pts++; th.form.push('D'); ta.form.push('D'); }
     th.form = th.form.slice(-5); ta.form = ta.form.slice(-5);
+    if (S.league.tt) { const t = (S.week || 1) <= weeks() / 2 ? 0 : 1, T = S.league.tt[t]; [h, a].forEach(id => { if (!T[id]) T[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; }); tally(T, h, a, gh, ga); }
   }
   function standings() {
     const t = S.league.table;
@@ -1663,12 +1687,12 @@ const TL = (() => {
     if (!midSeason) { S.week = 1; S.startWeek = 1; }
     S.lineup = autoLineup(uc, S.formation || '4-3-3');
     S.match = null; S.lastResult = null; S.seasonOver = false; S.sacked = false;
-    S.windows = midSeason ? [[S.week, S.week + wk(5)], [wk(18), wk(23)]] : [[1, wk(8)], [wk(15), wk(21)]];
+    S.cal = buildCalendar(); S.calIdx = midSeason ? Math.max(0, S.cal.findIndex(e => e.md === S.week)) : 0; S.windows = windowsCal(); S.po = null; S.titleWon = null; S.friendlies = [];
     const ranks = S.league.clubs.map(c => ({ id: c.id, s: c.id === S.clubId ? sum(strength(c, S.lineup, S.formation, S.tactics)) : sum(aiStrength(c)) })).sort((a, b) => b.s - a.s);
     const exp = ranks.findIndex(r => r.id === S.clubId) + 1;
     const target = midSeason ? safeLine() : exp <= 2 ? 2 : exp <= 6 ? 6 : exp <= 10 ? 10 : safeLine();
     S.board = { conf: midSeason ? 55 : 65, target };
-    S.board.label = target === 2 ? 'Win promotion' : target === safeLine() ? 'Stay out of the bottom three' : 'Finish top ' + target;
+    S.board.label = target === 2 ? 'Win promotion' : target === safeLine() ? 'Stay out of the ' + zoneWord() : 'Finish top ' + target;
     const w1 = wk(midSeason ? 16 : 12), w2 = wk(23), nn = leagueN();
     S.board.goals = [
       { id: 'g1', week: w1, kind: 'pos', n: Math.min(nn - 1, target + 2), text: 'Be ' + ord(Math.min(nn - 1, target + 2)) + ' or higher by week ' + w1, penalty: 'Board confidence −25%' },
@@ -1680,17 +1704,160 @@ const TL = (() => {
   }
   function wageBill(c) { return c.players.reduce((s, p) => s + (p.loan ? Math.round(p.wage / 2) : p.wage), 0); }
   function wageRoom() { return S.wageCap - wageBill(userClub()); }
+  // ---------- season calendar (DESIGN.md §10) ----------
+  // One turn = one week. The league's matchdays (S.week) are laid out over the nation's real months, with
+  // pre-season, international breaks and (Colombia) playoffs between them. S.cal[S.calIdx] is "this week".
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthsIn = (from, to) => { const out = []; for (let m = +from; ; m = m % 12 + 1) { out.push(m); if (m === +to) break; } return out; };
+  const spread = (n, k) => Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0));
+  const calCfg = () => NATIONS[S.nation].calendar;
+  const twoTourn = () => calCfg().model === 'two-tournaments';
+  function buildCalendar() {
+    const cal = calCfg(), N = weeks(), out = [], breaks = (cal.internationalBreaks || []).map(Number);
+    const add = (month, phase, x) => out.push({ i: out.length, month, phase, ...(x || {}) });
+    const pre = cal.preseason ? monthsIn(cal.preseason.from, cal.preseason.to) : [1], preN = Math.max(2, pre.length * 2);
+    for (let i = 0; i < preN; i++) add(pre[Math.min(pre.length - 1, i >> 1)], 'pre', i >= preN - Math.min(3, preN) ? { friendly: true } : null);   // the last pre-season weeks are friendlies
+    const league = (months, from, to) => { const counts = spread(to - from + 1, months.length); let md = from; months.forEach((mo, k) => { for (let j = 0; j < counts[k]; j++) add(mo, 'league', { md: md++ }); if (breaks.includes(mo)) add(mo, 'break'); }); };
+    if (twoTourn()) {
+      const half = N / 2;
+      cal.tournaments.forEach((t, ti) => { const ms = monthsIn(t.from, t.to); league(ms.slice(0, -1), ti * half + 1, (ti + 1) * half); for (let r = 1; r <= 8; r++) add(ms[ms.length - 1], 'po', { tourn: ti, poRound: r }); });
+    } else league(monthsIn(cal.league.from, cal.league.to), 1, N);
+    return out;
+  }
+  function windowsCal() {
+    return (calCfg().windows || []).map(w => { const ms = monthsIn(w.from, w.to), idx = S.cal.map((e, i) => ms.includes(e.month) ? i : -1).filter(i => i >= 0); return idx.length ? [idx[0], idx[idx.length - 1]] : null; }).filter(Boolean);
+  }
+  function ensureCal() {   // saves from before the calendar get one, positioned at the current matchday
+    if (S && S.league && !S.cal) { S.cal = buildCalendar(); const k = S.cal.findIndex(e => e.md === S.week); S.calIdx = k >= 0 ? k : 0; S.windows = windowsCal(); }
+  }
+  function calNow() { ensureCal(); return S.cal ? S.cal[S.calIdx] || null : null; }
+  function calLabel(e) {
+    e = e || calNow(); if (!e) return '';
+    const mo = MONTHS[e.month - 1];
+    if (e.phase === 'pre') return 'Pre-season · ' + mo;
+    if (e.phase === 'break') return 'International break · ' + mo;
+    if (e.phase === 'po') return (calCfg().tournaments[e.tourn].name) + ' playoffs · ' + mo;
+    return mo + ' · Matchday ' + e.md + '/' + weeks();
+  }
   function windowInfo() {
-    const w = S.week;
-    for (const [a, b] of S.windows) { if (w >= a && w <= b) return { open: true, left: b - w + 1, closes: b }; if (w < a) return { open: false, opens: a }; }
+    ensureCal(); const i = S.calIdx || 0;
+    for (const [a, b] of S.windows || []) { if (i >= a && i <= b) return { open: true, left: b - i + 1, closes: b }; if (i < a) return { open: false, opens: a - i }; }
     return { open: false, opens: null };
+  }
+  // ---------- Colombia: two short tournaments, each ending in cuadrangulares and a two-legged final ----------
+  function tournTable(t) {
+    const tt = (S.league.tt || [])[t] || {}, z = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+    return S.league.clubs.map(c => { const r = tt[c.id] || z; return { c, ...r, gd: r.gf - r.ga }; }).sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || x.c.name.localeCompare(y.c.name));
+  }
+  const tally = (T, h, a, x, y) => { const H = T[h], A = T[a]; H.p++; A.p++; H.gf += x; H.ga += y; A.gf += y; A.ga += x; if (x > y) { H.w++; H.pts += 3; A.l++; } else if (x < y) { A.w++; A.pts += 3; H.l++; } else { H.d++; A.d++; H.pts++; A.pts++; } };
+  function setupPlayoffs(t) {
+    const top = tournTable(t).slice(0, 8).map(r => r.c.id), A = [top[0], top[3], top[4], top[7]], B = [top[1], top[2], top[5], top[6]];
+    const gA = fixtures(A), gB = fixtures(B), table = {};
+    [...A, ...B].forEach(id => table[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 });
+    S.po = { tourn: t, groups: [A, B], rounds: gA.map((r, i) => r.concat(gB[i])), table, final: null, legs: [], champion: null };
+  }
+  const poWinner = g => S.po.groups[g].slice().sort((x, y) => { const a = S.po.table[x], b = S.po.table[y]; return b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf; })[0];
+  function poFixtures(e) {
+    if (!S.po || S.po.tourn !== e.tourn) return [];
+    if (e.poRound <= 6) return S.po.rounds[e.poRound - 1] || [];
+    if (!S.po.final) S.po.final = [poWinner(0), poWinner(1)];
+    return [e.poRound === 7 ? S.po.final : [S.po.final[1], S.po.final[0]]];
+  }
+  function poRecord(e, h, a, x, y) {
+    if (e.poRound <= 6) return tally(S.po.table, h, a, x, y);
+    S.po.legs.push([h, a, x, y]);
+    if (e.poRound === 8) {
+      const [f0, f1] = S.po.final; let g0 = 0, g1 = 0;
+      S.po.legs.forEach(([hh, , xx, yy]) => { if (hh === f0) { g0 += xx; g1 += yy; } else { g0 += yy; g1 += xx; } });
+      S.po.champion = g0 > g1 ? f0 : g1 > g0 ? f1 : (rnd() < .5 ? f0 : f1); S.po.agg = [g0, g1];
+      const name = calCfg().tournaments[e.tourn].name;
+      (S.titles = S.titles || []).push({ season: S.season, tier: tierName(), name, club: clubById(S.po.champion).name, mine: S.po.champion === S.clubId });
+      if (S.po.champion === S.clubId) { S.coach.rep = clamp(S.coach.rep + 6, 0, 100); gainXp(150); S.titleWon = name; }
+    }
+  }
+  // ---------- the week without a match of yours: pre-season, breaks, playoffs you're not in ----------
+  function friendly() {
+    const opp = pick(S.league.clubs.filter(c => c.id !== S.clubId)), [x, y] = quickSim(S.clubId, opp.id), uc = userClub();
+    uc.familiar = Math.min(12, (uc.familiar || 0) + .6);
+    const f = { week: S.calIdx, opp: opp.name, code: opp.short, gf: x, ga: y }; (S.friendlies = S.friendlies || []).push(f); return f;
+  }
+  function youthReport() {   // first week of every month: the youth share of the scouting department reports in
+    if (!S.scout || scoutAlloc().youth <= 0) return 0;
+    const Qy = scoutQ('youth'), k = Qy > .5 ? 2 : 1, T = TIER[S.league.tier], found = [];
+    for (let i = 0; i < k; i++) {
+      const p = genPlayer(T.base - 5 + Qy * 6 + rf(-2, 2), pick(['DEF', 'MID', 'FWD', 'MID', 'GK']), ri(15, 18));
+      p.pot = clamp(p.pot + Math.round(Qy * ri(4, 10)), ovr(p), 94); p.club = 'free'; p.con = 0; p.scouted = true; p.youthReport = true;
+      p.foundWeek = S.week; p.foundSeason = S.season; p.brief = 'Youth report'; found.push(p);
+    }
+    S.prospects = found.concat(S.prospects || []).slice(0, 18);
+    S.market = found.map(p => ({ pid: p.id, type: 'free' })).concat(S.market || []);
+    S.known = S.known || {}; found.forEach(p => { S.known[p.id] = true; });
+    S.youthNew = found.map(p => p.id); return k;
+  }
+  function advanceCal() {   // weekly upkeep, then step to the next week and fire its events
+    const ev = [], uc = userClub(), g = uc.ground && uc.ground.effect;
+    scoutTick(); aiOffers();
+    if (g && g.weeklySponsor) S.budget = roundMoney(S.budget + TIER[S.league.tier].budget * .004 * g.weeklySponsor);   // Wando: sea-farm money
+    S.calIdx++;
+    if (S.calIdx >= S.cal.length) { S.seasonOver = true; S.weekEvents = ev; return ev; }
+    const e = S.cal[S.calIdx], prev = S.cal[S.calIdx - 1];
+    if (S.windows.some(([a]) => a === S.calIdx)) { S.market = genMarket(); S.negotiations = {}; ev.push({ k: 'window', t: 'Transfer window open' }); }
+    if (S.windows.some(([a, b]) => b === S.calIdx && a !== b)) ev.push({ k: 'deadline', t: 'Deadline week: the window shuts after this week' });
+    if (prev && prev.month !== e.month) { const n = youthReport(); if (n) ev.push({ k: 'youth', t: `Youth report: ${n} ${n === 1 ? 'prospect' : 'prospects'}` }); }
+    if (e.phase === 'po' && e.poRound === 1) { setupPlayoffs(e.tourn); const inIt = S.po.groups.some(gr => gr.includes(S.clubId)); ev.push({ k: 'po', t: `${calCfg().tournaments[e.tourn].name} playoffs: ${inIt ? "you're in the cuadrangulares" : 'you missed the top eight'}` }); }
+    if (e.phase === 'break') ev.push({ k: 'break', t: 'International break: no league match, the squad rests' });
+    S.weekEvents = ev; return ev;
+  }
+  function advanceWeek() {
+    const e = calNow(); if (!e || S.seasonOver || weekFixture()) return null;
+    const uc = userClub(), out = { e };
+    if (e.md) { S.league.fixtures[e.md - 1].forEach(([h, a]) => { const [x, y] = quickSim(h, a); record(h, a, x, y); }); S.week++; }
+    else if (e.phase === 'po') poFixtures(e).forEach(([h, a]) => { const [x, y] = quickSim(h, a); poRecord(e, h, a, x, y); });
+    else uc.players.forEach(p => { p.fit = clamp(p.fit + (e.phase === 'break' ? 15 : 10), 0, 100); if (p.inj) p.inj--; });
+    if (e.friendly) out.friendly = friendly();
+    out.events = advanceCal(); return out;
+  }
+  function simToNext() {   // like FC career mode's "sim to next event": stops at your next match or anything worth seeing
+    const log = []; let n = 0;
+    while (n++ < 60) { const r = advanceWeek(); if (!r) break; log.push(r); if (S.seasonOver || weekFixture() || (r.events || []).some(ev => ev.k !== 'break')) break; }
+    return log;
+  }
+  // ---------- weather and hometown traits, by month and venue (DESIGN.md §10.3, §11.3) ----------
+  function worldClub(c) { return c && c.wid ? NATIONS[S.nation].clubs.find(x => x.id === c.wid) : null; }
+  function conditions(m) {
+    const e = calNow(), mo = e ? e.month : 6, home = clubById(m.homeId), hw = worldClub(home), out = [];
+    (calCfg().weather || []).forEach(w => {
+      const inMonth = !w.months || w.months.map(Number).includes(mo), tierOk = !w.tiers || w.tiers.includes(S.league.tier), regionOk = !w.regions || (hw && w.regions.includes(hw.region));
+      if (!inMonth || !tierOk || !regionOk) return;
+      if (w.kind === 'altitude') { if (hw && (hw.altitudeM || 0) >= w.minAltitudeM) out.push({ k: 'altitude', t: `Altitude: ${hw.altitudeM.toLocaleString('en')} m`, awayLate: -1.2 }); return; }
+      const fx = { snow: { t: 'Snow on the pitch', A: -.6 }, hwangsa: { t: 'Yellow dust in the air', M: -.6 }, jangma: { t: 'Monsoon rain', A: -.5 }, heat: { t: 'Summer heat', late: -.5 }, rainySeason: { t: 'Rainy season', A: -.4 }, caribbeanHeat: { t: 'Caribbean heat', late: -.5 }, midnightSun: { t: 'Midnight sun kick-off' }, artificialTurf: { t: 'Artificial turf' }, typhoon: { t: 'Typhoon season winds', A: -.3 } }[w.kind];
+      if (fx && (w.kind !== 'typhoon' || !w.coastalOnly || rnd() < .35)) out.push({ k: w.kind, ...fx });
+    });
+    return out;
+  }
+  function applyConditions(m, u, o) {
+    const home = m.userHome, late = m.phase >= 20, hs = home ? u : o, as = home ? o : u;
+    (m.cond || []).forEach(c => { ['A', 'M', 'D'].forEach(k => { if (c[k]) { u[k] += c[k]; o[k] += c[k]; } }); if (c.late && late) { u.M += c.late; u.D += c.late; o.M += c.late; o.D += c.late; } if (c.awayLate && late) { as.M += c.awayLate; as.D += c.awayLate; } });
+    const uc = userClub(), g = uc.ground && uc.ground.effect, e = calNow(), mo = e ? e.month : 0;
+    if (!g || !home || (g.months && !g.months.includes(mo))) return;   // traits are about your own ground
+    if (g.longBallAccuracy) { o.A -= .6; u.A -= .3; }                             // Svolvær: Vestfjord wind (home side used to it)
+    if (g.awayStaminaLate && late) { o.M -= 1; o.D -= 1; }                        // Hammerfest polar light, Mompox river heat
+    if (g.homeBoost) { u.A += g.homeBoost * 25; u.M += g.homeBoost * 25; u.D += g.homeBoost * 25; }   // Røros crowd, Uljin crab festival
+    if (g.tempoEarlySeason && S.week <= 6) { u.A -= .5; o.A -= .5; }              // Røros: frost plateau
+    if (g.awayTravelFatigue) { const k = g.awayTravelFatigue * 13; o.A -= k; o.M -= k; o.D -= k; }   // Leticia, Ulleung: the trip in
+    if (g.stormPostponeChance && m.storm) { u.A -= 1; o.A -= 1; }                 // Ulleung: a storm over the harbour
+  }
+  function zoneRules() {
+    const cal = calCfg(), N = leagueN(), pr = cal.promotion || {}, rl = cal.relegation || {};
+    const relPo = rl.playoff == null ? [] : [].concat(rl.playoff);
+    return { autoUp: pr.auto || 2, poUp: pr.playoff || null, autoDown: rl.auto || 2, relPo, zone: (rl.auto || 2) + relPo.length, N };
   }
   const windowOpen = () => windowInfo().open;
 
   // ---------- scouting ----------
   const scoutAt = slot => slot === 1 ? S.scout2 : S.scout;
   function scoutWeeks(region, slot) { const sc = scoutAt(slot) || S.scout; return (sc.stars >= 2 ? 1 : 2) + (region && region !== S.nation ? 1 : 0); }
-  function tripCost(region) { return region && region !== S.nation ? roundMoney(TIER[S.league.tier].budget * .05) : 0; }
+  function tripCost(region) { const ge = userClub() && userClub().ground && userClub().ground.effect; return region && region !== S.nation ? roundMoney(TIER[S.league.tier].budget * .05 * (ge && ge.ownTravelCost || 1)) : 0; }
   function topUpScoutFund() { const amt = roundMoney(S.budget * .1); if (amt <= 0) return { ok: false, msg: 'No transfer budget to move' }; S.budget = roundMoney(S.budget - amt); S.scoutFund = roundMoney((S.scoutFund || 0) + amt); return { ok: true, msg: '+' + fmtM(amt) + ' to the scout fund' }; }
   function regionOpen(region, slot) { const sc = scoutAt(slot) || S.scout; return !region || region === S.nation || sc.stars >= 3; }
   function unlockScout2() { if (S.scout2 || S.coach.rep < SCOUT2_REP) return false; const b = SCOUTS[(S.scout.id === 'bargain' ? 0 : 2)]; S.scout2 = { ...b, name: 'Marta Quintana', stars: 3, xp: 5, job: null }; S.scout2New = true; return true; }
@@ -1922,9 +2089,19 @@ const TL = (() => {
   }
 
   // ---------- weekly flow ----------
-  function weekFixture(w) { const r = S.league.fixtures[(w || S.week) - 1]; return r ? r.find(([h, a]) => h === S.clubId || a === S.clubId) : null; }
+  function weekFixture(w) {
+    const mine = r => r ? r.find(([h, a]) => h === S.clubId || a === S.clubId) || null : null;
+    if (w != null) return mine(S.league.fixtures[w - 1]);
+    const e = calNow(); if (!e) return mine(S.league.fixtures[S.week - 1]);
+    if (e.md) return mine(S.league.fixtures[e.md - 1]);
+    if (e.phase === 'po') return mine(poFixtures(e));
+    return null;
+  }
   function startMatch() {
     const fx = weekFixture(); if (!fx) return null; fillLineup(); S.match = newMatch(fx[0], fx[1]);
+    const g = userClub().ground && userClub().ground.effect;
+    S.match.cond = conditions(S.match); S.match.storm = !!(g && g.stormPostponeChance && S.match.userHome && rnd() < g.stormPostponeChance);
+    if (S.match.storm) S.match.cond.push({ k: 'storm', t: 'Storm over the harbour' });
     const rep = scoutReport(), counters = (S.pmCounters || []).filter(id => COUNTERS[id]).slice(0, maxCounters());
     S.match.counters = counters; S.match.threats = rep ? rep.threats.map(t => t.id) : [];
     S.match.marked = counters.includes('mark') && rep && rep.threats[0] ? [rep.threats[0].id] : [];
@@ -1936,13 +2113,15 @@ const TL = (() => {
     return 3 * (1 / (1 + Math.exp(-(me - op) / 3))) * .75 + .25;
   }
   function completeWeek() {
-    const m = S.match, uc = userClub();
+    const m = S.match, uc = userClub(), e = calNow(), isPo = !!(e && e.phase === 'po');
     const before = { conf: S.board.conf, rep: S.coach.rep, pos: position() };
     let pts = null, res = null;
     if (m) {
       const us = m.userHome ? 0 : 1, gf = m.score[us], ga = m.score[1 - us];
       const exp = expectedPts(m);
-      record(m.homeId, m.awayId, m.score[0], m.score[1]);
+      if (isPo) poRecord(e, m.homeId, m.awayId, m.score[0], m.score[1]); else record(m.homeId, m.awayId, m.score[0], m.score[1]);
+      (S.results = S.results || {})[S.calIdx] = { gf, ga, home: m.userHome, opp: clubById(m.userHome ? m.awayId : m.homeId).short };
+      const ge = uc.ground && uc.ground.effect; if (ge && ge.matchdayRevenue && m.userHome) S.budget = roundMoney(S.budget + TIER[S.league.tier].budget * .025 * ge.matchdayRevenue);   // Guatapé: tourist gate
       pts = gf > ga ? 3 : gf === ga ? 1 : 0; res = gf > ga ? 'W' : gf === ga ? 'D' : 'L';
       let dc = (pts - exp) * 5.5;
       S.board.conf = Math.round(clamp(S.board.conf + dc, 0, 100));
@@ -1961,21 +2140,19 @@ const TL = (() => {
       const opp = clubById(m.userHome ? m.awayId : m.homeId);
       S.lastResult = { res, gf, ga, opp: opp.name, home: m.userHome, dConf: S.board.conf - before.conf, dRep: 0, pos: 0, prevPos: before.pos };
     }
-    S.league.fixtures[S.week - 1].forEach(([h, a]) => { if (m && h === m.homeId && a === m.awayId) return; const [x, y] = quickSim(h, a); record(h, a, x, y); });
-    if (S.week >= 9 || S.season > 1) { const pos = position(); S.board.conf = Math.round(clamp(S.board.conf + (pos <= S.board.target ? 1.2 : pos > S.board.target + 2 ? -2 : -.6) * (1 - S.coach.stats.manage * .02), 0, 100)); }
+    if (isPo) poFixtures(e).forEach(([h, a]) => { if (m && h === m.homeId && a === m.awayId) return; const [x, y] = quickSim(h, a); poRecord(e, h, a, x, y); });
+    else S.league.fixtures[S.week - 1].forEach(([h, a]) => { if (m && h === m.homeId && a === m.awayId) return; const [x, y] = quickSim(h, a); record(h, a, x, y); });
+    if (!isPo && (S.week >= 9 || S.season > 1)) { const pos = position(); S.board.conf = Math.round(clamp(S.board.conf + (pos <= S.board.target ? 1.2 : pos > S.board.target + 2 ? -2 : -.6) * (1 - S.coach.stats.manage * .02), 0, 100)); }
     if (S.lastResult && m) { S.lastResult.pos = position(); S.lastResult.dRep = Math.round((S.coach.rep - before.rep) * 10) / 10; S.lastResult.dConf = S.board.conf - before.conf; S.lastResult.headline = headline(res, S.lastResult.gf, S.lastResult.ga, S.lastResult.opp, S.lastResult.pos, before.pos); }
     uc.players.forEach(p => { p.fit = clamp(p.fit + 13 + (S.training === 'fitness' ? 4 : 0), 0, 100); if (p.inj) p.inj--; p.isNew = false; });
     S.league.clubs.forEach(c => { if (c.id !== S.clubId) c._lu = null; });
     uc.familiar = Math.min(12, (uc.familiar || 0) + .4);
     S.match = null;
-    (S.board.goals || []).forEach(g => { if (g.done || g.season || S.week !== g.week) return; g.done = true; g.met = position() <= g.n; if (!g.met) { S.board.conf = Math.max(0, S.board.conf - 25); S.board.lastFail = g.text; } else { S.board.conf = Math.min(100, S.board.conf + 8); gainXp(40); } });
+    (S.board.goals || []).forEach(g => { if (isPo || g.done || g.season || S.week !== g.week) return; g.done = true; g.met = position() <= g.n; if (!g.met) { S.board.conf = Math.max(0, S.board.conf - 25); S.board.lastFail = g.text; } else { S.board.conf = Math.min(100, S.board.conf + 8); gainXp(40); } });
     unlockScout2();
     if (S.board.conf <= 0) { S.sacked = true; return S.lastResult; }
-    S.week++;
-    scoutTick();
-    if (S.week > weeks()) { S.seasonOver = true; return S.lastResult; }
-    if (S.windows.some(([a]) => a === S.week) && S.week > 1) { S.market = genMarket(); S.negotiations = {}; }
-    aiOffers();
+    if (!isPo) S.week++;
+    S.lastEvents = advanceCal();   // weekly upkeep, then on to next week (windows, youth reports, playoffs, season end)
     return S.lastResult;
   }
   function headline(res, gf, ga, opp, pos, prev) {
@@ -2053,14 +2230,21 @@ const TL = (() => {
   function seasonEnd() {
     const table = standings(), pos = position(), tier = S.league.tier;
     let outcome = 'stay', playoff = null;
-    if (pos <= 2 && tier < 3) outcome = 'promoted';
-    else if (pos >= 3 && pos <= 6 && tier < 3) {
-      const four = table.slice(2, 6).map(r => r.c.id);
-      const tie = (a, b) => { const [x, y] = quickSim(a, b); return x === y ? (rnd() < .5 ? a : b) : x > y ? a : b; };
-      const f1 = tie(four[0], four[3]), f2 = tie(four[1], four[2]), win = tie(f1, f2);
-      playoff = { reached: [f1, f2].includes(S.clubId), won: win === S.clubId, winner: clubById(win).name };
-      if (win === S.clubId) outcome = 'promoted';
-    } else if (pos > safeLine() && tier > 0) outcome = 'relegated';
+    const Z = zoneRules(), tie = (a, b) => { const [x, y] = quickSim(a, b); return x === y ? (rnd() < .5 ? a : b) : x > y ? a : b; };
+    if (pos <= Z.autoUp && tier < 3) outcome = 'promoted';
+    else if (Z.poUp && pos >= Z.poUp[0] && pos <= Z.poUp[1] && tier < 3) {
+      // promotion playoff among those places: highest v lowest, the odd one out waits for the final
+      let alive = table.slice(Z.poUp[0] - 1, Z.poUp[1]).map(r => r.c.id), reachedFinal = false;
+      while (alive.length > 1) { if (alive.length === 2) reachedFinal = alive.includes(S.clubId); const next = []; if (alive.length % 2) next.push(alive.shift()); while (alive.length) next.push(tie(alive.shift(), alive.pop())); alive = next; }
+      playoff = { reached: reachedFinal, won: alive[0] === S.clubId, winner: clubById(alive[0]).name };
+      if (alive[0] === S.clubId) outcome = 'promoted';
+    } else if (pos > Z.N - Z.autoDown && tier > 0) outcome = 'relegated';
+    else if (Z.relPo.includes(pos) && tier > 0) {
+      // relegation playoff against a side from the tier below
+      const survived = rnd() < .55;
+      playoff = { relegation: true, won: survived, winner: survived ? userClub().name : 'the ' + tierName(tier - 1) + ' challenger' };
+      if (!survived) outcome = 'relegated';
+    }
     const champion = pos === 1;
     let repD = (outcome === 'promoted' ? 10 : 0) + (champion ? 6 : 0) + (outcome === 'relegated' ? -10 : 0);
     const met = pos <= S.board.target || outcome === 'promoted';
@@ -2118,7 +2302,7 @@ const TL = (() => {
       uc.players.forEach(p => { p.age++; if (p.age >= 30) p.a = p.a.map((v, i) => clamp(v - (i === 0 ? ri(1, 3) : ri(0, 2)), 15, 97)); p.con--; p.fit = 100; p.inj = 0; p.apps = 0; p.goals = 0; p.listed = false; });
       uc.players = uc.players.filter(p => p.con > 0 && !p.loan && p.age < 37);
       const base = TIER[tier].base;
-      for (let i = 0; i < 2 && uc.players.length < 26; i++) { const yp = genPlayer(base - 6 + S.coach.stats.youth * .3, pick(['DEF','MID','FWD','MID']), ri(16, 17)); yp.pot = clamp(yp.pot + ri(4, 10) + S.coach.stats.youth, ovr(yp), 94); yp.club = uc.id; yp.academy = true; yp.wage = 60; yp.con = 3; uc.players.push(yp); }
+      for (let i = 0; i < 2 && uc.players.length < 26; i++) { const yp = genPlayer(base - 6 + S.coach.stats.youth * .3, pick(['DEF','MID','FWD','MID']), ri(16, 17)); const ge = uc.ground && uc.ground.effect; if (ge && ge.youthTEC) yp.a[1] = clamp(yp.a[1] + ge.youthTEC, 15, 97); yp.pot = clamp(yp.pot + ri(4, 10) + S.coach.stats.youth, ovr(yp), 94); yp.club = uc.id; yp.academy = true; yp.wage = 60; yp.con = 3; uc.players.push(yp); }
       const plan = { GK: 2, DEF: 6, MID: 6, FWD: 4 };
       for (const pos in plan) { let have = uc.players.filter(p => p.pos === pos).length; while (have < plan[pos]) { const tp = genPlayer(base - 4 + rf(-2, 2), pos, ri(22, 30)); tp.club = uc.id; tp.con = 1; uc.players.push(tp); have++; } }
       if (end.outcome === 'promoted') uc.q = Math.max(uc.q - 2, -3);
@@ -2144,7 +2328,7 @@ const TL = (() => {
 
   return {
     get S() { return S; }, set S(v) { S = v; },
-    get WEEKS() { return weeks(); }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, paletteFor, STYLES, COUNTERS, maxCounters, counterHit, scoutReport, scoutQ, scoutRatings, scoutAlloc, setScoutAlloc, ensureAI, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
+    get WEEKS() { return weeks(); }, MONTHS, calNow, calLabel, advanceWeek, simToNext, tournTable, zoneRules, zoneWord, conditions, get CAL() { ensureCal(); return S.cal; }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, paletteFor, STYLES, COUNTERS, maxCounters, counterHit, scoutReport, scoutQ, scoutRatings, scoutAlloc, setScoutAlloc, ensureAI, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
     standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
@@ -2228,6 +2412,7 @@ const SFX = (() => {
 
 // ---------- visuals ----------
 const ICON = {
+  calendar: '<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   hub: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   squad: '<path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-2.5 2.5-4 2.5S9 5 8 3z"/>',
   scout: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>',
@@ -2473,7 +2658,7 @@ function winPct(lineup) { return winScore(lineup); }
 
 function statusStrip() {
   const wi = TL.windowInfo(), nT = todos().length;
-  return `<div class="status" aria-label="Status"><button class="s todo" data-act="tab" data-arg="todo">✅ To-do · ${nT}</button><button class="s xp" data-act="xpshop">⚡ ${S.coach.bank || 0} XP</button><span class="s">Week ${Math.min(S.week, TL.WEEKS)}/${TL.WEEKS}</span><span class="s" style="${wi.open && wi.left === 1 ? 'background:var(--loss);border-color:var(--black);color:#0B0D12' : wi.open ? 'background:var(--good);color:var(--on-good);border-color:#0B5E2A;color:#0B3A1C' : ''}">${wi.open ? 'Window open · ' + wi.left + (wi.left === 1 ? ' wk' : ' wks') : 'Window shut' + (wi.opens ? ' · wk ' + wi.opens : '')}</span></div>`;
+  return `<div class="status" aria-label="Status"><button class="s todo" data-act="tab" data-arg="todo">✅ To-do · ${nT}</button><button class="s xp" data-act="xpshop">⚡ ${S.coach.bank || 0} XP</button><span class="s">MD ${Math.min(S.week, TL.WEEKS)}/${TL.WEEKS}</span><span class="s" style="${wi.open && wi.left === 1 ? 'background:var(--loss);border-color:var(--black);color:#0B0D12' : wi.open ? 'background:var(--good);color:var(--on-good);border-color:#0B5E2A;color:#0B3A1C' : ''}">${wi.open ? 'Window open · ' + wi.left + (wi.left === 1 ? ' wk' : ' wks') : 'Window shut' + (wi.opens ? ' · opens in ' + wi.opens + ' wk' + (wi.opens === 1 ? '' : 's') : '')}</span></div>`;
 }
 
 // ---------- knowledge, vibes, profiles ----------
@@ -2860,7 +3045,7 @@ function weekTheme() {
   if (wi.open && wi.left === 1) return { k: 'deadline', emo: '⏰', ttl: 'Deadline week', sub: 'Last chance to buy and sell until the next window.', bg: 'var(--loss)', fg: '#0B0D12' };
   if (opp && S.league.rival === opp.id) return { k: 'derby', emo: '🔥', ttl: 'Derby week', sub: `${opp.name} next. Bragging rights on the line.`, bg: opp.kit, fg: darkC(opp.kit) ? '#fff' : '#0B0D12' };
   if (g) return { k: 'board', emo: '📋', ttl: 'Board deadline', sub: g.text + '.', bg: 'var(--secondary)', fg: 'var(--on-secondary)' };
-  if (S.windows.some(([a]) => a === S.week)) return { k: 'window', emo: '🛒', ttl: 'Window open', sub: 'The transfer window just opened. Hot prospects are out there.', bg: TIERPAL[S.league.tier].c2, fg: TIERPAL[S.league.tier].fg2 };
+  if (S.windows.some(([a]) => a === S.calIdx)) return { k: 'window', emo: '🛒', ttl: 'Window open', sub: 'The transfer window just opened. Hot prospects are out there.', bg: TIERPAL[S.league.tier].c2, fg: TIERPAL[S.league.tier].fg2 };
   if (left <= 4 && fx) return { k: 'runin', emo: '🏁', ttl: 'The run-in', sub: `${left} ${left === 1 ? 'game' : 'games'} left. You're ${TL.ord(pos)}. Every point counts.`, bg: TIERPAL[S.league.tier].c, fg: TIERPAL[S.league.tier].fg };
   if (!fx) return { k: 'free', emo: '🌤', ttl: 'Free week', sub: 'No game. Rest the legs, scout, sort contracts.', bg: 'var(--surface-2)', fg: 'var(--ink)' };
   return { k: 'week', emo: '⚽', ttl: `Matchday ${S.week}`, sub: assistantLine().split('. ')[0] + '.', bg: TIERPAL[S.league.tier].c, fg: TIERPAL[S.league.tier].fg };
@@ -2871,7 +3056,7 @@ function quickAccess() {
   const items = [
     ['squad', 'Squad', 'var(--lime)', issues ? `${issues} lineup ${issues === 1 ? 'issue' : 'issues'}` : 'XI ready'],
     ['scout', 'Scout', 'var(--teal)', newFinds().length || S.reportReady ? 'Report ready!' : sc.job ? `Back in ${sc.job.weeksLeft} wk` : 'Free to send'],
-    ['market', 'Market', 'var(--amber)', wi.open ? `Window: ${wi.left} wk${wi.left === 1 ? '' : 's'}` : wi.opens ? `Opens wk ${wi.opens}` : 'Shut'],
+    ['market', 'Market', 'var(--amber)', wi.open ? `Window: ${wi.left} wk${wi.left === 1 ? '' : 's'}` : wi.opens ? `Opens in ${wi.opens} wk${wi.opens === 1 ? '' : 's'}` : 'Shut'],
     ['office', 'Office', 'var(--pink)', (S.offers || []).length ? `${S.offers.length} offer${S.offers.length === 1 ? '' : 's'}` : fmtM(S.budget) + ' budget'],
     ['career', 'Table', 'var(--sky)', `${TL.ord(TL.position())} · ${TL.tierName()}`],
     ['career', 'Career', 'var(--gold)', `${TL.coachRating()} · ${TL.repTitle(S.coach.rep)}`],
@@ -2898,12 +3083,69 @@ function prematchView() {
   const sel = S.pmCounters || (S.pmCounters = []), max = TL.maxCounters();
   const cms = Object.entries(TL.COUNTERS).map(([id, cm]) => { const on = sel.includes(id); return `<button class="cmchip${on ? ' on' : ''}" data-act="pmcounter" data-arg="${id}" aria-pressed="${on}" ${!on && sel.length >= max ? 'disabled' : ''}><b>${esc(cm.label)}</b><span>${esc(cm.note)}</span></button>`; }).join('');
   return `<div class="stack prematch" style="max-width:1100px;margin-top:8px">
-    <div class="pmhead"><div><div class="label">Pre-match · ${esc(TL.tierName())} · Matchday ${S.week}</div><div class="display" style="font-size:30px">vs ${esc(opp.name)}</div></div><span class="pmtier">REPORT · ${r.tier.toUpperCase()} <span class="num">Q ${r.q.toFixed(2)}</span></span></div>
+    <div class="pmhead"><div><div class="label">Pre-match · ${esc(TL.tierName())} · Matchday ${S.week}</div><div class="display" style="font-size:30px">vs ${esc(opp.name)}</div></div><span class="pmtier">REPORT · ${r.tier.toUpperCase()} <span class="num">Q ${r.q.toFixed(2)}</span></span></div>${condLine()}
     <div class="split"><div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>Their shape</h2><span><b class="num">${esc(r.formation.shown)}</b> ${confTag(r.formation.conf)}</span></div>${pmBoard(opp, r)}</section></div>
     <div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>How they play</h2></div>${styles}${r.planB ? `<div class="pmrow"><span class="label">Plan B</span><b>${esc(TL.STYLES[r.planB].name)}</b><span class="muted">if they're losing after an hour</span></div>` : ''}${r.setPiece ? `<div class="pmrow"><span class="label">Set pieces</span><b>${esc(r.setPiece)}</b><span class="muted">takes their corners and free kicks</span></div>` : ''}</section>
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>Threats</h2><span class="muted" style="font-size:12px">${r.threats.length} of 3 identified</span></div>${threats}</section>
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>Countermeasures</h2><span class="num">${sel.length}/${max}</span></div><div class="cmgrid">${cms}</div><p class="hint" style="margin:8px 0 0">Right against their style: an edge. Wrong: a small cost. The confidence % tells you the risk.</p></section></div></div>
     <div class="pmfoot"><button class="btn" data-act="pmback">Back</button><button class="btn primary big" data-act="pmkick">Kick off</button></div></div>`;
+}
+// ---------- the calendar (DESIGN.md §10) ----------
+// weather and ground for the coming match (decided again at kick-off)
+function forecast() {
+  const fx = TL.weekFixture(); if (!fx) return [];
+  const out = TL.conditions({ homeId: fx[0], awayId: fx[1] }).filter(c => c.k !== 'typhoon'), g = uc().ground, e = TL.calNow();
+  if (g && fx[0] === S.clubId && (!g.effect.months || (e && g.effect.months.includes(e.month)))) out.push({ k: 'trait', t: `${g.name}: ${g.trait}` });
+  return out;
+}
+const condTags = () => forecast().map(c => `<span class="c cond">${esc(c.t)}</span>`).join('');
+const condLine = () => { const f = forecast(); return f.length ? `<div class="condline">${f.map(c => `<span class="qtag">${esc(c.t)}</span>`).join(' ')}</div>` : ''; };
+function noMatchCard() {
+  const e = TL.calNow() || {}, cfg = TL.NATIONS[S.nation].calendar;
+  const why = e.phase === 'pre' ? (e.friendly ? `Pre-season friendly this week. ${cfg.preseason && cfg.preseason.note ? esc(cfg.preseason.note) + '.' : ''}` : `Pre-season. Get fit, sort the squad${TL.windowInfo().open ? ', use the window' : ''}.`)
+    : e.phase === 'break' ? 'International break. No league match: the squad rests and recovers.'
+    : e.phase === 'po' ? (S.po && S.po.groups.some(g => g.includes(S.clubId)) ? 'Your playoff side has no fixture this round.' : `${esc(cfg.tournaments[e.tourn].name)} playoffs: you finished outside the top eight. Watch the race and plan for the next tournament.`)
+    : 'No match this week.';
+  const fr = (S.friendlies || []).slice(-3).reverse().map(f => `<span class="qtag">${f.gf}–${f.ga} v ${esc(f.code)}</span>`).join(' ');
+  return `<section class="bcast nomatch"><div class="top4"><span>${esc(TL.calLabel(e))}</span><span>Week ${S.calIdx + 1} of ${TL.CAL.length}</span></div><div class="body" style="padding-top:12px"><b class="nm-t">${e.phase === 'pre' ? 'Pre-season' : e.phase === 'break' ? 'International break' : e.phase === 'po' ? 'Playoffs' : 'Free week'}</b><p class="muted" style="margin:6px 0 12px">${why}</p>${fr ? `<div style="margin:0 0 12px"><span class="label">Friendlies</span> ${fr}</div>` : ''}${poCard()}<div class="pmfoot"><button class="btn" data-act="advance">Advance a week</button><button class="btn primary big" data-act="simnext">Sim to next event ⏭</button></div></div></section>`;
+}
+function poCard() {   // Colombia's cuadrangulares: both groups, then the final
+  if (!S.po) return '';
+  const T = S.po.table, name = TL.NATIONS[S.nation].calendar.tournaments[S.po.tourn].name;
+  const grp = (ids, g) => `<div><div class="label">Group ${'AB'[g]}</div>${ids.slice().sort((x, y) => (T[y].pts - T[x].pts) || ((T[y].gf - T[y].ga) - (T[x].gf - T[x].ga))).map(id => { const c = TL.clubById(id); return `<div class="porow${id === S.clubId ? ' me' : ''}"><span>${esc(c.short)}</span><span class="num">${T[id].p}</span><span class="num">${T[id].gf - T[id].ga > 0 ? '+' : ''}${T[id].gf - T[id].ga}</span><b class="num">${T[id].pts}</b></div>`; }).join('')}</div>`;
+  const fin = S.po.champion ? `<p class="porow me"><b>${esc(TL.clubById(S.po.champion).name)}</b> win the ${esc(name)} · ${S.po.agg[0]}–${S.po.agg[1]} on aggregate</p>` : S.po.final ? `<p class="muted">Final: ${esc(TL.clubById(S.po.final[0]).short)} v ${esc(TL.clubById(S.po.final[1]).short)}, two legs</p>` : '';
+  return `<div class="pocard"><div class="label">${esc(name)} cuadrangulares</div><div class="pogrid">${grp(S.po.groups[0], 0)}${grp(S.po.groups[1], 1)}</div>${fin}</div>`;
+}
+function calendarView() {
+  const cal = TL.CAL, wi = S.windows || [], res = S.results || {}, fr = {}; (S.friendlies || []).forEach(f => { fr[f.week] = f; });
+  const inWin = i => wi.some(([a, b]) => i >= a && i <= b), months = [];
+  cal.forEach(e => { const last = months[months.length - 1]; if (!last || last.m !== e.month) months.push({ m: e.month, items: [e] }); else last.items.push(e); });
+  const cell = e => {
+    const r = res[e.i], cur = e.i === S.calIdx, past = e.i < S.calIdx;
+    let top = '', mid = '', cls = e.phase;
+    if (e.md) { const f = TL.weekFixture(e.md), opp = f && TL.clubById(f[0] === S.clubId ? f[1] : f[0]); top = 'MD ' + e.md; mid = opp ? `${f[0] === S.clubId ? 'H' : 'A'} ${esc(opp.short)}` : '—'; }
+    else if (e.phase === 'po') { top = e.poRound <= 6 ? 'PO ' + e.poRound : e.poRound === 7 ? 'FINAL 1' : 'FINAL 2'; mid = r ? `v ${esc(r.opp)}` : 'Playoff'; }
+    else if (e.phase === 'break') { top = 'INT'; mid = 'Break'; }
+    else { top = e.friendly ? 'FRIENDLY' : 'PRE'; mid = fr[e.i] ? `${fr[e.i].gf}–${fr[e.i].ga}` : e.friendly ? 'Friendly' : 'Training'; }
+    const score = r ? `<b class="num ${r.gf > r.ga ? 'w' : r.gf < r.ga ? 'l' : 'd'}">${r.gf}–${r.ga}</b>` : '';
+    return `<div class="calc ${cls}${cur ? ' cur' : ''}${past ? ' past' : ''}${inWin(e.i) ? ' win' : ''}"><span class="t">${top}</span><span class="m">${mid}</span>${score}</div>`;
+  };
+  const grid = months.map(mo => `<div class="calmonth"><div class="mh">${TL.MONTHS[mo.m - 1].toUpperCase()}</div><div class="cells">${mo.items.map(cell).join('')}</div></div>`).join('');
+  const next = cal.slice(S.calIdx, S.calIdx + 8).map(e => `<div class="pmrow"><span class="label">${TL.MONTHS[e.month - 1]}</span><b>${esc(TL.calLabel(e).split(' · ')[0])}</b><span class="muted">${e.md ? (() => { const f = TL.weekFixture(e.md), o = f && TL.clubById(f[0] === S.clubId ? f[1] : f[0]); return o ? (f[0] === S.clubId ? 'Home v ' : 'Away at ') + esc(o.name) : ''; })() : e.phase === 'break' ? 'No league match' : e.friendly ? 'Friendly' : ''}</span><span></span></div>`).join('');
+  return `${screenH('Calendar', 'calendar', 'var(--secondary)')}<div class="split" style="margin-top:10px"><div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>Season ${S.season}</h2><span class="muted" style="font-size:12px"><i class="lg win"></i> window · <i class="lg cur"></i> this week</span></div><div class="calgrid">${grid}</div></section>${poCard() ? `<section class="card">${poCard()}</section>` : ''}</div>
+    <div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>Coming up</h2></div>${next}<div class="pmfoot" style="margin-top:12px">${TL.weekFixture() ? '<button class="btn primary big" data-act="tab" data-arg="hub">Go to your match</button>' : '<button class="btn" data-act="advance">Advance a week</button><button class="btn primary big" data-act="simnext">Sim to next event ⏭</button>'}</div></section>${tournCard()}</div></div>`;
+}
+function tournCard() {   // Colombia: the current tournament's table decides the playoffs; the combined table decides relegation
+  if (!S.league.tt) return '';
+  const e = TL.calNow() || {}, t = e.phase === 'po' ? e.tourn : (S.week <= TL.WEEKS / 2 ? 0 : 1), name = TL.NATIONS[S.nation].calendar.tournaments[t].name;
+  const rows = TL.tournTable(t).map((r, i) => `<tr class="${r.c.id === S.clubId ? 'me ' : ''}${i < 8 ? 'promo' : ''}"><td class="num">${i + 1}</td><td class="club">${esc(r.c.short)}</td><td class="num">${r.p}</td><td class="num">${r.gd > 0 ? '+' : ''}${r.gd}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('');
+  return `<section class="card"><div class="sec-h" style="margin-top:0"><h2>${esc(name)}</h2><span class="muted" style="font-size:12px">top 8 → cuadrangulares</span></div><table class="tbl"><tbody>${rows}</tbody></table></section>`;
+}
+function weekToasts(log) {   // say what happened in the weeks just played, in one toast
+  const fr = log.map(r => r.friendly).filter(Boolean).map(f => `${f.gf}–${f.ga} v ${f.code}`), ev = [].concat(...log.map(r => r.events || [])).map(e => e.t);
+  const msg = [fr.length ? 'Friendlies: ' + fr.join(', ') : '', ...ev].filter(Boolean);
+  if (S.titleWon) { msg.unshift('🏆 ' + S.titleWon + ' champions!'); award('champion'); S.titleWon = null; }
+  toast(msg.length ? msg.slice(0, 3).join(' · ') : TL.calLabel(), msg.length ? 'good' : '');
 }
 function hubView() {
   if (S.scout2New && !U.modal) { U.modal = { type: 'scout2' }; setTimeout(() => SFX.rare('Legendary'), 150); }
@@ -2915,12 +3157,12 @@ function hubView() {
     const md = S.matchMode || 'watch';
     hero = `<section class="bcast" aria-label="Next match"><div class="top4"><span class="live"><i></i>Next up</span><span>${esc(TL.tierName())} · Week ${S.week}</span></div>
       <div class="teams"><div class="tm2">${crest(me, 66)}<span>${esc(me.name)}</span><small>${TL.ord(TL.position())} · ${starsSvg(TL.stars(me, S.lineup), 10)}</small></div><div class="vs2">VS</div><div class="tm2">${crest(opp, 66)}<span>${esc(opp.name)}</span><small>${TL.ord(TL.position(opp.id))} · ${starsSvg(TL.stars(opp), 10)}</small></div></div>
-      <div class="lower"><span class="a">${home ? 'HOME' : 'AWAY'}</span><span class="b">${esc((home ? me : opp).name)} ground</span>${derby ? '<span class="c">DERBY</span>' : ''}</div>
+      <div class="lower"><span class="a">${home ? 'HOME' : 'AWAY'}</span><span class="b">${esc((home ? me : opp).name)} ground</span>${derby ? '<span class="c">DERBY</span>' : ''}${condTags()}</div>
       <div class="body">${(() => { const r = TL.scoutReport(); return r ? `<button class="pmready" data-act="pmopen"><span class="label">Scouting report</span><b>${r.tier.toUpperCase()}</b><span>${r.threats.length} ${r.threats.length === 1 ? 'threat' : 'threats'} identified · ${r.styles.length ? esc(TL.STYLES[r.styles[0].key].name) : 'style unknown'}</span><span aria-hidden="true">›</span></button>` : ''; })()}<div class="modepick" role="group" aria-label="How to play this match">${[['watch', 'Watch'], ['moments', 'Big moments'], ['quick', 'Quick sim']].map(([k, l]) => `<button class="${md === k ? 'on' : ''}" data-act="mmode" data-arg="${k}" aria-pressed="${md === k}">${l}</button>`).join('')}</div>
       <div class="modehint">${{ watch: 'Watch it unfold. Your big chances pop up. Full XP.', moments: 'Skip to the big moments. 75% XP.', quick: 'Instant result, no chances. 35% XP.' }[md]}</div>
       ${md !== 'quick' ? `<div class="deftoggle">Play their chances too <button class="${S.defMoments ? 'on' : ''}" data-act="defmode" aria-pressed="${!!S.defMoments}">${S.defMoments ? 'On' : 'Off'}</button></div>` : ''}
       <button class="btn primary big pulsebtn" data-act="kickoff">${md === 'quick' ? 'Get the result' : 'Kick off'} <span class="pill">${md === 'watch' ? '~1 min' : md === 'moments' ? '~20 sec' : 'instant'}</span></button></div></section>`;
-  } else hero = `<section class="bcast"><div class="body" style="padding-top:14px"><b style="font:800 16px/1.3 Archivo">No match this week.</b><button class="btn primary big" data-act="advance">Advance to next week</button></div></section>`;
+  } else hero = noMatchCard();
   const t = todos().filter(x => x.ic !== '⚽' && x.ic !== '⏭').slice(0, 3);
   const todoCard = `<section><div class="sec-h"><h2 class="chalk">To-do</h2><button class="back" data-act="tab" data-arg="todo">All ${todos().length} ›</button></div><div class="list">${t.map(x => `<button class="todo-row" style="--tc:${x.col}" data-act="${x.act}" data-arg="${esc(x.arg)}"><span class="ic" aria-hidden="true">${x.ic}</span><span class="tx">${esc(x.txt)}</span><span class="go">›</span></button>`).join('') || '<div class="card empty">Nothing urgent. Just play the match.</div>'}</div></section>`;
   const qa = `<section><div class="sec-h"><h2 class="chalk">This week</h2></div>${quickAccess()}</section>`;
@@ -2928,14 +3170,14 @@ function hubView() {
 }
 
 // ---------- shell ----------
-const TABS = [['hub', 'Hub'], ['squad', 'Squad'], ['scout', 'Scout'], ['market', 'Market'], ['office', 'Office']];
+const TABS = [['hub', 'Hub'], ['squad', 'Squad'], ['scout', 'Scout'], ['market', 'Market'], ['calendar', 'Calendar'], ['office', 'Office']];
 function navButtons() {
   const dot = { scout: newFinds().length > 0 || !!S.reportReady, office: (S.offers || []).length > 0 };
   return TABS.map(([k, l]) => `<button class="nb${U.tab === k ? ' on' : ''}" data-act="tab" data-arg="${k}" aria-current="${U.tab === k ? 'page' : 'false'}">${icon(k)}<span>${l}</span>${dot[k] ? '<i class="dot" aria-label="new"></i>' : ''}</button>`).join('');
 }
 function header() {
   const c = uc();
-  const sub = S.end || S.seasonOver ? 'Season ' + S.season + ' over' : 'Week ' + Math.min(S.week, TL.WEEKS) + ' of ' + TL.WEEKS;
+  const sub = S.end || S.seasonOver ? 'Season ' + S.season + ' over' : TL.calLabel();
   return `<header class="top"><div class="brand">${crest(c, 42)}<div style="min-width:0"><div class="display">${esc(c.name)}</div><div class="sub">${tierMark(S.league.tier)} · ${esc(sub)}</div></div></div>
   <nav class="topnav" aria-label="Main">${navButtons()}</nav>
   <div class="right"><button class="mutebtn" data-act="mute" aria-label="${SFX.muted() ? 'Turn sound on' : 'Turn sound off'}">${icon(SFX.muted() ? 'mute' : 'snd', 20)}</button><button class="coachchip" data-act="tab" data-arg="career" aria-label="Your career: coach rating ${TL.coachRating()}, ${TL.repTitle(S.coach.rep)}">${avatar(S.coach.look, 36)}<span class="rt2">${TL.coachRating()}</span><span class="tt">${TL.repTitle(S.coach.rep)}</span></button></div></header><div class="clubband"><i style="background:${c.kit}"></i><i style="background:${c.kit2}"></i></div>`;
@@ -2948,7 +3190,7 @@ function render() {
   let body;
   if (U.result || S.match) body = matchView();
   else if (U.prematch) body = prematchView();
-  else body = { hub: hubView, squad: squadView, scout: scoutView, market: marketView, office: officeView, career: careerView, todo: todoView }[U.tab]();
+  else body = { hub: hubView, squad: squadView, scout: scoutView, market: marketView, calendar: calendarView, office: officeView, career: careerView, todo: todoView }[U.tab]();
   const strip = !(U.result || S.match) && U.tab !== 'career' ? statusStrip() : '';
   app.innerHTML = header() + strip + `<main>${body}</main>` + (S.match && !S.match.done ? '' : `<nav class="tabbar" aria-label="Main"><div class="in">${navButtons()}</div></nav>`);
   renderOverlay();
@@ -3174,7 +3416,7 @@ function bidPanel(p) {
   const open = TL.windowOpen() || p.club === 'free';
   if (n.stage === 'done') box = `<div class="empty">Deal done.</div>`;
   else if (n.stage === 'dead') box = `<div class="empty">Talks have ended for this window.</div>`;
-  else if (!open) { const wi = TL.windowInfo(); box = `<div class="empty">Transfer window closed · ${wi.opens ? 'opens in week ' + wi.opens : 'opens next season'}. Free agents can sign any time.</div>`; }
+  else if (!open) { const wi = TL.windowInfo(); box = `<div class="empty">Transfer window closed · ${wi.opens ? 'opens in ' + wi.opens + (wi.opens === 1 ? ' week' : ' weeks') : 'opens next season'}. Free agents can sign any time.</div>`; }
   else if (n.stage === 'bid') {
     if (!U.bid || U.bid.pid !== p.id) U.bid = { pid: p.id, fee: known(p) ? TL.clamp(Math.round(n.ask * .75 * 1000) / 1000, .001, 999) : Math.max(.005, Math.round(S.budget * .2 * 1000) / 1000), addons: { sellon: false, bonus: false, swap: false }, swap: null };
     const b = U.bid, mood = TL.bidMood(p, b.fee, b.addons, b.swap);
@@ -3226,7 +3468,7 @@ function marketView() {
   const fullP = U.fullProf && sel ? `<button class="back" data-act="fullprof" data-arg="">${icon('back', 18)} Back to the deal</button><div style="margin-top:8px">${playerProfile(sel)}</div>` : '';
   if (sel && !isDesk() && sel.club !== S.clubId) return fullP || `<button class="back" data-act="closep">${icon('back', 18)} Market</button><div style="margin-top:8px">${dealSheet(sel)}</div>`;
   const deadline = wi.open && wi.left === 1;
-  const winbar = `<div class="winbar ${deadline ? 'dead' : wi.open ? 'open' : 'shut'}"><div><div class="label" style="color:inherit;opacity:.8">${deadline ? 'Deadline week' : wi.open ? 'Window open' : 'Window shut'}</div><div class="big2">${wi.open ? wi.left + (wi.left === 1 ? ' week left' : ' weeks left') : wi.opens ? 'Opens week ' + wi.opens : 'Opens next season'}</div>${wi.open ? '' : '<div class="hint" style="margin:2px 0 0">Free agents can still sign.</div>'}</div><div class="money">${fmtM(S.budget)}<span>to spend</span>${fmtW(TL.wageRoom())}/wk<span>wage room</span></div></div>`;
+  const winbar = `<div class="winbar ${deadline ? 'dead' : wi.open ? 'open' : 'shut'}"><div><div class="label" style="color:inherit;opacity:.8">${deadline ? 'Deadline week' : wi.open ? 'Window open' : 'Window shut'}</div><div class="big2">${wi.open ? wi.left + (wi.left === 1 ? ' week left' : ' weeks left') : wi.opens ? 'Opens in ' + wi.opens + (wi.opens === 1 ? ' week' : ' weeks') : 'Opens next season'}</div>${wi.open ? '' : '<div class="hint" style="margin:2px 0 0">Free agents can still sign.</div>'}</div><div class="money">${fmtM(S.budget)}<span>to spend</span>${fmtW(TL.wageRoom())}/wk<span>wage room</span></div></div>`;
   const rows = TL.marketRows();
   const hot = rows.filter(e => e.p.hot), short = rows.filter(e => S.shortlist.includes(e.p.id));
   const deals = Object.entries(S.negotiations || {}).map(([id, n]) => ({ p: TL.anyPlayer(+id), n })).filter(x => x.p && x.p.club !== S.clubId && (x.n.stage === 'terms' || (x.n.stage === 'bid' && x.n.tries < 3)));
@@ -3495,9 +3737,10 @@ function powerStrip(power) {
 // readouts describe the player's aim, never invented ball physics (§8.6b); goal = 7.32 × 2.44 m
 function aimText(inp) {
   const fx = inp.gx + TL.clamp(inp.curve || 0, -.35, .35) * .2, fh = Math.max(0, inp.gh);
-  if (Math.abs(fx) > 1) return `AIMED ${Math.round((Math.abs(fx) - 1) * 366)} CM WIDE`;
+  if (Math.abs(fx) > 1.02) return `AIMED ${Math.round((Math.abs(fx) - 1) * 366)} CM WIDE`;   // same tolerance as the engine's frame check
   if (fh > 1) return `AIMED ${Math.round((fh - 1) * 244)} CM OVER`;
-  return `${fh > .62 ? 'TOP' : fh < .25 ? 'LOW' : 'MID'} ${fx < -.15 ? 'L' : fx > .15 ? 'R' : 'C'} · ${Math.round((1 - Math.abs(fx)) * 366)} CM FROM POST`;
+  const cm = Math.round(Math.max(0, 1 - Math.abs(fx)) * 366);
+  return `${fh > .62 ? 'TOP' : fh < .25 ? 'LOW' : 'MID'} ${fx < -.15 ? 'L' : fx > .15 ? 'R' : 'C'} · ${cm ? cm + ' CM FROM POST' : 'ON THE POST'}`;
 }
 const resultLabel = r => r.goal ? (r.label || 'GOAL!') : ({ saved: 'SAVED!', wide: 'WIDE!', over: 'OVER!', post: 'OFF THE POST!', bar: 'CROSSBAR!', weak: 'TOO SOFT', blocked: 'BLOCKED!' })[r.why] || 'MISSED';
 const gradeTag = g => g ? `<span class="gtag g-${g}">${g === 'poor' ? '× POOR' : g.toUpperCase()}</span>` : '<span class="gtag">NO GRADE</span>';
@@ -3518,7 +3761,7 @@ function shotCard(c, r, compact) {
 const CAMS = [   // az = orbit around the goal in degrees off the shooter's line (side chosen per chance); back/h in metres
   { id: 'striker', az: 0, back: 4, h: 1.7 },      // behind the striker
   { id: 'low', az: 0, back: 2.5, h: .4 },         // ground level
-  { id: 'high', az: 0, back: 10, h: 6 },          // high broadcast
+  { id: 'high', az: 0, back: 10, h: 6.5 },        // high broadcast
   { id: 'angle', az: 14, back: 8, h: 2.4 },       // three-quarter angle
   { id: 'wing', az: 22, back: 12, h: 4 },         // wide from the wing: the goal's depth and side netting show
 ];
@@ -3534,7 +3777,7 @@ function makeCam(c) {
   const ball = [sx, .11, -d], away = v3.norm([sx, 0, -d]), dir = [away[0] * Math.cos(az) - away[2] * Math.sin(az), 0, away[0] * Math.sin(az) + away[2] * Math.cos(az)], R0 = Math.hypot(sx, d) + v.back;
   const C = [dir[0] * R0, v.h, dir[2] * R0];   // orbit the goal: each preset sees it from a new angle
   const f = v3.norm(v3.sub([sx * .5, .7, -d * .45], C)),   // look between ball and goal so both sit in shot
-    r = v3.norm(v3.cross(f, [0, 1, 0])), u = v3.cross(r, f);
+    r = v3.norm(v3.cross([0, 1, 0], f)), u = v3.cross(f, r);   // right-handed: world +x is screen right
   const raw = (X, Y, Z) => { const q = v3.sub([X, Y, Z], C), z = v3.dot(q, f); return [v3.dot(q, r) / z, v3.dot(q, u) / z, z]; };
   // fit the goal and the ball into the 320 × 220 frame
   const pts = [raw(-GW, 0, 0), raw(GW, 0, 0), raw(-GW, GH, 0), raw(GW, GH, 0), raw(ball[0], ball[1], ball[2])], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
@@ -3595,25 +3838,39 @@ function keeperDive(aim) {
   if (reachX < 10 && h < 40) lift = 0;                  // ball at him, low: he just goes down to it
   return { slide, lift, tilt: side * ang * 180 / Math.PI };
 }
+// the net's side profile: roof from the crossbar back and down a little, then the back panel to the ground 2 m behind the line
+const NET_PROF = t => t <= .35 ? [GH - (GH - 2.2) * (t / .35), 1.2 * (t / .35)] : [2.2 * (1 - (t - .35) / .65), 1.2 + .8 * ((t - .35) / .65)];
 function swipeSvg(c) {
   if (!c.cam) { c.cam = makeCam(c); c.kf = keeperFrame(c); }
-  const cam = c.cam, fr = c.kf, lw = TL.clamp(cam.F * .12 / cam.g(0, 0).z, 2.5, 7);
+  const cam = c.cam, fr = c.kf, pt = q => q.x.toFixed(1) + ',' + q.y.toFixed(1);
+  const poly = pts => pts.map(pt).join(' ');
   const ground = [
     [[-24, 0, 0], [24, 0, 0]],                                                                   // goal line
     [[-9.16, 0, 0], [-9.16, 0, -5.5]], [[-9.16, 0, -5.5], [9.16, 0, -5.5]], [[9.16, 0, -5.5], [9.16, 0, 0]],          // six-yard box
-    [[-20.16, 0, 0], [-20.16, 0, -16.5]], [[-20.16, 0, -16.5], [20.16, 0, -16.5]], [[20.16, 0, -16.5], [20.16, 0, 0]],  // penalty area
+    [[-20.16, 0, -16.5], [20.16, 0, -16.5]], [[-20.16, 0, 0], [-20.16, 0, -16.5]], [[20.16, 0, 0], [20.16, 0, -16.5]],  // penalty area
   ].map(([a, b]) => `<polyline points="${camLine(cam, a, b)}"/>`).join('');
-  const back = [-1, 1].map(sd => `<polyline points="${camLine(cam, [sd * GW, GH, 0], [sd * GW, 1.5, 2], 6)} ${camLine(cam, [sd * GW, 1.5, 2], [sd * GW, 0, 2], 6)}"/>`).join('') + `<polyline points="${camLine(cam, [-GW, 0, 2], [GW, 0, 2], 12)}"/><polyline points="${camLine(cam, [-GW, 1.5, 2], [GW, 1.5, 2], 12)}"/>`;
-  let net = '';
-  for (let i = 1; i < 20; i++) { const gx = -1 + i * .1; net += `<polyline data-net="v" points="${Array.from({ length: 16 }, (_, j) => { const q = cam.g(gx, j / 15); return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' ')}"/>`; }
-  for (let j = 1; j < 10; j++) { const gh = j / 10; net += `<polyline data-net="h" points="${Array.from({ length: 31 }, (_, i) => { const q = cam.g(-1 + i / 15, gh); return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' ')}"/>`; }
-  const frame = [cam.g(-1, 0), cam.g(-1, 1), cam.g(1, 1), cam.g(1, 0)].map(q => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ');
-  const B = cam.ball, R = cam.ballR;
+  // net interior (flat shade), then the mesh following the roof, back and sides
+  const prof = (x, t) => { const [y, z] = NET_PROF(t); return cam.p(x, y, z); };
+  const backFill = poly([cam.p(-GW, GH, 0), ...Array.from({ length: 9 }, (_, i) => prof(-GW, i / 8)), ...Array.from({ length: 9 }, (_, i) => prof(GW, 1 - i / 8)), cam.p(GW, GH, 0)]);
+  const sideFill = sd => poly([cam.p(sd * GW, 0, 0), cam.p(sd * GW, GH, 0), ...Array.from({ length: 9 }, (_, i) => prof(sd * GW, i / 8))]);
+  let net = '', side = '';
+  for (let i = 1; i < 16; i++) { const x = -GW + i * GW / 8; net += `<polyline data-net="v" points="${Array.from({ length: 14 }, (_, k) => pt(prof(x, k / 13))).join(' ')}"/>`; }
+  for (let j = 1; j < 10; j++) { const t = j / 10; net += `<polyline data-net="h" points="${Array.from({ length: 17 }, (_, k) => pt(prof(-GW + k * GW / 8, t))).join(' ')}"/>`; }
+  [-1, 1].forEach(sd => {
+    for (let j = 1; j < 6; j++) { const t = .35 + .65 * j / 6, [y, z] = NET_PROF(t); side += `<polyline points="${pt(cam.p(sd * GW, y, 0))} ${pt(cam.p(sd * GW, y, z))}"/>`; }   // horizontals from the post back to the net
+    for (let j = 1; j < 4; j++) { const t = .35 * j / 4, [y, z] = NET_PROF(t); side += `<polyline points="${pt(cam.p(sd * GW, 0, z))} ${pt(cam.p(sd * GW, y, z))}"/>`; }       // uprights under the roof
+  });
+  // posts and crossbar: solid, 12 cm thick in the world, so they thicken and thin with perspective
+  const r = .06, bar = (x0, x1, y0, y1) => `<polygon points="${poly([cam.p(x0, y0, 0), cam.p(x0, y1, 0), cam.p(x1, y1, 0), cam.p(x1, y0, 0)])}"/>`;
+  const frame = bar(-GW - r, -GW + r, 0, GH + r) + bar(GW - r, GW + r, 0, GH + r) + bar(-GW - r, GW + r, GH - r, GH + r);
+  const B = cam.ball, R = cam.ballR, kshadow = cam.p((c.kx || 0) * GW, 0, -.4);
   return `<svg id="sw" viewBox="0 0 320 220" aria-label="Goal. Swipe from the ball toward the goal to shoot." data-cam="${cam.id}">
-    <g class="ln" stroke-width="1.4" fill="none" opacity=".5">${ground}</g>
-    <g class="ln" stroke-width="1" fill="none" opacity=".45">${back}</g>
-    <g id="net" class="ln" stroke-opacity=".35" stroke-width="1" fill="none">${net}</g>
-    <polyline id="frame" class="ln" points="${frame}" stroke-width="${lw.toFixed(1)}" fill="none"/>
+    <g class="ln" stroke-width="1.4" fill="none" opacity=".45">${ground}</g>
+    <g class="netfill"><polygon points="${backFill}"/><polygon points="${sideFill(-1)}"/><polygon points="${sideFill(1)}"/></g>
+    <g class="ln" stroke-width=".8" fill="none" opacity=".4">${side}</g>
+    <g id="net" class="ln" stroke-opacity=".45" stroke-width=".8" fill="none">${net}</g>
+    <g id="frame" class="posts">${frame}</g>
+    <ellipse class="kshadow" cx="${kshadow.x.toFixed(1)}" cy="${kshadow.y.toFixed(1)}" rx="${(fr.s * 16).toFixed(1)}" ry="${(fr.s * 3).toFixed(1)}"/>
     ${keeperSvg(fr, c.gkKit || '#2B2E34')}
     <path id="trail" class="trail" d="" fill="none" stroke-width="5" stroke-linecap="square"/>
     <path id="trailcore" class="core" d="" fill="none" stroke-width="3"/>
@@ -3669,8 +3926,9 @@ function bindSwipe() {
       // power comes mostly from the speed at release, like a real strike; direction from the whole swipe
       const tail = all.filter(p => e.t - p.t <= 90), t0p = tail[0] || s, vRel = Math.hypot(e.x - t0p.x, e.y - t0p.y) / Math.max(16, e.t - t0p.t);
       const v = .55 * (len / dt) + .45 * vRel, cam = U.chance.cam, B = cam.ball, ux = dx / len, uy = dy / len;
+      const ghAim = TL.clamp((v - .28) / 1.0, 0, 1.05);   // height comes from swipe speed; match the ray at that height so angled cameras aim true
       let gxAim = 0, bestD = 1e9;
-      for (let g = -1.8; g <= 1.8001; g += .02) { const q = cam.g(g, .45), vx = q.x - B.x, vy = q.y - B.y; if (vx * ux + vy * uy <= 0) continue; const dp = Math.abs(vx * uy - vy * ux); if (dp < bestD) { bestD = dp; gxAim = g; } }
+      for (let g = -1.8; g <= 1.8001; g += .02) { const q = cam.g(g, ghAim), vx = q.x - B.x, vy = q.y - B.y; if (vx * ux + vy * uy <= 0) continue; const dp = Math.abs(vx * uy - vy * ux); if (dp < bestD) { bestD = dp; gxAim = g; } }
       let bow = 0; all.forEach(p => { const cr = (dx * (p.y - s.y) - dy * (p.x - s.x)) / len; if (Math.abs(cr) > Math.abs(bow)) bow = cr; });
       const raw = TL.clamp(v / 1.1, .15, 1.3), curve = TL.clamp(-bow / len, -.35, .35);
       const type = len < 55 ? 'chip' : Math.abs(curve) > .12 ? 'finesse' : 'normal';   // one motion: no hold-to-charge on the swipe
@@ -3703,7 +3961,8 @@ function fireShot(inp) {
   [tr, core].forEach(el => el && el.classList.add('fade'));
   const cam = c.cam, fr = c.kf, B = cam.ball;
   // where the ball ends up, drawn through the camera (§8.6b: visuals agree with the aim)
-  let E = r.why === 'wide' ? cam.g(Math.sign(r.fx) * 1.3, Math.min(r.fh, .9)) : r.why === 'post' ? cam.g(Math.sign(r.fx), TL.clamp(r.fh, .1, .95)) : r.why === 'over' ? cam.g(TL.clamp(r.fx, -1.2, 1.2), 1.3) : r.why === 'bar' ? cam.g(TL.clamp(r.fx, -.95, .95), 1) : cam.g(r.fx, r.fh);
+  const inNet = (fx, fh) => { const t = TL.clamp(.35 + .65 * (1 - Math.min(fh * GH, 2.2) / 2.2), .4, .98), [, z] = NET_PROF(t); return cam.p(fx * GW * .97, Math.min(fh * GH, 2.15), z * .85); };
+  let E = r.goal ? inNet(r.fx, r.fh) : r.why === 'wide' ? cam.g(Math.sign(r.fx) * 1.3, Math.min(r.fh, .9)) : r.why === 'post' ? cam.g(Math.sign(r.fx), TL.clamp(r.fh, .1, .95)) : r.why === 'over' ? cam.g(TL.clamp(r.fx, -1.2, 1.2), 1.3) : r.why === 'bar' ? cam.g(TL.clamp(r.fx, -.95, .95), 1) : cam.g(r.fx, r.fh);
   if (r.why === 'weak' || r.why === 'blocked') { const gq = cam.g(TL.clamp(r.fx, -1, 1), 0), kq = r.why === 'weak' ? .6 : .3; E = { x: B.x + (gq.x - B.x) * kq, y: B.y + (gq.y - B.y) * kq, z: B.z + (gq.z - B.z) * kq }; }
   c.end = E;
   const ex = E.x, ey = E.y, r0 = cam.ballR, r1 = TL.clamp(cam.F * .11 / E.z, 2.5, 12);
@@ -4011,7 +4270,8 @@ function act(a, arg) {
     case 'simend': simToEnd(); return;
     case 'dive': { const r = TL.resolveDefend(S.match, arg); U.defRes = r; if (r.saved) { award('bigsave'); SFX.ach(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} } else SFX.oppGoal(); ov.innerHTML = defendSheet(); Store.save(); return; }
     case 'defdone': U.defRes = null; ov.innerHTML = ''; continueMatch(); return;
-    case 'advance': TL.completeWeek(); U.result = null; toast('Week ' + S.week); render(); return;
+    case 'advance': { const r = TL.advanceWeek(); U.result = null; weekToasts(r ? [r] : []); render(); return; }
+    case 'simnext': { const log = TL.simToNext(); U.result = null; weekToasts(log); render(); window.scrollTo(0, 0); return; }
     case 'pause': if (U.timer || !U.userPaused) { stopTimer(); U.userPaused = true; clockRun(false); } else { U.userPaused = false; clockRun(true); startTimer(); } render(); return;
     case 'speed': U.speed = +arg; if (U.timer) startTimer(); render(); return;
     case 'pshout': if (m && TL.shout(m, arg)) toast(TL.SHOUTS[arg].label + '!'); ov.innerHTML = halfSheet(m); return;
@@ -4036,7 +4296,7 @@ function act(a, arg) {
     case 'chpass': chanceResolve('pass'); return;
     case 'chauto': chanceResolve('auto'); return;
     case 'cdone': { if (U.chance) U.chance.closing = true; const fl = U.chance && U.chance.flash, res = U.chance && U.chance.res && (U.chance.res.goal ? 'goal' : 'miss'); U.chance = null; ov.innerHTML = ''; if (fl) { U.flash = 1; U.flashRes = res; render(); return; } continueMatch(); return; }
-    case 'continue': S.tips = S.tips || {}; S.tips.result = true; U.result = null; U.tab = 'hub'; render(); window.scrollTo(0, 0); return;
+    case 'continue': S.tips = S.tips || {}; S.tips.result = true; U.result = null; U.tab = 'hub'; if ((S.lastEvents || []).length || S.titleWon) { weekToasts([{ events: S.lastEvents }]); S.lastEvents = []; } render(); window.scrollTo(0, 0); return;
     case 'lvl': TL.levelUp(arg); if (S.coach.level >= 3) setTimeout(() => award('level3'), 300); U.modal = S.coach.pendingLevel > 0 ? { type: 'level' } : null; toast(TL.STAT_LABELS[arg] + ' improved', 'good'); render(); return;
     case 'slot': { const i = +arg; if (U.sel && U.sel.slot != null) { if (U.sel.slot !== i) { const t = S.lineup[i]; S.lineup[i] = S.lineup[U.sel.slot]; S.lineup[U.sel.slot] = t; S._tutSwapped = true; } U.sel = null; } else if (U.sel && U.sel.bench) { S.lineup[i] = U.sel.bench; U.sel = null; S._tutSwapped = true; } else U.sel = { slot: i }; render(); return; }
     case 'benchp': { const id = +arg; if (U.sel && U.sel.slot != null) { S.lineup[U.sel.slot] = id; U.sel = null; S._tutSwapped = true; } else if (U.sel && U.sel.bench === id) U.sel = null; else U.sel = { bench: id }; render(); return; }
