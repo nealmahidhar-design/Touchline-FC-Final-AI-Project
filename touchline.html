@@ -194,7 +194,7 @@ select.search{appearance:auto}
 .kbd{font:700 11px/1 Archivo,sans-serif;color:rgba(255,255,255,.7)}
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--black);color:#fff;border:1.5px solid var(--black);padding:12px 16px;font:700 14px/1.3 Archivo,sans-serif;box-shadow:var(--shadow);max-width:min(92vw,460px);text-align:center}
-.toast.good{background:var(--turf);color:var(--black)}
+.toast.good{background:var(--good);color:var(--on-good)}
 .toast.bad{background:var(--signal);color:var(--black)}
 @media (min-width:960px){.toast{bottom:28px}}
 /* climb */
@@ -302,10 +302,6 @@ body{background:var(--bg)}
 .screen-h .badge2{width:42px;height:42px;display:grid;place-items:center;border:1.5px solid var(--black);box-shadow:var(--shadow);color:var(--black)}
 .screen-h h1{margin:0;font-size:34px}
 .clubband{height:8px;margin:0 4px 6px;border:1.5px solid var(--black)}
-.assist{display:flex;gap:12px;align-items:flex-end}
-.assist .bubble{position:relative;flex:1;background:var(--surface);border:1.5px solid var(--black);padding:12px 14px;box-shadow:var(--shadow);font:600 15px/1.45 Archivo,sans-serif}
-.assist .who{font:800 11px/1 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);margin-bottom:5px}
-.assist .av{flex:none}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pc{position:relative;text-align:left;border:1.5px solid var(--black);overflow:hidden;background:var(--surface);box-shadow:var(--shadow);padding:0;display:flex;flex-direction:column;width:100%}
 .pc .band{height:58px;position:relative}
@@ -405,7 +401,7 @@ main{padding-bottom:var(--tutpad,0px)}
 .signed .big{font-size:64px;color:var(--lime);animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
 /* stars */
 .starcard{display:flex;gap:12px;align-items:center;border:1.5px solid var(--black);padding:12px;background:var(--gold);color:var(--black);box-shadow:var(--shadow);text-align:left;width:100%}
-.starcard .ovrb{font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:26px;background:var(--surface);border:1.5px solid var(--black);padding:3px 8px;margin-left:auto}
+.starcard .ovrb{color:var(--ink);font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:26px;background:var(--surface);border:1.5px solid var(--black);padding:3px 8px;margin-left:auto}
 .starcard .nick{font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:22px;line-height:1}
 .cabinet{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .ach{border:1.5px solid var(--line);padding:10px;background:var(--soft);color:var(--muted);font:600 12px/1.3 Archivo,sans-serif}
@@ -432,7 +428,7 @@ main{padding-bottom:var(--tutpad,0px)}
 /* ===== v5 ===== */
 .pips{display:inline-flex;gap:3px;vertical-align:middle}.pips i{width:9px;height:9px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5)}
 .card .pips i,.profile .pips i{background:var(--soft);border-color:var(--line)}
-.verdict{display:inline-block;font:800 13px/1 Archivo,sans-serif;padding:7px 11px;border:1.5px solid var(--black);color:var(--black)}
+.verdict{display:inline-block;font:800 13px/1 Archivo,sans-serif;padding:7px 11px;border:1px solid var(--seam);border-left:6px solid;background:var(--surface-2);color:var(--ink)}
 table.imtable td,table.imtable th{text-align:center}
 table.imtable td.club,table.imtable th.club{text-align:left}
 table.imtable td.club small{display:block;font:600 11px/1.2 Archivo,sans-serif;color:var(--muted)}
@@ -527,17 +523,17 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:28px}
 .feed .mn{font-family:var(--font-mono);font-weight:800;font-size:12px;color:var(--ink-2);min-width:30px;font-variant-numeric:tabular-nums}
 .feed .ln.new .tx{animation:feedin .25s ease-out}
 @keyframes feedin{from{opacity:0;transform:translateX(-6px)}}
-.feed .ln{display:flex;gap:8px;align-items:baseline;padding:3px 0 3px 8px;border-left:4px solid var(--lc,#555);margin:3px 0;opacity:.6}
-.feed .ln:first-child{opacity:1}
+.feed .ln{display:flex;gap:8px;align-items:baseline;padding:3px 0 3px 8px;border-left:4px solid var(--lc,#555);margin:3px 0;color:var(--ink-2)}
+.feed .ln:first-child{color:var(--ink)}
 .feed .ln .mn{color:#B6E13B;min-width:34px}
-.feed .ln.big{color:var(--secondary)}
+.feed .ln.big{color:var(--ink)}
 .livestats{background:var(--surface);border:1px solid var(--seam);padding:8px 10px;display:grid;gap:6px}
 .lsrow{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;align-items:center;font:800 12px/1 var(--font-mono)}.lsrow .num:last-child{text-align:right}
 .lsbar{display:flex;height:8px;border:1px solid var(--black)}.lsbar i{display:block;height:100%}
 .lsnums{display:flex;justify-content:space-between;font:700 10px/1 var(--font-mono);color:var(--ink-2);letter-spacing:.06em}.lsnums b{color:var(--ink)}
 .feed .ln .tc{font:800 10px/1.6 var(--font-mono);padding:0 4px;border:1px solid var(--ink-3);color:var(--ink-2);flex:none}
 .feed .ln.mine .tc{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-.feed .ln.stats{border-left-color:var(--seam);opacity:1}.feed .ln.stats .tx{font:700 12px/1.4 var(--font-mono);color:var(--secondary)}
+.feed .ln.stats{border-left-color:var(--seam)}.feed .ln.stats .tx{font:700 12px/1.4 var(--font-mono);color:var(--ink)}
 .feed .ln.pressure .tx{font-weight:800}
 .feed .ln.goal{color:var(--good);font-size:16px;font-weight:900;font-stretch:112%;letter-spacing:.01em}
 .feed .ln.card{color:var(--ink);font-weight:800}
@@ -634,13 +630,6 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:28px}
 .row .tag{white-space:nowrap;display:inline-block}
 /* ===== brand pass: playful core + grassroots texture + broadcast moments ===== */
 :root{--paper:#FBF6EC;--kraft:#E9DCC3}
-.programme{position:relative;border:1.5px solid var(--black);overflow:hidden;background:var(--wk,var(--electric));color:var(--wkfg,#fff);box-shadow:var(--shadow)}
-.programme::before{content:"";position:absolute;inset:0;background-image:none;background-size:6px 6px;pointer-events:none}
-.programme .inner{position:relative;margin:7px;border:2px dashed currentColor;padding:14px 16px 16px;opacity:1}
-.programme .kick{font:800 10px/1 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
-.programme .ttl{font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:clamp(32px,9vw,46px);line-height:.95;margin:8px 0 6px;text-transform:uppercase}
-.programme .sub{font:700 14px/1.4 Archivo,sans-serif;max-width:36ch}
-.programme .emo{position:absolute;right:16px;top:14px;font-size:42px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 .bcast{border:1.5px solid var(--black);overflow:hidden;background:var(--surface);color:#fff;box-shadow:var(--shadow)}
 .bcast .top4{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.1);font:800 11px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .bcast .live{display:inline-flex;align-items:center;gap:6px}.bcast .live i{width:8px;height:8px;background:var(--signal);box-shadow:none}
@@ -665,10 +654,6 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:28px}
 .coachchip .tt{font:800 10px/1.1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);max-width:76px}
 .ratingbar{height:12px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden;margin-top:8px}
 .ratingbar i{display:block;height:100%;background:var(--electric)}
-.lowerthird{display:flex;overflow:hidden;border:1.5px solid var(--black);font:800 11px/1 Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.lowerthird span{padding:7px 10px}
-.lowerthird .a{background:var(--gold);color:var(--black)}.lowerthird .b{background:var(--black);color:#fff;flex:1}
-.programme .ttl,.programme .kick{padding-right:54px}
 .status .s{white-space:nowrap}
 @media (max-width:420px){.coachchip .tt{display:none}.mutebtn{width:40px;height:40px}}
 /* ===== market pass ===== */
@@ -719,7 +704,6 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:28px}
 .tagHot{background:var(--hot);color:#0B0D12;border:1px solid var(--black);padding:3px 6px;font:800 10px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;display:inline-block}
 /* tier chip used across screens */
 .tierchip{display:inline-flex;align-items:center;gap:6px;font:800 11px/1 Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--tier);color:var(--tierfg);border:1px solid var(--black);padding:5px 9px}
-.lowerthird .a{background:var(--tier)!important;color:var(--tierfg)!important}
 .bcast .lower .a{background:var(--tier);color:var(--tierfg)}
 .winbar.open{background:#E1F4E7;border-color:#0B5E2A;color:#0B3A1C}
 .winbar.dead{background:var(--loss);color:#0B0D12}
@@ -730,20 +714,18 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:28px}
 .cdring span{position:relative;font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:20px}
 .cdring.low::before{background:var(--loss)}
 .stopcard .stophead{display:flex;gap:12px;align-items:center}
-.stopcard .sic{font-size:36px;width:48px;text-align:center}
 .stopcard h3{margin:0;font-size:30px;line-height:1}
 .stopcard.danger{background:var(--black);color:#fff;border-color:#0B0D12}
 .stopcard.danger .label,.stopcard.danger .stopsub{color:rgba(255,255,255,.8)}
 .stopcard.danger h3{color:var(--loss)}
 .stopcard.danger .cdring::before{background:var(--loss)}
 .stopsub{font:700 15px/1.4 Archivo,sans-serif}
-.grillo{font:600 13px/1.4 Archivo,sans-serif;background:var(--soft);border-left:4px solid var(--tier);padding:8px 10px;color:var(--text)}
 .stopopts{display:grid;gap:8px}
 .stopopt{position:relative;text-align:left;padding:12px 14px;border:1.5px solid var(--line);background:var(--surface);color:var(--text)}
 .stopopt b{display:block;font:800 16px/1.2 Archivo,sans-serif}
 .stopopt span{font:600 12px/1.3 Archivo,sans-serif;color:var(--muted)}
 .stopopt.def{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
-.stopopt i{position:absolute;right:10px;top:10px;font:800 10px/1 Archivo,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;background:var(--brand);color:#fff;padding:3px 7px}
+.stopopt i{position:absolute;right:10px;top:10px;font:800 10px/1 Archivo,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;background:var(--primary);color:var(--on-primary);padding:3px 7px}
 .stopcard.danger .stopopt{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.35);color:#fff}.stopcard.danger .stopopt span{color:rgba(255,255,255,.75)}
 .why2{font:800 17px/1.4 Archivo,sans-serif;padding:12px;background:var(--soft);color:var(--text)}
 .livectl{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px}
@@ -883,7 +865,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .calc.league{background:var(--surface)}.calc.break{background:transparent;border-style:dashed}.calc.po{background:var(--black)}
 .calc.win{box-shadow:inset 0 3px 0 var(--secondary)}
 .calc.cur{outline:3px solid var(--primary);outline-offset:-1px}
-.calc.past{opacity:.6}
+.calc.past .m{color:var(--ink-2)}
 .lg{display:inline-block;width:12px;height:8px;vertical-align:middle}.lg.win{background:var(--secondary)}.lg.cur{outline:2px solid var(--primary)}
 .pocard{display:grid;gap:8px;margin:0 0 12px}.pogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .porow{display:grid;grid-template-columns:1fr 24px 30px 30px;gap:6px;font:600 13px/1.6 var(--font-sans);border-top:1px solid var(--seam)}
@@ -897,6 +879,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .tiermark{display:inline-flex;align-items:center;gap:6px;font:800 11px/1 var(--font-sans);letter-spacing:.12em;text-transform:uppercase}
 .tiermark i{display:inline-block;width:6px;height:12px;border:1px solid var(--nation)}
 .tiermark i.on{background:var(--nation)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sr-focus:not(:focus){position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font:600 14px/1.4 var(--font-sans)}.keys kbd{font:700 12px/1.6 var(--font-mono);border:1px solid var(--seam);padding:0 6px;background:var(--surface-2)}
+.line-note{margin:0;font:600 14px/1.45 var(--font-sans);color:var(--ink-2);border-left:3px solid var(--primary);padding:2px 0 2px 10px}
+.namebtn{all:unset;cursor:pointer;font:inherit;color:inherit}.namebtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.toast{color:var(--ink)}.toast.good{color:var(--on-good)}.toast.bad{color:#000}
+.top .brand{min-width:0;flex:1 1 auto}.top .brand .display{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top .right{flex:none}
+@media (max-width:420px){.coachchip .tt{display:none}.coachchip{padding-right:6px}.top{gap:6px}}
+@media (max-width:340px){.coachchip .rt2{font-size:18px}.top .brand .display{font-size:18px}.mutebtn{width:40px}}
 </style></head>
 <body><div id="app" class="app"><div class="loading">Loading Touchline…</div></div><div id="ov"></div><div id="tut"></div><div id="ach"></div><div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <script>// ===== Touchline engine v2 (pure logic, no DOM) =====
@@ -1445,7 +1436,7 @@ const TL = (() => {
       m.chancesTaken++;
       m.mom.push(us === 0 ? .4 : -.4);
       m.phase++;
-      if (shooter) { const hotP = m.hotPlayers && m.hotPlayers[shooter.id]; const r = rnd(), keeper = r < .4 ? 'L' : r < .6 ? 'C' : 'R'; const honest = rnd() < .65; const tell = honest ? keeper : pick(['L', 'C', 'R'].filter(x => x !== keeper)); m.pending = { type: 'chance', minute, shooter: shooter.id, hot: !!hotP, q: clamp(.42 + (st[us].A - st[1 - us].D) / 60, .25, .65), keeper, tell, kx: 0, lean: rnd() < .3 ? (rnd() < .5 ? -1 : 1) : 0 }; { const pc = m.pending; pc.lane = rf(-.75, .75); const dr = rnd(); pc.dist = dr < .25 ? 'close' : dr < .72 ? 'box' : 'edge'; pc.kx = clamp(pc.lane * (pc.dist === 'close' ? .55 : .4) + rf(-.06, .06), -.5, .5); pc.situation = pick(pc.dist === 'close' ? ['cutback', 'rebound', 'through'] : pc.dist === 'box' ? ['through', 'cross', 'dribble'] : ['edge', 'freekick', 'edge']); } const bp = pickRole(info, ['MID', 'DEF'], shooter); play(m, { min: minute, side: us, kind: 'big', a: sur(shooter), b: sur(bp), aId: shooter.id, bId: bp && bp.id }); return m.pending; }
+      if (shooter) { const hotP = m.hotPlayers && m.hotPlayers[shooter.id]; const r = rnd(), keeper = r < .4 ? 'L' : r < .6 ? 'C' : 'R'; const honest = rnd() < .65; const tell = honest ? keeper : pick(['L', 'C', 'R'].filter(x => x !== keeper)); m.pending = { type: 'chance', minute, shooter: shooter.id, hot: !!hotP, q: clamp(.42 + (st[us].A - st[1 - us].D) / 60, .25, .65), keeper, tell, kx: 0, lean: rnd() < .3 ? (rnd() < .5 ? -1 : 1) : 0 }; { const pc = m.pending; pc.lane = 0; /* every chance is taken from the middle: the shot camera centres the ball */ const dr = rnd(); pc.dist = dr < .25 ? 'close' : dr < .72 ? 'box' : 'edge'; pc.kx = clamp(pc.lane * (pc.dist === 'close' ? .55 : .4) + rf(-.06, .06), -.5, .5); pc.situation = pick(pc.dist === 'close' ? ['cutback', 'rebound', 'through'] : pc.dist === 'box' ? ['through', 'cross', 'dribble'] : ['edge', 'freekick', 'edge']); } const bp = pickRole(info, ['MID', 'DEF'], shooter); play(m, { min: minute, side: us, kind: 'big', a: sur(shooter), b: sur(bp), aId: shooter.id, bId: bp && bp.id }); return m.pending; }
     }
     for (let s = 0; s < 2; s++) {
       const o = 1 - s;
@@ -2352,6 +2343,19 @@ const TL = (() => {
 <script>// ===== Touchline UI v2 =====
 (() => {
 const app = document.getElementById('app'), ov = document.getElementById('ov'), toastEl = document.getElementById('toast');
+// §13.3: live regions sit outside #app so re-renders never recreate them
+document.body.insertAdjacentHTML('beforeend', '<div id="srlive" class="sr-only" aria-live="polite"></div><div id="sralert" class="sr-only" aria-live="assertive"></div>');
+function announce(text, urgent) { const el = document.getElementById(urgent ? 'sralert' : 'srlive'); if (!el || !text) return; el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30); }
+// the focused control, as a key that survives a re-render (data-act + data-arg + position)
+function focusKey() { const a = document.activeElement; if (!a || a === document.body || !a.dataset || !a.dataset.act) return null; const same = [...document.querySelectorAll(`[data-act="${a.dataset.act}"]`)]; return { act: a.dataset.act, arg: a.dataset.arg, i: same.indexOf(a) }; }
+function restoreKey(k, screenBefore) {
+  if (k) { const same = [...document.querySelectorAll(`[data-act="${k.act}"]`)], el = same.find(e => e.dataset.arg === k.arg) || same[k.i]; if (el) { el.focus({ preventScroll: true }); return; } }
+  if (screenKey() !== screenBefore && (k || document.activeElement === document.body)) { const h = app.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+}
+function screenKey() { return !S || !S.started ? 'onb:' + ((S && S.onb) || U.step) : U.result ? 'result' : S.match ? 'match' : U.prematch ? 'prematch' : 'tab:' + U.tab; }
+// keyboard reach for anything clickable that isn't a native control
+function keyboardify(root) { root.querySelectorAll('[data-act]:not(button):not(a):not(input):not(select):not(textarea)').forEach(el => { if (el.querySelector('button,a,input,select,textarea')) return;   // its own controls are reachable; never nest a button in a button
+ if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0'); if (!el.getAttribute('role')) el.setAttribute('role', 'button'); }); }
 let S = null;
 const U = { tab: 'hub', step: 'title', draft: null, player: null, mf: { pos: 'ALL', u23: false, short: false, q: '', sort: 'rating' }, sel: null, bid: null, terms: null, hint: {}, speed: 2, timer: null, chance: null, result: null, modal: null, renew: null, brief: { pos: 'ANY', focus: 'Shot Power', age: 'ANY' }, flash: 0, flashRes: null };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2511,16 +2515,10 @@ const fullName = p => (p.fn ? TL.fullName(p.fn, p.n.split(' ').slice(1).join(' '
 const firstName = p => p.fn || p.n.split(' ').slice(-1)[0];
 function personCard(p, role, roleColor, extra, act) {
   const [k1, k2] = p.club === S.clubId ? [uc().kit, uc().kit2] : TL.sellerKit(p);
-  return `<button class="pc" data-act="${act || 'ownp'}" data-arg="${p.id}"><div class="band" style="background:${k1};border-bottom:6px solid ${k2 || k1}"><span class="face">${avatar(pLook(p, k1), 64)}</span><span class="ovrb">${kOvr(p)}</span>${known(p) ? `<span class="potb">${p.pot > ovr(p) ? "POT " + p.pot : "MAXED"}</span>` : '<span class="potb" style="background:var(--soft)">POT ?</span>'}</div><div class="body">${role ? `<span class="role" style="background:${roleColor}">${role}</span>` : ''}<div class="nm2">${esc(fullName(p))}${p.region ? `<span class="region-tag">✈ ${esc(p.region)}</span>` : ''}</div><div class="tr2">${p.pos} · ${p.age} · ${known(p) ? esc(trait(p)) : 'Not scouted yet'}</div>${extra || ''}</div></button>`;
+  return `<button class="pc" data-act="${act || 'ownp'}" data-arg="${p.id}"><div class="band" style="background:${k1};border-bottom:6px solid ${k2 || k1}"><span class="face">${avatar(pLook(p, k1), 64)}</span><span class="ovrb">${kOvr(p)}</span>${known(p) ? `<span class="potb">${p.pot > ovr(p) ? "POT " + p.pot : "MAXED"}</span>` : '<span class="potb" style="background:var(--soft)">POT ?</span>'}</div><div class="body">${role ? `<span class="role" style="background:${roleColor}">${role}</span>` : ''}<div class="nm2">${esc(fullName(p))}${p.region ? `<span class="region-tag">${esc(p.region)}</span>` : ''}</div><div class="tr2">${p.pos} · ${p.age} · ${known(p) ? esc(trait(p)) : 'Not scouted yet'}</div>${extra || ''}</div></button>`;
 }
-const SUBT = { Squad: 'Your XI, your rules. Watch the edge move.', Scout: 'Send your scout. Open the pack.', Market: 'Bid. Haggle. Sign.', Office: 'Money, wages, offers. No homework.' };
-function screenH(title, tab, color) { return `<div class="screen-h"><span class="badge2" style="background:${color}">${icon(tab, 22)}</span><h1 class="display">${title}</h1></div>${SUBT[title] ? `<p class="subtitle">${SUBT[title]}</p>` : ''}`; }
-function assistant(text, small, who) {
-  who = who || 'you';
-  const sc = S.scout || {}, face = who === 'scout' ? avatar(SCOUT_LOOK[sc.id] || SCOUT_LOOK.local, small ? 44 : 52) : who === 'board' ? `<span style="font-size:${small ? 30 : 36}px;width:${small ? 44 : 52}px;text-align:center" aria-hidden="true">🏛</span>` : avatar(S.coach.look, small ? 44 : 52);
-  const label = who === 'scout' ? esc((sc.name || 'Scout').split(' ')[0]) + ' · your scout' : who === 'board' ? 'The board' : 'You · thinking out loud';
-  return `<section class="assist">${face}<div class="bubble"><div class="who">${label}</div>${text}</div></section>`;
-}
+function screenH(title, tab, color) { return `<div class="screen-h"><span class="badge2" style="background:${color}">${icon(tab, 22)}</span><h1 class="display">${title}</h1></div>`; }
+function assistant(text) { return `<p class="line-note">${text}</p>`; }   // one plain line: no avatar bubble
 function assistantLine() {
   const boss = esc(bossName());
   const st = TL.standings(), pos = TL.position(), me = st[pos - 1], tier = S.league.tier;
@@ -2603,7 +2601,7 @@ const ACH = [
   ['curler', 'Bend it', 'Score a curler from your chance', 25], ['screamer', 'Screamer', 'Score a screamer from your chance', 25], ['bigsave', 'The wall', 'Save their big chance', 20],
   ['hotsign', 'Hot property', 'Sign a hot prospect', 35], ['legend_find', 'Unicorn', 'Scout a Legendary player', 60], ['maxed', 'Finished product', 'Train a player to his potential', 30],
   ['doubleup', 'Wheeler-dealer', 'Sell a player for double what you paid', 40], ['abroad', 'Passport stamped', 'Take a job in another country', 50], ['loyal', 'One-club coach', 'Start a third season at the same club', 40],
-  ['secondscout', 'Scouting network', 'Unlock your second scout', 50], ['farpost', 'Far post', 'Score from a tight angle', 25], ['longrange', 'From distance', 'Score from the edge of the box', 30],
+  ['secondscout', 'Scouting network', 'Unlock your second scout', 50], ['farpost', 'Inside the post', 'Score within 30 cm of a post', 25], ['longrange', 'From distance', 'Score from the edge of the box', 30],
   ['green_band', 'In the band', 'Hit a PERFECT strike', 15], ['rocket', 'Rocket', 'Score with a power shot', 25], ['dink', 'Dinked it', 'Score with a chip', 25],
   ['perfect_hat', 'Perfect hat-trick', 'Score three PERFECT strikes in one match', 60], ['post_rattler', 'Woodwork', 'Hit the post or bar three times in a season', 15],
 ];
@@ -2617,7 +2615,7 @@ function showAch() {
   if (U.achShowing || !(U.achQ || []).length) return;
   const a = U.achQ.shift(), el = document.getElementById('ach'); if (!el) return;
   U.achShowing = true; SFX.ach();
-  el.innerHTML = `<div class="achpop" role="status"><span class="trophy" aria-hidden="true">🏆</span><div><div class="label">Achievement unlocked</div><b>${esc(a[1])}</b><div style="font-size:12px;font-weight:600">${esc(a[2])}</div></div><span class="xpb">+${a[3]} XP</span></div>`;
+  el.innerHTML = `<div class="achpop" role="status"><div><div class="label">Achievement unlocked</div><b>${esc(a[1])}</b><div style="font-size:12px;font-weight:600">${esc(a[2])}</div></div><span class="xpb">+${a[3]} XP</span></div>`;
   setTimeout(() => { el.innerHTML = ''; U.achShowing = false; showAch(); }, 2800);
 }
 const RCOL = { Common: '#A3A9B8', Rare: '#2F5BFF', Epic: '#7A3FE0', Legendary: '#C8A04B' };
@@ -2659,18 +2657,18 @@ function impactPanel(lineup, title) {
   const [vt, vc] = verdict(pv);
   const ch = pv.expCh < 1 ? 'Few' : pv.expCh < 1.8 ? 'Some' : 'Plenty';
   return `<section class="card stripe impact" style="--sc:var(--purple)"><div class="sec-h" style="margin:0"><h2>${title || 'vs ' + esc(n.opp.name)}</h2><span class="label">${n.home ? 'Home' : 'Away'}</span></div>
-    <table class="lt imtable"><thead><tr><th class="club"></th><th>Us</th><th>Them</th><th>Edge</th></tr></thead><tbody>
+    <table class="lt imtable"><thead><tr><th class="club" scope="col"><span class="sr-only">Area</span></th><th scope="col">Us</th><th scope="col">Them</th><th scope="col">Edge</th></tr></thead><tbody>
     <tr><td class="club">Attack<small>vs their defence</small></td><td><b class="num2">${r(pv.me.A)}</b></td><td><b class="num2">${r(pv.them.D)}</b></td><td>${edge(pv.me.A - pv.them.D)}</td></tr>
     <tr><td class="club">Control<small>midfield battle</small></td><td><b class="num2">${r(pv.me.M)}</b></td><td><b class="num2">${r(pv.them.M)}</b></td><td>${edge(pv.me.M - pv.them.M)}</td></tr>
     <tr><td class="club">Defence<small>vs their attack</small></td><td><b class="num2">${r(pv.me.D)}</b></td><td><b class="num2">${r(pv.them.A)}</b></td><td>${edge(pv.me.D - pv.them.A)}</td></tr></tbody></table>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="verdict" style="background:${vc}">${vt}</span><span class="hint" style="margin:0">Big chances: ${ch.toLowerCase()}</span></div></section>`;
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="verdict" style="border-left-color:${vc}">${vt}</span><span class="hint" style="margin:0">Big chances: ${ch.toLowerCase()}</span></div></section>`;
 }
 
 function winPct(lineup) { return winScore(lineup); }
 
 function statusStrip() {
   const wi = TL.windowInfo(), nT = todos().length;
-  return `<div class="status" aria-label="Status"><button class="s todo" data-act="tab" data-arg="todo">✅ To-do · ${nT}</button><button class="s xp" data-act="xpshop">⚡ ${S.coach.bank || 0} XP</button><span class="s">MD ${Math.min(S.week, TL.WEEKS)}/${TL.WEEKS}</span><span class="s" style="${wi.open && wi.left === 1 ? 'background:var(--loss);border-color:var(--black);color:#0B0D12' : wi.open ? 'background:var(--good);color:var(--on-good);border-color:#0B5E2A;color:#0B3A1C' : ''}">${wi.open ? 'Window open · ' + wi.left + (wi.left === 1 ? ' wk' : ' wks') : 'Window shut' + (wi.opens ? ' · opens in ' + wi.opens + ' wk' + (wi.opens === 1 ? '' : 's') : '')}</span></div>`;
+  return `<div class="status" aria-label="Status"><button class="s todo" data-act="tab" data-arg="todo">To-do <span class="num">${nT}</span></button><button class="s xp" data-act="xpshop"><span class="num">${S.coach.bank || 0}</span> XP</button><span class="s">MD ${Math.min(S.week, TL.WEEKS)}/${TL.WEEKS}</span><span class="s" style="${wi.open && wi.left === 1 ? 'background:var(--loss);border-color:var(--black);color:#0B0D12' : wi.open ? 'background:var(--good);color:var(--on-good);border-color:#0B5E2A;color:#0B3A1C' : ''}">${wi.open ? 'Window open · ' + wi.left + (wi.left === 1 ? ' wk' : ' wks') : 'Window shut' + (wi.opens ? ' · opens in ' + wi.opens + ' wk' + (wi.opens === 1 ? '' : 's') : '')}</span></div>`;
 }
 
 // ---------- knowledge, vibes, profiles ----------
@@ -2718,7 +2716,6 @@ function negoLines(o, p) {
     low: [`That's less than we offered... you sure?`, `Ha. Keep your money, we'll pay what we said.`],
   };
 }
-function moodFace(o) { const p = o.patience == null ? 3 : o.patience; return o.agreed ? '🤝' : p >= 3 ? '🙂' : p === 2 ? '😐' : '😤'; }
 function negoSheet() {
   const md = U.modal, o = (S.offers || []).find(x => x.id === md.id), p = o && TL.playerById(o.pid);
   if (!o || !p) { const last = md.log[md.log.length - 1]; return `<div class="overlay" role="dialog" aria-modal="true"><div class="sheet nego"><div class="chatlog">${md.log.map(m => `<div class="msg ${m.w}">${m.t}</div>`).join('')}</div><button class="btn primary big" data-act="closemodal">Done</button></div></div>`; }
@@ -2761,14 +2758,14 @@ function xpShop() {
   const sugg = c.players.filter(p => !p.loan && ovr(p) < p.pot).sort((a, b) => (b.pot - ovr(b)) - (a.pot - ovr(a)) || ovr(b) - ovr(a)).slice(0, 6);
   const btn = (act, arg, cost, label) => `<button class="minibtn" data-act="${act}" data-arg="${arg}" ${bank < cost ? 'disabled' : ''} style="${bank >= cost ? 'background:var(--gold);border-color:var(--black);color:var(--black)' : ''}">${label} · ${cost} XP</button>`;
   return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="xph"><div class="sheet stack">
-    <div class="xpbig"><span style="font-size:34px" aria-hidden="true">⚡</span><div style="flex:1"><div class="label" style="color:rgba(11,13,18,.7)">XP to spend</div><div class="display" id="xph">${bank} XP</div></div><button class="btn" data-act="closemodal" style="height:40px">Close</button></div>
+    <div class="xpbig"><div style="flex:1"><div class="label" style="color:rgba(11,13,18,.7)">XP to spend</div><div class="display" id="xph">${bank} XP</div></div><button class="btn" data-act="closemodal" style="height:40px">Close</button></div>
     <div class="hint" style="margin:0">XP is your currency. Earn it by winning (+25), scoring (+4 each), clean sheets, board targets and trophies. Spend it on players, scouts and your own coaching skills.</div>
     <section><div class="sec-h"><h2>Train a player</h2><button class="back" data-act="xptosquad">All players ›</button></div>${sugg.map(p => { const i = POSBEST[p.pos], cost = TL.trainCost(p, i); return `<div class="xprow">${avatar(pLook(p, c.kit), 40)}<div style="flex:1;min-width:0"><b style="font:800 14px/1.2 Archivo,sans-serif">${esc(fullName(p))}</b>${TL.trainDiscount(p) ? '<span class="disc">−35%</span>' : ''}<div class="hint" style="margin:2px 0 0">${p.pos} · ${ovr(p)} → could reach ${p.pot} · ${TL.ATTR[i]} ${p.a[i]}</div></div>${btn('xptrain', p.id + ':' + i, cost, '+1')}</div>`; }).join('') || '<div class="empty">Everyone has hit their potential.</div>'}</section>
     <section><div class="sec-h"><h2>Boosts</h2></div>
       <div class="xprow">${avatar(SCOUT_LOOK[S.scout.id] || SCOUT_LOOK.local, 40)}<div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Train your scout</b><div class="hint" style="margin:2px 0 0">${S.scout.stars}★ → ${Math.min(5, S.scout.stars + 1)}★ · faster, better finds${S.scout.stars < 3 ? ', 3★ can travel abroad' : ''}</div></div>${S.scout.stars >= 5 ? '<span class="label">Maxed</span>' : btn('scoutxp', '', TL.scoutUpgradeCost(), '+1★')}</div>
-      ${S.scout2 ? `<div class="xprow">${avatar(SCOUT_LOOK[S.scout2.id] || SCOUT_LOOK.local, 40)}<div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Train ${esc(S.scout2.name.split(' ')[0])}</b><div class="hint" style="margin:2px 0 0">${S.scout2.stars}★ → ${Math.min(5, S.scout2.stars + 1)}★</div></div>${S.scout2.stars >= 5 ? '<span class="label">Maxed</span>' : btn('scoutxp', '1', TL.scoutUpgradeCost(1), '+1★')}</div>` : `<div class="xprow"><span style="font-size:30px;width:40px;text-align:center" aria-hidden="true">🔒</span><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Second scout</b><div class="hint" style="margin:2px 0 0">Unlocks at coach rating ${TL.SCOUT2_REP} · you're ${TL.coachRating()}</div></div></div>`}
-      <div class="xprow"><span style="font-size:30px;width:40px;text-align:center" aria-hidden="true">📣</span><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Team talk</b><div class="hint" style="margin:2px 0 0">Whole squad morale up. Happier players play better.</div></div>${btn('xpmorale', '', 40, 'Boost')}</div>
-      <div class="xprow"><span style="font-size:30px;width:40px;text-align:center" aria-hidden="true">🤝</span><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Charm the board</b><div class="hint" style="margin:2px 0 0">Board confidence +10%. Buys you time.</div></div>${btn('xpboard', '', 60, '+10%')}</div></section>
+      ${S.scout2 ? `<div class="xprow">${avatar(SCOUT_LOOK[S.scout2.id] || SCOUT_LOOK.local, 40)}<div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Train ${esc(S.scout2.name.split(' ')[0])}</b><div class="hint" style="margin:2px 0 0">${S.scout2.stars}★ → ${Math.min(5, S.scout2.stars + 1)}★</div></div>${S.scout2.stars >= 5 ? '<span class="label">Maxed</span>' : btn('scoutxp', '1', TL.scoutUpgradeCost(1), '+1★')}</div>` : `<div class="xprow"><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Second scout</b><div class="hint" style="margin:2px 0 0">Unlocks at coach rating ${TL.SCOUT2_REP} · you're ${TL.coachRating()}</div></div></div>`}
+      <div class="xprow"><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Team talk</b><div class="hint" style="margin:2px 0 0">Whole squad morale up. Happier players play better.</div></div>${btn('xpmorale', '', 40, 'Boost')}</div>
+      <div class="xprow"><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Charm the board</b><div class="hint" style="margin:2px 0 0">Board confidence +10%. Buys you time.</div></div>${btn('xpboard', '', 60, '+10%')}</div></section>
   </div></div>`;
 }
 
@@ -2860,7 +2857,7 @@ const SHOT_FROM = { open: ['from the centre of the box', 'from the left side of 
 function playText(p, m, home, away) {
   const club = p.side === 0 ? home : away, t = club.name, w = p.y2 < 75 ? 'left' : 'right';
   const fill = str => str.replace(/\{a\}/g, p.a || '').replace(/\{b\}/g, p.b || '').replace(/\{c\}/g, p.c || '').replace(/\{t\}/g, t).replace(/\{w\}/g, w);
-  const icon = { shoutl: '📣', offside: '🚩', foul: '🟥', goal: '⚽', save: '🧤', miss: '💨', big: '⚡', card: '🟨', sub: '🔁', inj: '🚑', ht: '⏸', ft: '🏁', press: '⚔', wing: '➜', build: '·', pressure: '🔥', stats: '▤' }[p.kind] || '·';
+  const icon = '';
   if (p.kind === 'stats') return { t: `${p.min}' — Possession ${p.ph}–${100 - p.ph} · Shots ${p.sh[0]}–${p.sh[1]} · On target ${p.sot[0]}–${p.sot[1]}`, icon, stat: true };
   if (['goal', 'save', 'miss'].includes(p.kind)) {
     const from = (SHOT_FROM[p.how] || SHOT_FROM.open)[p.n % (SHOT_FROM[p.how] || SHOT_FROM.open).length], foot = p.how === 'header' || p.how === 'corner' ? '' : (p.foot === 'Left' ? 'left-footed ' : 'right-footed ');
@@ -2882,18 +2879,19 @@ function matchView() {
   const sr = (l, a, b) => `<div class="statrow"><span>${a}</span><span class="mid">${l}</span><span>${b}</span></div>`;
   const plays = m.plays || [], last = plays[0];
   const lastSeen = U.lastPlayN || 0; U.lastPlayN = last ? last.n : 0;
-  const feed = plays.slice(0, m.mode === 'moments' ? 10 : 7).map((p, i) => { const { t, icon, stat } = playText(p, m, home, away); const club = p.side === 0 ? home : away, mine = club.id === S.clubId; return stat ? `<div class="ln stats${i === 0 && p.n > lastSeen ? ' new' : ''}"><span class="tx">${esc(t)}</span></div>` : `<div class="ln ${p.kind}${i === 0 && p.n > lastSeen ? ' new' : ''}${mine ? ' mine' : ''}"><span class="mn">${p.min}'</span><span class="tc">${esc(club.short)}</span><span aria-hidden="true">${icon}</span><span class="tx">${esc(t)}</span></div>`; }).join('');
+  const feed = plays.slice(0, m.mode === 'moments' ? 10 : 7).map((p, i) => { const { t, icon, stat } = playText(p, m, home, away); const club = p.side === 0 ? home : away, mine = club.id === S.clubId; return stat ? `<div class="ln stats${i === 0 && p.n > lastSeen ? ' new' : ''}"><span class="tx">${esc(t)}</span></div>` : `<div class="ln ${p.kind}${i === 0 && p.n > lastSeen ? ' new' : ''}${mine ? ' mine' : ''}"><span class="mn">${p.min}'</span><span class="tc">${esc(club.short)}</span><span class="tx">${esc(t)}</span></div>`; }).join('');
+  if (U.spokenM !== m) { U.spokenM = m; U.spokenN = plays[0] ? plays[0].n : -1; }
+  else if (plays[0] && plays[0].n > U.spokenN) { U.spokenN = plays[0].n; announce(playText(plays[0], m, home, away).t, plays[0].kind === 'goal'); }   // §13.3: commentary is read out, goals interrupt
   const livebar = `<div class="livestats" aria-label="Live stats"><div class="lsrow"><span class="num">${poss[0]}%</span><div class="lsbar"><i style="width:${poss[0]}%;background:${m.userHome ? 'var(--primary)' : 'var(--ink-3)'}"></i><i style="width:${poss[1]}%;background:${m.userHome ? 'var(--ink-3)' : 'var(--primary)'}"></i></div><span class="num">${poss[1]}%</span></div><div class="lsnums"><span>SHOTS <b class="num">${m.stats.shots[0]}–${m.stats.shots[1]}</b></span><span>ON TARGET <b class="num">${m.stats.sot[0]}–${m.stats.sot[1]}</b></span><span>CORNERS <b class="num">${m.stats.corners[0]}–${m.stats.corners[1]}</b></span></div></div>`;
   const momSvg = `<svg viewBox="0 0 ${TL.PHASES * 4} 20" preserveAspectRatio="none" width="100%" height="18" aria-hidden="true"><line x1="0" y1="10" x2="${TL.PHASES * 4}" y2="10" stroke="var(--line)"/>${m.mom.map((v, i) => { const h = Math.min(9, Math.abs(v) * 22 + 1); return `<rect x="${i * 4 + .5}" y="${v >= 0 ? 10 - h : 10}" width="3" height="${h}" fill="${v >= 0 ? home.kit : away.kit}" stroke="#0B0D12" stroke-width=".3"/>`; }).join('')}</svg>`;
   return `<div class="stack retro" style="margin-top:8px;max-width:980px">
-    <div class="lowerthird"><span class="a">Touchline</span><span class="b">${esc(TL.tierName())} · Matchday ${S.week}</span></div><div class="scoreboard" role="status"><div class="tm">${crest(home, 30)}${esc(home.short)}</div><div><div class="sc">${m.score[0]}-${m.score[1]}</div><div class="min">${m.done ? 'FULL TIME' : minute + "'"}${m.phase < 15 ? ' 1ST' : ' 2ND'}</div></div><div class="tm r">${esc(away.short)}${crest(away, 30)}</div></div>
+    <div class="scoreboard" role="status"><div class="tm">${crest(home, 30)}${esc(home.short)}</div><div><div class="sc">${m.score[0]}-${m.score[1]}</div><div class="min">${m.done ? 'FULL TIME' : minute + "'"}${m.phase < 15 ? ' 1ST' : ' 2ND'}</div></div><div class="tm r">${esc(away.short)}${crest(away, 30)}</div></div>
     <div class="split"><div class="stack">
       <div class="pitchcam" aria-hidden="true">${simScene(m, last, home, away)}</div>
       <div style="padding:0 2px">${momSvg}</div>
-      ${lastEffect(m)}${liveControls(m)}<button class="btn ghost" data-act="simend" style="height:38px">Sim to full time ⏭ <span style="font-weight:600;opacity:.75">· half XP</span></button>
+      ${lastEffect(m)}${liveControls(m)}<button class="btn ghost" data-act="simend" style="height:38px">Sim to full time <span style="font-weight:600;opacity:.75">· half XP</span></button>
     </div><div class="stack">
-      ${livebar}<div class="feed" aria-live="polite"><div class="hdr"><span>${S.league.tier <= 1 ? '📻 RADIO BARRO · EL GRILLO' : '📺 TOUCHLINE SPORTS'}</span><span>${U.dir ? Math.round(clockNow()) + 's' : ''}</span></div>${feed || '<div class="ln"><span class="tx">Kick-off!</span></div>'}</div>
-      <details class="card"><summary>Match stats</summary>${sr('Possession', poss[0] + '%', poss[1] + '%')}${sr('Shots', m.stats.shots[0], m.stats.shots[1])}${sr('On target', m.stats.sot[0], m.stats.sot[1])}${sr('Corners', m.stats.corners[0], m.stats.corners[1])}</details>
+      ${livebar}<div class="feed"><div class="hdr"><span>COMMENTARY</span><span>${U.dir ? Math.round(clockNow()) + 's' : ''}</span></div>${feed || '<div class="ln"><span class="tx">Kick-off!</span></div>'}</div>
     </div></div></div>`;
 }
 
@@ -3034,64 +3032,36 @@ function animateMarkers() {
 function todos() {
   const t = [], add = (ic, txt, act, arg, col) => t.push({ ic, txt, act, arg: arg == null ? '' : arg, col });
   const c = uc();
-  if ((S.coach.bank || 0) >= 30) add('⚡', `Spend ${S.coach.bank} XP on your players`, 'xpshop', '', 'var(--gold)');
-  if (newFinds().length || S.reportReady) add('🔎', 'Open your scout report', 'tab', 'scout', 'var(--teal)');
-  if (S.scout && !S.scout.job) add('🧭', `Send ${S.scout.name.split(' ')[0]} out scouting`, 'tab', 'scout', 'var(--teal)');
-  if (S.scout2 && !S.scout2.job) add('🧭', `Send ${S.scout2.name.split(' ')[0]} out scouting`, 'tab', 'scout', 'var(--teal)');
+  if ((S.coach.bank || 0) >= 30) add('xp', `Spend ${S.coach.bank} XP on your players`, 'xpshop', '', 'var(--gold)');
+  if (newFinds().length || S.reportReady) add('report', 'Open your scout report', 'tab', 'scout', 'var(--teal)');
+  if (S.scout && !S.scout.job) add('scout', `Send ${S.scout.name.split(' ')[0]} out scouting`, 'tab', 'scout', 'var(--teal)');
+  if (S.scout2 && !S.scout2.job) add('scout', `Send ${S.scout2.name.split(' ')[0]} out scouting`, 'tab', 'scout', 'var(--teal)');
   const wi = TL.windowInfo();
-  if (wi.open && wi.left <= 2) add('⏳', `Transfer window shuts in ${wi.left} ${wi.left === 1 ? 'week' : 'weeks'}`, 'tab', 'market', 'var(--amber)');
-  Object.entries(S.negotiations || {}).forEach(([id, n]) => { const p = TL.anyPlayer(+id); if (p && p.club !== S.clubId && n.stage === 'terms') add('✍️', `Agree wages with ${fullName(p)}`, 'openp', id, 'var(--amber)'); });
+  if (wi.open && wi.left <= 2) add('window', `Transfer window shuts in ${wi.left} ${wi.left === 1 ? 'week' : 'weeks'}`, 'tab', 'market', 'var(--amber)');
+  Object.entries(S.negotiations || {}).forEach(([id, n]) => { const p = TL.anyPlayer(+id); if (p && p.club !== S.clubId && n.stage === 'terms') add('terms', `Agree wages with ${fullName(p)}`, 'openp', id, 'var(--amber)'); });
   const hot = TL.marketRows().filter(e => e.p.hot && !known(e.p)).length;
-  if (hot && wi.open) add('🔥', `${hot} hot ${hot === 1 ? 'prospect needs' : 'prospects need'} scouting`, 'hotmkt', '', 'var(--hot)');
+  if (hot && wi.open) add('hot', `${hot} hot ${hot === 1 ? 'prospect needs' : 'prospects need'} scouting`, 'hotmkt', '', 'var(--hot)');
   const g = (S.board.goals || []).find(x => !x.done && S.week >= x.week - 5 && TL.position() > x.n);
-  if (g) add('📋', `Board wants ${TL.ord(g.n)} or higher by week ${g.week}`, 'tab', 'hub', 'var(--signal)');
+  if (g) add('board', `Board wants ${TL.ord(g.n)} or higher by week ${g.week}`, 'tab', 'hub', 'var(--signal)');
   const exp = c.players.filter(p => p.con <= 1 && !p.loan).length;
-  if (S.week >= 18 && exp) add('📝', `Renew or let go ${exp} expiring ${exp === 1 ? 'contract' : 'contracts'}`, 'tab', 'office', 'var(--pink)');
-  if ((S.offers || []).length) add('💰', `${S.offers.length} ${S.offers.length === 1 ? 'offer' : 'offers'} for your players (optional)`, 'tab', 'office', 'var(--pink)');
+  if (S.week >= 18 && exp) add('renew', `Renew or let go ${exp} expiring ${exp === 1 ? 'contract' : 'contracts'}`, 'tab', 'office', 'var(--pink)');
+  if ((S.offers || []).length) add('offer', `${S.offers.length} ${S.offers.length === 1 ? 'offer' : 'offers'} for your players (optional)`, 'tab', 'office', 'var(--pink)');
   const slots = TL.FORMATIONS[S.formation];
-  S.lineup.forEach((id, i) => { const p = c.players.find(x => x.id === id); if (!p) return; if (p.inj) add('🩹', `${fullName(p)} is injured but in your XI`, 'tab', 'squad', 'var(--signal)'); else if (p.pos !== slots[i]) add('↔️', `${fullName(p)} is playing out of position`, 'tab', 'squad', 'var(--amber)'); else if (p.fit < 65) add('😮‍💨', `${fullName(p)} is tired (${p.fit}%)`, 'tab', 'squad', 'var(--amber)'); });
-  if (S.lineup.filter(Boolean).length < 11) add('➕', 'Fill the empty spots in your XI', 'tab', 'squad', 'var(--signal)');
-  const fx = TL.weekFixture(); if (fx) { const opp = TL.clubById(fx[0] === S.clubId ? fx[1] : fx[0]); add('⚽', `Play week ${S.week} vs ${opp.name}`, 'tab', 'hub', 'var(--electric)'); } else add('⏭', 'Free week. Advance when ready', 'tab', 'hub', 'var(--electric)');
+  S.lineup.forEach((id, i) => { const p = c.players.find(x => x.id === id); if (!p) return; if (p.inj) add('injured', `${fullName(p)} is injured but in your XI`, 'tab', 'squad', 'var(--signal)'); else if (p.pos !== slots[i]) add('↔️', `${fullName(p)} is playing out of position`, 'tab', 'squad', 'var(--amber)'); else if (p.fit < 65) add('tired', `${fullName(p)} is tired (${p.fit}%)`, 'tab', 'squad', 'var(--amber)'); });
+  if (S.lineup.filter(Boolean).length < 11) add('fill', 'Fill the empty spots in your XI', 'tab', 'squad', 'var(--signal)');
+  const fx = TL.weekFixture(); if (fx) { const opp = TL.clubById(fx[0] === S.clubId ? fx[1] : fx[0]); add('match', `Play week ${S.week} vs ${opp.name}`, 'tab', 'hub', 'var(--electric)'); } else add('free', 'Free week. Advance when ready', 'tab', 'hub', 'var(--electric)');
   return t;
 }
 function todoView() {
   const t = todos(), notes = S.notes || [];
   return `${screenH('To-do', 'todo', 'var(--lime)')}<div class="grid2" style="margin-top:10px"><div class="stack">
-    ${assistant(t.length > 1 ? `Here's your list, ${esc(bossName())}. Tap any item to jump straight there.` : `All clear. Just the match to play.`, true)}
-    <div class="list">${t.map(x => `<button class="todo-row" style="--tc:${x.col}" data-act="${x.act}" data-arg="${esc(x.arg)}"><span class="ic" aria-hidden="true">${x.ic}</span><span class="tx">${esc(x.txt)}</span><span class="go">Go ›</span></button>`).join('')}</div></div>
+    <div class="list">${t.map(x => `<button class="todo-row" style="--tc:${x.col}" data-act="${x.act}" data-arg="${esc(x.arg)}"><span class="tx">${esc(x.txt)}</span><span class="go" aria-hidden="true">›</span></button>`).join('')}</div></div>
     <section class="card stack"><div class="sec-h" style="margin:0"><h2>My notes</h2><span class="label">${notes.filter(n => !n.done).length} open</span></div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="noteinp" class="search" maxlength="80" placeholder="e.g. Sell the old keeper in January" aria-label="New note"><button class="btn primary" data-act="noteadd">Add</button></div>
       <div class="list">${notes.map(n => `<label class="note${n.done ? ' done' : ''}"><input type="checkbox" data-act="notetog" data-arg="${n.id}" ${n.done ? 'checked' : ''}><span>${esc(n.t)}</span><button class="minibtn" data-act="notedel" data-arg="${n.id}" aria-label="Delete note">✕</button></label>`).join('') || '<div class="hint">Jot down your plans. They stay here between sessions.</div>'}</div></section></div>`;
 }
 
 // ---------- Home: programme banner, broadcast next match, to-dos, this week ----------
-function weekTheme() {
-  const fx = TL.weekFixture(), wi = TL.windowInfo(), pos = TL.position(), left = TL.WEEKS - S.week + 1;
-  const opp = fx ? TL.clubById(fx[0] === S.clubId ? fx[1] : fx[0]) : null;
-  const g = (S.board.goals || []).find(x => !x.done && x.week === S.week && !x.season);
-  if (S.week === S.startWeek) return { k: 'opening', emo: '🚀', ttl: S.week === 1 ? 'Opening week' : 'First week in charge', sub: S.week === 1 ? 'Clean slate. Set your XI, get the scout moving.' : `${uc().name} are ${TL.ord(pos)}. Time to turn it around.`, bg: 'var(--primary)', fg: 'var(--on-primary)' };
-  if (wi.open && wi.left === 1) return { k: 'deadline', emo: '⏰', ttl: 'Deadline week', sub: 'Last chance to buy and sell until the next window.', bg: 'var(--loss)', fg: '#0B0D12' };
-  if (opp && S.league.rival === opp.id) return { k: 'derby', emo: '🔥', ttl: 'Derby week', sub: `${opp.name} next. Bragging rights on the line.`, bg: opp.kit, fg: darkC(opp.kit) ? '#fff' : '#0B0D12' };
-  if (g) return { k: 'board', emo: '📋', ttl: 'Board deadline', sub: g.text + '.', bg: 'var(--secondary)', fg: 'var(--on-secondary)' };
-  if (S.windows.some(([a]) => a === S.calIdx)) return { k: 'window', emo: '🛒', ttl: 'Window open', sub: 'The transfer window just opened. Hot prospects are out there.', bg: TIERPAL[S.league.tier].c2, fg: TIERPAL[S.league.tier].fg2 };
-  if (left <= 4 && fx) return { k: 'runin', emo: '🏁', ttl: 'The run-in', sub: `${left} ${left === 1 ? 'game' : 'games'} left. You're ${TL.ord(pos)}. Every point counts.`, bg: TIERPAL[S.league.tier].c, fg: TIERPAL[S.league.tier].fg };
-  if (!fx) return { k: 'free', emo: '🌤', ttl: 'Free week', sub: 'No game. Rest the legs, scout, sort contracts.', bg: 'var(--surface-2)', fg: 'var(--ink)' };
-  return { k: 'week', emo: '⚽', ttl: `Matchday ${S.week}`, sub: assistantLine().split('. ')[0] + '.', bg: TIERPAL[S.league.tier].c, fg: TIERPAL[S.league.tier].fg };
-}
-function quickAccess() {
-  const c = uc(), sc = S.scout, wi = TL.windowInfo(), slots = TL.FORMATIONS[S.formation];
-  const issues = S.lineup.filter((id, i) => { const p = c.players.find(x => x.id === id); return !p || p.inj || p.pos !== slots[i] || p.fit < 65; }).length;
-  const items = [
-    ['squad', 'Squad', 'var(--lime)', issues ? `${issues} lineup ${issues === 1 ? 'issue' : 'issues'}` : 'XI ready'],
-    ['scout', 'Scout', 'var(--teal)', newFinds().length || S.reportReady ? 'Report ready!' : sc.job ? `Back in ${sc.job.weeksLeft} wk` : 'Free to send'],
-    ['market', 'Market', 'var(--amber)', wi.open ? `Window: ${wi.left} wk${wi.left === 1 ? '' : 's'}` : wi.opens ? `Opens in ${wi.opens} wk${wi.opens === 1 ? '' : 's'}` : 'Shut'],
-    ['office', 'Office', 'var(--pink)', (S.offers || []).length ? `${S.offers.length} offer${S.offers.length === 1 ? '' : 's'}` : fmtM(S.budget) + ' budget'],
-    ['career', 'Table', 'var(--sky)', `${TL.ord(TL.position())} · ${TL.tierName()}`],
-    ['career', 'Career', 'var(--gold)', `${TL.coachRating()} · ${TL.repTitle(S.coach.rep)}`],
-  ];
-  const ic = { squad: 'squad', scout: 'scout', market: 'market', office: 'office', career: 'todo' };
-  return `<div class="qa">${items.map(([tab, l, col, st], i) => `<button data-act="tab" data-arg="${tab}"><span class="ico" style="background:${col}">${i === 4 ? '<b style="font:800 13px/1 Archivo">#</b>' : i === 5 ? '⭐' : icon(ic[tab], 18)}</span><b>${l}</b><small>${esc(st)}</small></button>`).join('')}</div>`;
-}
 const confTag = c => `<span class="conf c${c >= .9 ? 3 : c >= .75 ? 2 : c >= .5 ? 1 : 0}">${Math.round(c * 100)}%</span>`;
 function pmBoard(opp, r) {
   const lay = TL.LAYOUT[r.formation.shown] || TL.LAYOUT['4-4-2'], pal = TL.paletteFor(uc()), lu = opp._lu || [];
@@ -3135,7 +3105,7 @@ function noMatchCard() {
     : e.phase === 'po' ? (S.po && S.po.groups.some(g => g.includes(S.clubId)) ? 'Your playoff side has no fixture this round.' : `${esc(cfg.tournaments[e.tourn].name)} playoffs: you finished outside the top eight. Watch the race and plan for the next tournament.`)
     : 'No match this week.';
   const fr = (S.friendlies || []).slice(-3).reverse().map(f => `<span class="qtag">${f.gf}–${f.ga} v ${esc(f.code)}</span>`).join(' ');
-  return `<section class="bcast nomatch"><div class="top4"><span>${esc(TL.calLabel(e))}</span><span>Week ${S.calIdx + 1} of ${TL.CAL.length}</span></div><div class="body" style="padding-top:12px"><b class="nm-t">${e.phase === 'pre' ? 'Pre-season' : e.phase === 'break' ? 'International break' : e.phase === 'po' ? 'Playoffs' : 'Free week'}</b><p class="muted" style="margin:6px 0 12px">${why}</p>${fr ? `<div style="margin:0 0 12px"><span class="label">Friendlies</span> ${fr}</div>` : ''}${poCard()}<div class="pmfoot"><button class="btn" data-act="advance">Advance a week</button><button class="btn primary big" data-act="simnext">Sim to next event ⏭</button></div></div></section>`;
+  return `<section class="bcast nomatch"><div class="top4"><span>${esc(TL.calLabel(e))}</span><span>Week ${S.calIdx + 1} of ${TL.CAL.length}</span></div><div class="body" style="padding-top:12px"><b class="nm-t">${e.phase === 'pre' ? 'Pre-season' : e.phase === 'break' ? 'International break' : e.phase === 'po' ? 'Playoffs' : 'Free week'}</b><p class="muted" style="margin:6px 0 12px">${why}</p>${fr ? `<div style="margin:0 0 12px"><span class="label">Friendlies</span> ${fr}</div>` : ''}${poCard()}<div class="pmfoot"><button class="btn" data-act="advance">Advance a week</button><button class="btn primary big" data-act="simnext">Sim to next event</button></div></div></section>`;
 }
 function poCard() {   // Colombia's cuadrangulares: both groups, then the final
   if (!S.po) return '';
@@ -3161,7 +3131,7 @@ function calendarView() {
   const grid = months.map(mo => `<div class="calmonth"><div class="mh">${TL.MONTHS[mo.m - 1].toUpperCase()}</div><div class="cells">${mo.items.map(cell).join('')}</div></div>`).join('');
   const next = cal.slice(S.calIdx, S.calIdx + 8).map(e => `<div class="pmrow"><span class="label">${TL.MONTHS[e.month - 1]}</span><b>${esc(TL.calLabel(e).split(' · ')[0])}</b><span class="muted">${e.md ? (() => { const f = TL.weekFixture(e.md), o = f && TL.clubById(f[0] === S.clubId ? f[1] : f[0]); return o ? (f[0] === S.clubId ? 'Home v ' : 'Away at ') + esc(o.name) : ''; })() : e.phase === 'break' ? 'No league match' : e.friendly ? 'Friendly' : ''}</span><span></span></div>`).join('');
   return `${screenH('Calendar', 'calendar', 'var(--secondary)')}<div class="split" style="margin-top:10px"><div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>Season ${S.season}</h2><span class="muted" style="font-size:12px"><i class="lg win"></i> window · <i class="lg cur"></i> this week</span></div><div class="calgrid">${grid}</div></section>${poCard() ? `<section class="card">${poCard()}</section>` : ''}</div>
-    <div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>Coming up</h2></div>${next}<div class="pmfoot" style="margin-top:12px">${TL.weekFixture() ? '<button class="btn primary big" data-act="tab" data-arg="hub">Go to your match</button>' : '<button class="btn" data-act="advance">Advance a week</button><button class="btn primary big" data-act="simnext">Sim to next event ⏭</button>'}</div></section>${tournCard()}</div></div>`;
+    <div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>Coming up</h2></div>${next}<div class="pmfoot" style="margin-top:12px">${TL.weekFixture() ? '<button class="btn primary big" data-act="tab" data-arg="hub">Go to your match</button>' : '<button class="btn" data-act="advance">Advance a week</button><button class="btn primary big" data-act="simnext">Sim to next event</button>'}</div></section>${tournCard()}</div></div>`;
 }
 function tournCard() {   // Colombia: the current tournament's table decides the playoffs; the combined table decides relegation
   if (!S.league.tt) return '';
@@ -3172,13 +3142,12 @@ function tournCard() {   // Colombia: the current tournament's table decides the
 function weekToasts(log) {   // say what happened in the weeks just played, in one toast
   const fr = log.map(r => r.friendly).filter(Boolean).map(f => `${f.gf}–${f.ga} v ${f.code}`), ev = [].concat(...log.map(r => r.events || [])).map(e => e.t);
   const msg = [fr.length ? 'Friendlies: ' + fr.join(', ') : '', ...ev].filter(Boolean);
-  if (S.titleWon) { msg.unshift('🏆 ' + S.titleWon + ' champions!'); award('champion'); S.titleWon = null; }
+  if (S.titleWon) { msg.unshift(S.titleWon + ' champions!'); award('champion'); S.titleWon = null; }
   toast(msg.length ? msg.slice(0, 3).join(' · ') : TL.calLabel(), msg.length ? 'good' : '');
 }
 function hubView() {
   if (S.scout2New && !U.modal) { U.modal = { type: 'scout2' }; setTimeout(() => SFX.rare('Legendary'), 150); }
-  const th = weekTheme(), fx = TL.weekFixture(), me = uc();
-  const banner = `<section class="programme" style="--wk:${th.bg};--wkfg:${th.fg}"><div class="inner"><span class="emo" aria-hidden="true">${th.emo}</span><div class="kick">Matchday programme · Issue ${S.week} · ${esc(TL.tierName())}</div><div class="ttl">${esc(th.ttl)}</div><div class="sub">${esc(th.sub)}</div></div></section>`;
+  const fx = TL.weekFixture(), me = uc();
   let hero;
   if (fx) {
     const home = fx[0] === S.clubId, opp = TL.clubById(home ? fx[1] : fx[0]), derby = S.league.rival === opp.id;
@@ -3191,10 +3160,9 @@ function hubView() {
       ${md !== 'quick' ? `<div class="deftoggle">Play their chances too <button class="${S.defMoments ? 'on' : ''}" data-act="defmode" aria-pressed="${!!S.defMoments}">${S.defMoments ? 'On' : 'Off'}</button></div>` : ''}
       <button class="btn primary big pulsebtn" data-act="kickoff">${md === 'quick' ? 'Get the result' : 'Kick off'} <span class="pill">${md === 'watch' ? '~1 min' : md === 'moments' ? '~20 sec' : 'instant'}</span></button></div></section>`;
   } else hero = noMatchCard();
-  const t = todos().filter(x => x.ic !== '⚽' && x.ic !== '⏭').slice(0, 3);
-  const todoCard = `<section><div class="sec-h"><h2 class="chalk">To-do</h2><button class="back" data-act="tab" data-arg="todo">All ${todos().length} ›</button></div><div class="list">${t.map(x => `<button class="todo-row" style="--tc:${x.col}" data-act="${x.act}" data-arg="${esc(x.arg)}"><span class="ic" aria-hidden="true">${x.ic}</span><span class="tx">${esc(x.txt)}</span><span class="go">›</span></button>`).join('') || '<div class="card empty">Nothing urgent. Just play the match.</div>'}</div></section>`;
-  const qa = `<section><div class="sec-h"><h2 class="chalk">This week</h2></div>${quickAccess()}</section>`;
-  return `<div class="grid2" style="margin-top:8px"><div class="stack">${banner}${hero}</div><div class="stack">${todoCard}${qa}</div></div>`;
+  const t = todos().filter(x => x.ic !== 'match' && x.ic !== 'free').slice(0, 3);
+  const todoCard = `<section><div class="sec-h"><h2 class="chalk">To-do</h2><button class="back" data-act="tab" data-arg="todo">All ${todos().length} ›</button></div><div class="list">${t.map(x => `<button class="todo-row" style="--tc:${x.col}" data-act="${x.act}" data-arg="${esc(x.arg)}"><span class="tx">${esc(x.txt)}</span><span class="go" aria-hidden="true">›</span></button>`).join('') || '<div class="card empty">Nothing urgent. Just play the match.</div>'}</div></section>`;
+  return `<div class="grid2" style="margin-top:8px"><div class="stack">${hero}</div><div class="stack">${todoCard}</div></div>`;
 }
 
 // ---------- shell ----------
@@ -3212,26 +3180,29 @@ function header() {
 }
 function render() {
   applyTheme();
-  const fid = document.activeElement && document.activeElement.id, fs = document.activeElement && document.activeElement.selectionStart;
-  if (!S || !S.started) { app.innerHTML = onboarding(); ov.innerHTML = ''; renderTut(); restoreFocus(fid, fs); return; }
-  if ((S.seasonOver || S.sacked || S.end) && !U.result) { app.innerHTML = header() + `<main>${seasonView()}</main>`; ov.innerHTML = ''; renderTut(); return; }
+  const fid = document.activeElement && document.activeElement.id, fs = document.activeElement && document.activeElement.selectionStart, fk = fid ? null : focusKey(), sk = screenKey();
+  if (!S || !S.started) { app.innerHTML = `<main>${onboarding()}</main>`; ov.innerHTML = ''; renderTut(); keyboardify(app); ensureH1('Touchline'); restoreFocus(fid, fs); restoreKey(fk, sk); return; }
+  if ((S.seasonOver || S.sacked || S.end) && !U.result) { app.innerHTML = header() + `<main>${seasonView()}</main>`; ov.innerHTML = ''; renderTut(); keyboardify(app); ensureH1('Season over'); restoreKey(fk, sk); return; }
   let body;
   if (U.result || S.match) body = matchView();
   else if (U.prematch) body = prematchView();
   else body = { hub: hubView, squad: squadView, scout: scoutView, market: marketView, calendar: calendarView, office: officeView, career: careerView, todo: todoView }[U.tab]();
   const strip = !(U.result || S.match) && U.tab !== 'career' ? statusStrip() : '';
-  app.innerHTML = header() + strip + `<main>${body}</main>` + (S.match && !S.match.done ? '' : `<nav class="tabbar" aria-label="Main"><div class="in">${navButtons()}</div></nav>`);
+  app.innerHTML = header() + `<main>${strip}${body}</main>` + (S.match && !S.match.done ? '' : `<nav class="tabbar" aria-label="Main"><div class="in">${navButtons()}</div></nav>`);
   renderOverlay();
   renderTut();
   animateMarkers();
   ensureBallLoop();
   document.querySelectorAll('[data-count]').forEach(el => { const to = +el.dataset.count; if (!to || reduced()) return; const t0 = performance.now(); el.removeAttribute('data-count'); const step = now => { const k = Math.min(1, (now - t0) / 700); el.textContent = '+' + Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
-  restoreFocus(fid, fs);
+  keyboardify(app); keyboardify(ov);
+  ensureH1(U.result ? 'Full time' : S.match ? 'Live match' : U.prematch ? 'Pre-match' : ({ hub: 'Hub', career: 'Career', todo: 'To-do' }[U.tab] || U.tab));
+  restoreFocus(fid, fs); restoreKey(fk, sk);
 }
+function ensureH1(title) { const mn = app.querySelector('main'); if (mn && !app.querySelector('h1')) mn.insertAdjacentHTML('afterbegin', `<h1 class="sr-only">${esc(title)}</h1>`); }
 function restoreFocus(id, pos) { if (!id) return; const el = document.getElementById(id); if (el) { el.focus(); if (pos != null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch (e) {} } }
 
 // ---------- onboarding ----------
-function stepsBar(n) { return `<div class="steps" aria-label="Step ${n} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function stepsBar(n) { return `<div class="steps" role="img" aria-label="Step ${n} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
 function draft() { return U.draft || (U.draft = { currency: 'EUR', nation: 'norway', hometown: null, name: '', born: '', age: 34, look: { skin: 1, hairC: 0, hair: 'short', beard: 'stubble', jacket: '#2F5BFF' } }); }
 function onboarding() {
   const st = S ? (S.onb || 'flashback') : U.step;
@@ -3239,20 +3210,20 @@ function onboarding() {
     <button class="btn primary big" data-act="go" data-arg="currency">New career</button><p class="muted" style="text-align:center;margin:0;font-size:13px">One save slot. Everything saves automatically.</p></div>`;
   if (st === 'currency') {
     const d = draft();
-    return `<div class="onb">${stepsBar(1)}<div><div class="display" style="font-size:36px">Pick a currency</div><p class="muted" style="margin:6px 0 0">Every fee and wage shows in this. You can change it later on the Career page.</p></div>
+    return `<div class="onb">${stepsBar(1)}<div><h1 class="display" style="font-size:36px;margin:0">Pick a currency</h1><p class="muted" style="margin:6px 0 0">Every fee and wage shows in this. You can change it later on the Career page.</p></div>
     <div class="list">${TL.CURRENCIES.map(c => `<button class="optcard${d.currency === c.code ? ' on' : ''}" data-act="currency" data-arg="${c.code}" aria-pressed="${d.currency === c.code}"><div class="hd"><div class="display" style="font-size:44px;width:56px;text-align:center">${esc(c.symbol)}</div><div><b>${esc(c.name)}</b><div class="muted" style="font:600 13px/1.4 Archivo,sans-serif">Budget ${esc(c.symbol)}6.8M · wages ${esc(c.symbol)}18K/wk</div></div></div></button>`).join('')}</div>
     <button class="btn primary big" data-act="go" data-arg="nation">Continue</button></div>`;
   }
   if (st === 'nation') {
     const d = draft();
-    return `<div class="onb">${stepsBar(2)}<div><div class="display" style="font-size:36px">Pick a nation</div><p class="muted" style="margin:6px 0 0">This is where your career starts, at the very bottom.</p></div>
+    return `<div class="onb">${stepsBar(2)}<div><h1 class="display" style="font-size:36px;margin:0">Pick a nation</h1><p class="muted" style="margin:6px 0 0">This is where your career starts, at the very bottom.</p></div>
     <div class="list">${Object.values(TL.NATIONS).map(P => `<button class="pencard${d.nation === P.id ? ' on' : ''}" data-act="nation" data-arg="${P.id}" aria-pressed="${d.nation === P.id}">${nationTile(P)}<div><b>${esc(P.name)}</b><p>${esc(P.blurb)}</p><div class="tierchips">${P.tiers.map((t, i) => `<span${i === 0 ? ` style="background:${P.nationColor};color:#000"` : ''}>${esc(t)}</span>`).join('')}</div></div></button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="btn" data-act="go" data-arg="currency">Back</button><button class="btn primary big" data-act="go" data-arg="hometown">Continue</button></div></div>`;
   }
   if (st === 'hometown') {
     const d = draft(), P = TL.NATIONS[d.nation], opts = TL.starters(d.nation), cur = d.hometown || opts[0].wid;
     const sw = (hex, name) => `<span style="display:inline-flex;align-items:center;gap:6px;font:600 12px/1 Archivo,sans-serif"><i style="display:inline-block;width:18px;height:18px;background:${hex};border:1px solid rgba(0,0,0,.25)"></i>${esc(name)}</span>`;
-    return `<div class="onb">${stepsBar(3)}<div><div class="display" style="font-size:36px">Pick your hometown</div><p class="muted" style="margin:6px 0 0">Three real towns in ${esc(P.tiers[0])}, ${esc(P.tierNotes[0].toLowerCase())}. Each club just sacked its manager eight games in. Its colours become yours.</p></div>
+    return `<div class="onb">${stepsBar(3)}<div><h1 class="display" style="font-size:36px;margin:0">Pick your hometown</h1><p class="muted" style="margin:6px 0 0">Three real towns in ${esc(P.tiers[0])}, ${esc(P.tierNotes[0].toLowerCase())}. Each club just sacked its manager eight games in. Its colours become yours.</p></div>
     <div class="list">${opts.map(o => { const st = o.starter, pal = st.palette; return `<button class="optcard${cur === o.wid ? ' on' : ''}" data-act="hometown" data-arg="${o.wid}" aria-pressed="${cur === o.wid}">
       <div class="hd">${crest({ ...o, short: o.code }, 60)}<div style="flex:1"><b>${esc(o.name)}</b>${starsSvg(2, 16)}<div class="motto">${esc(o.town)}, ${esc(o.region)} · ${esc(o.hook)}</div></div>${kit(o.c1, o.c2, null, 44)}</div>
       <span style="font:600 14px/1.45 Archivo,sans-serif">${esc(st.story)}</span>
@@ -3265,7 +3236,7 @@ function onboarding() {
   if (st === 'manager') {
     const d = draft(), P = TL.NATIONS[d.nation], L = d.look, home = TL.starters(d.nation).find(o => o.wid === d.hometown) || TL.starters(d.nation)[0];
     const sw = (key, arr) => `<div class="swatches">${arr.map((c, i) => `<button class="sw${(key === 'jacket' ? L.jacket === c : L[key] === i) ? ' on' : ''}" style="background:${c}" data-act="look" data-arg="${key}:${key === 'jacket' ? c : i}" aria-label="${key} option ${i + 1}"></button>`).join('')}</div>`;
-    return `<div class="onb">${stepsBar(4)}<div><div class="display" style="font-size:36px">Your manager</div><p class="muted" style="margin:6px 0 0">Who walks out to the touchline?</p></div>
+    return `<div class="onb">${stepsBar(4)}<div><h1 class="display" style="font-size:36px;margin:0">Your manager</h1><p class="muted" style="margin:6px 0 0">Who walks out to the touchline?</p></div>
     <div class="card avatar-edit"><div id="avprev">${avatar(L, 140)}</div><div class="stack">
       <div class="field"><label class="label" for="mname">Name</label><input id="mname" class="search" maxlength="24" placeholder="Your name" value="${esc(d.name)}" autocomplete="off"></div>
       <div class="field"><label class="label" for="mborn">Place of birth</label><input id="mborn" class="search" maxlength="28" list="towns" placeholder="${esc(home.town)}" value="${esc(d.born)}" autocomplete="off"><datalist id="towns">${P.towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
@@ -3277,7 +3248,7 @@ function onboarding() {
   if (st === 'flashback') return flashbackView();
   if (st === 'scout') {
     const cur = U.scoutPick || 'local';
-    return `<div class="onb">${stepsBar(6)}<div><div class="display" style="font-size:36px">Pick a scout</div><p class="muted" style="margin:6px 0 0">Every scout starts with one star. They earn more by finding players for you.</p></div>
+    return `<div class="onb">${stepsBar(6)}<div><h1 class="display" style="font-size:36px;margin:0">Pick a scout</h1><p class="muted" style="margin:6px 0 0">Every scout starts with one star. They earn more by finding players for you.</p></div>
     <div class="list">${TL.SCOUTS.map((s, i) => `<button class="optcard${cur === s.id ? ' on' : ''}" data-act="scoutpick" data-arg="${s.id}" aria-pressed="${cur === s.id}"><div class="hd">${avatar(SCOUT_LOOK[s.id], 56)}<div><b>${esc(s.name)}</b>${starsSvg(1, 14)}</div></div><span style="font:600 14px/1.4 Archivo,sans-serif">${esc(s.note)}</span></button>`).join('')}</div>
     <button class="btn primary big" data-act="scoutok">Hire scout and take the job</button></div>`;
   }
@@ -3303,7 +3274,7 @@ function flashbackView() {
 
 // ---------- hub ----------
 function leagueTable(rows) {
-  return `<div class="scroll-x"><table class="lt"><thead><tr><th class="num">#</th><th class="club">Club</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${rows.map(({ r, i }) => `<tr class="${r.c.id === S.clubId ? 'me ' : ''}${tierRow(i)}"><td class="num">${i + 1}</td><td class="club">${esc(r.c.name)}</td><td>${r.p}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll-x"><table class="lt"><thead><tr><th scope="col" class="num">#</th><th scope="col" class="club">Club</th><th scope="col">P</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody>${rows.map(({ r, i }) => `<tr class="${r.c.id === S.clubId ? 'me ' : ''}${tierRow(i)}"><td class="num">${i + 1}</td><td class="club">${esc(r.c.name)}</td><td>${r.p}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function keyPlayers(c) {
@@ -3346,8 +3317,7 @@ function squadView() {
   const train = [['balanced', 'Balanced'], ['shooting', 'Shot Power'], ['technical', 'Technical'], ['defending', 'Defending'], ['iq', 'IQ'], ['passing', 'Passing'], ['fitness', 'Fitness']];
   const order = ['GK', 'DEF', 'MID', 'FWD'];
   const sortChips = `<div class="chips"><span class="label" style="align-self:center">Sort by</span><button class="chip${U.sqSort == null ? ' on' : ''}" data-act="sqsort" data-arg="pos">Position</button><button class="chip${U.sqSort === -1 ? ' on' : ''}" data-act="sqsort" data-arg="-1">Rating</button>${TL.ATTR.map((a, i) => `<button class="chip${U.sqSort === i ? ' on' : ''}" data-act="sqsort" data-arg="${i}">${a}</button>`).join('')}</div>`;
-  const moodE = p => p.mor >= 85 ? '😄' : p.mor >= 65 ? '🙂' : p.mor >= 45 ? '😐' : '😠';
-  const sqCard = p => { const best = p.a.indexOf(Math.max(...p.a)); const show = U.sqSort != null && U.sqSort >= 0 ? U.sqSort : best; return `<button class="sqc" data-act="ownp" data-arg="${p.id}">${avatar(pLook(p, c.kit), 46)}<div style="min-width:0"><div class="nm3">${esc(fullName(p))}${p.inj ? ' <span class="down">✚</span>' : ''}</div><div class="sub3">${p.pos} · ${p.age} · ${moodE(p)} ${persOf(p)}</div><div class="sub3"><b style="color:var(--text)">${TL.ATTR[show]} ${p.a[show]}</b></div></div><div class="o">${ovr(p)}<small style="color:var(--black);background:var(--gold);border:1px solid var(--black);padding:2px 5px;margin-top:3px">POT ${p.pot}</small></div></button>`; };
+  const sqCard = p => { const best = p.a.indexOf(Math.max(...p.a)); const show = U.sqSort != null && U.sqSort >= 0 ? U.sqSort : best; return `<button class="sqc" data-act="ownp" data-arg="${p.id}">${avatar(pLook(p, c.kit), 46)}<div style="min-width:0"><div class="nm3">${esc(fullName(p))}${p.inj ? ' <span class="down">✚</span>' : ''}</div><div class="sub3">${p.pos} · ${p.age} · morale <span class="num">${p.mor}</span> · ${persOf(p)}</div><div class="sub3"><b style="color:var(--text)">${TL.ATTR[show]} ${p.a[show]}</b></div></div><div class="o">${ovr(p)}<small style="color:var(--black);background:var(--gold);border:1px solid var(--black);padding:2px 5px;margin-top:3px">POT ${p.pot}</small></div></button>`; };
   const PCOL = { GK: 'var(--amber)', DEF: 'var(--sky)', MID: 'var(--lime)', FWD: 'var(--pink)' }, PNAME = { GK: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', FWD: 'Forwards' };
   const groups = U.sqSort == null ? order.map(pos => { const ps = c.players.filter(p => p.pos === pos).sort((a, b) => ovr(b) - ovr(a)); return `<div class="poshead"><i style="background:${PCOL[pos]}"></i>${PNAME[pos]} · ${ps.length}</div><div class="sqgrid">${ps.map(sqCard).join('')}</div>`; }).join('') : `<div class="sqgrid" style="margin-top:10px">${c.players.slice().sort(U.sqSort === -1 ? ((a, b) => ovr(b) - ovr(a)) : ((a, b) => b.a[U.sqSort] - a.a[U.sqSort])).map(sqCard).join('')}</div>`;
   const full = U.fullSquad ? `${sortChips}${groups}<button class="morebtn" style="margin-top:10px" data-act="fullsquad">Hide full squad</button>` : `<button class="morebtn" data-act="fullsquad">Meet all ${c.players.length} players</button>`;
@@ -3411,24 +3381,24 @@ function scoutView() {
   const job = sc.job;
   const chips = (key, opts) => `<div class="chips">${opts.map(([v, l]) => `<button class="chip${b[key] === v ? ' on' : ''}" data-act="brief" data-arg="${key}:${v}" aria-pressed="${b[key] === v}">${l}</button>`).join('')}</div>`;
   if (!b.region || !TL.NATIONS[b.region]) b.region = S.nation;
-  const form = job && job.type === 'player' ? `<div class="stack"><b>Watching ${esc(job.focus)} this week</b><div class="prog"><i style="width:30%"></i></div><div class="muted" style="font-size:13px">Full report after your next match.</div></div>` : job ? `<div class="stack"><b>Searching${job.region && job.region !== S.nation ? ' in ' + esc(TL.NATIONS[job.region].name) : ''}: ${esc(job.pos === 'ANY' ? 'any position' : job.pos)} · ${esc(job.focus)}${job.age !== 'ANY' ? ' · ' + job.age.replace('U', 'under ') : ''}</b><div class="prog" aria-label="Search progress"><i style="width:${(1 - job.weeksLeft / job.total) * 100}%"></i></div><div class="muted" style="font-size:13px">Back in ${job.weeksLeft} ${job.weeksLeft === 1 ? 'week' : 'weeks'}. Play your matches and the report arrives here.</div></div>`
+  const form = job && job.type === 'player' ? `<div class="stack"><b>Watching ${esc(job.focus)} this week</b><div class="prog"><i style="width:30%"></i></div><div class="muted" style="font-size:13px">Full report after your next match.</div></div>` : job ? `<div class="stack"><b>Searching${job.region && job.region !== S.nation ? ' in ' + esc(TL.NATIONS[job.region].name) : ''}: ${esc(job.pos === 'ANY' ? 'any position' : job.pos)} · ${esc(job.focus)}${job.age !== 'ANY' ? ' · ' + job.age.replace('U', 'under ') : ''}</b><div class="prog" role="meter" aria-label="Search progress" aria-valuemin="0" aria-valuemax="${job.total}" aria-valuenow="${job.total - job.weeksLeft}"><i style="width:${(1 - job.weeksLeft / job.total) * 100}%"></i></div><div class="muted" style="font-size:13px">Back in ${job.weeksLeft} ${job.weeksLeft === 1 ? 'week' : 'weeks'}. Play your matches and the report arrives here.</div></div>`
     : `<div class="stack"><div><div class="label" style="margin-bottom:6px">Position</div>${chips('pos', [['ANY', 'Any'], ['GK', 'GK'], ['DEF', 'DEF'], ['MID', 'MID'], ['FWD', 'FWD']])}</div>
       <div><div class="label" style="margin-bottom:6px">Looking for</div>${chips('focus', TL.ATTR.map(a => [a, a]))}</div>
       <div><div class="label" style="margin-bottom:6px">Age</div>${chips('age', [['ANY', 'Any'], ['U21', 'Under 21'], ['U25', 'Under 25']])}</div>
-      <div><div class="label" style="margin-bottom:6px">Region</div><div class="chips">${Object.values(TL.NATIONS).map(P => { const reg = b.region || S.nation, open = TL.regionOpen(P.id, slot); return `<button class="chip${reg === P.id ? ' on' : ''}" data-act="${open ? 'brief' : 'reglock'}" data-arg="region:${P.id}" aria-pressed="${reg === P.id}" ${open ? '' : 'aria-disabled="true" style="opacity:.55"'}>${open ? '' : '🔒 '}${P.name}${P.id === S.nation ? ' · home' : ' · ' + fmtM(TL.tripCost(P.id))}</button>`; }).join('')}</div>${sc.stars < 3 ? '<div class="hint">Trips abroad unlock at 3 stars. They take a week longer and find slightly better players.</div>' : '<div class="hint">Abroad: one week longer, slightly better players, slightly pricier.</div>'}</div>
+      <div><div class="label" style="margin-bottom:6px">Region</div><div class="chips">${Object.values(TL.NATIONS).map(P => { const reg = b.region || S.nation, open = TL.regionOpen(P.id, slot); return `<button class="chip${reg === P.id ? ' on' : ''}" data-act="${open ? 'brief' : 'reglock'}" data-arg="region:${P.id}" aria-pressed="${reg === P.id}" ${open ? '' : 'aria-disabled="true" style="opacity:.55"'}>${P.name}${open ? '' : ' · locked'}${P.id === S.nation ? ' · home' : ' · ' + fmtM(TL.tripCost(P.id))}</button>`; }).join('')}</div>${sc.stars < 3 ? '<div class="hint">Trips abroad unlock at 3 stars. They take a week longer and find slightly better players.</div>' : '<div class="hint">Abroad: one week longer, slightly better players, slightly pricier.</div>'}</div>
       <button class="btn primary big" data-act="sendscout">Send ${esc(sc.name.split(' ')[0])}${TL.tripCost(b.region || S.nation) ? ' · ' + fmtM(TL.tripCost(b.region || S.nation)) : ''} · back in ${TL.scoutWeeks(b.region || S.nation, slot)} ${TL.scoutWeeks(b.region || S.nation, slot) === 1 ? 'week' : 'weeks'}</button></div>`;
   const pros = (S.prospects || []).filter(p => p.club !== S.clubId);
   const cards = pros.slice(0, U.allPros ? 18 : 4).map(p => { const isNew = p.foundSeason === S.season && p.foundWeek >= S.week - 1; const rr = TL.rarity(p); return personCard(p, rr + (p.club === 'free' ? ' · Free' : ''), RCOL[rr], `<div class="price2">${p.club === 'free' ? 'Free agent' : fmtM(TL.askingPrice(p))} ${potLabel(p)}</div>`, 'openp'); }).join('');
   const list = pros.map(p => { const isNew = p.foundSeason === S.season && p.foundWeek >= S.week - 1; const [k1, k2] = TL.sellerKit(p); return `<button class="row" data-act="openp" data-arg="${p.id}">${kit(k1, k2, p.kit, 40)}<div class="main"><div class="t">${esc(p.n)}${isNew ? '<span class="newtag">NEW</span>' : ''}</div><div class="s">${p.pos} · ${p.age} · ${esc(TL.clubLabel(p))} · ${esc(p.brief || '')}</div></div><div style="text-align:center"><div class="ovr">${ovr(p)}</div>${potLabel(p)}</div><div class="price">${p.club === 'free' ? 'FREE' : fmtM(TL.askingPrice(p))}</div></button>`; }).join('');
   const rp = S.reportReady && TL.anyPlayer(S.reportReady);
-  const slotUI = S.scout2 ? `<div class="slottabs">${[S.scout, S.scout2].map((s, i) => `<button class="${slot === i ? 'on' : ''}" data-act="slot2" data-arg="${i}">${avatar(SCOUT_LOOK[s.id] || SCOUT_LOOK.local, 32)}<span>${esc(s.name.split(' ')[0])}<br>${starsSvg(s.stars, 10)} <span style="font-weight:600">${s.job ? '· away' : '· free'}</span></span></button>`).join('')}</div>` : `<div class="card" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-style:dashed"><span style="font-size:24px" aria-hidden="true">🔒</span><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Second scout</b><div class="hint" style="margin:2px 0 0">Unlocks at coach rating ${TL.SCOUT2_REP} (Rising coach) · you're ${TL.coachRating()}. Two scouts, two countries at once.</div></div></div>`;
-  return `${screenH('Scout', 'scout', 'var(--teal)')}${scoutDeptPanel()}<div class="split" style="margin-top:10px"><div class="stack">${slotUI}${rp ? `<button class="row card stripe" style="--sc:var(--lime)" data-act="openp" data-arg="${rp.id}">${avatar(pLook(rp, TL.sellerKit(rp)[0]), 44)}<div class="main"><div class="t">Report in: ${esc(fullName(rp))}</div><div class="s">OVR ${ovr(rp)} · POT ${rp.pot} · tap to see everything</div></div><span class="newtag">NEW</span></button>` : ''}${assistant(sc.job ? (`On the road. I'll be back with names soon.`) : `Tell me what we need, boss. I'll find it.`, true, 'scout')}${'' && assistant(sc.job ? `${esc(sc.name.split(' ')[0])} is out watching games. Nothing to do here until the report lands.` : `Tell ${esc(sc.name.split(' ')[0])} what we need and they'll go find it.`, true)}
-    <section class="card scoutcard stripe" style="--sc:var(--teal)">${avatar(SCOUT_LOOK[sc.id], 64)}<div style="flex:1"><b style="font-size:17px">${esc(sc.name)}</b><div style="margin:4px 0">${starsSvg(sc.stars, 16)}</div><div class="muted" style="font-size:13px">${esc(sc.note)}</div>${sc.stars < 5 ? `<div class="prog" style="margin-top:8px;height:8px"><i style="width:${Math.min(100, (sc.xp - (need[sc.stars - 1] || 0)) / (need[sc.stars] - (need[sc.stars - 1] || 0)) * 100)}%;background:var(--gold)"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${need[sc.stars] - sc.xp} more ${need[sc.stars] - sc.xp === 1 ? 'report' : 'reports'} to ${sc.stars + 1} stars</div>` : ''}</div></section>
+  const slotUI = S.scout2 ? `<div class="slottabs">${[S.scout, S.scout2].map((s, i) => `<button class="${slot === i ? 'on' : ''}" data-act="slot2" data-arg="${i}">${avatar(SCOUT_LOOK[s.id] || SCOUT_LOOK.local, 32)}<span>${esc(s.name.split(' ')[0])}<br>${starsSvg(s.stars, 10)} <span style="font-weight:600">${s.job ? '· away' : '· free'}</span></span></button>`).join('')}</div>` : `<div class="card" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-style:dashed"><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Second scout</b><div class="hint" style="margin:2px 0 0">Unlocks at coach rating ${TL.SCOUT2_REP} (Rising coach) · you're ${TL.coachRating()}. Two scouts, two countries at once.</div></div></div>`;
+  return `${screenH('Scout', 'scout', 'var(--teal)')}${scoutDeptPanel()}<div class="split" style="margin-top:10px"><div class="stack">${slotUI}${rp ? `<button class="row card stripe" style="--sc:var(--lime)" data-act="openp" data-arg="${rp.id}">${avatar(pLook(rp, TL.sellerKit(rp)[0]), 44)}<div class="main"><div class="t">Report in: ${esc(fullName(rp))}</div><div class="s">OVR ${ovr(rp)} · POT ${rp.pot} · tap to see everything</div></div><span class="newtag">NEW</span></button>` : ''}${sc.job ? assistant(`${esc(sc.name.split(' ')[0])} is away scouting. Back in ${sc.job.weeksLeft} ${sc.job.weeksLeft === 1 ? 'week' : 'weeks'}.`) : ''}${'' && assistant(sc.job ? `${esc(sc.name.split(' ')[0])} is out watching games. Nothing to do here until the report lands.` : `Tell ${esc(sc.name.split(' ')[0])} what we need and they'll go find it.`, true)}
+    <section class="card scoutcard stripe" style="--sc:var(--teal)">${avatar(SCOUT_LOOK[sc.id], 64)}<div style="flex:1"><b style="font-size:17px">${esc(sc.name)}</b><div style="margin:4px 0">${starsSvg(sc.stars, 16)}</div><div class="muted" style="font-size:13px">${esc(sc.note)}</div>${sc.stars < 5 ? `<div class="prog" role="meter" aria-label="Scout experience to next star" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, (sc.xp - (need[sc.stars - 1] || 0)) / (need[sc.stars] - (need[sc.stars - 1] || 0)) * 100))}" style="margin-top:8px;height:8px"><i style="width:${Math.min(100, (sc.xp - (need[sc.stars - 1] || 0)) / (need[sc.stars] - (need[sc.stars - 1] || 0)) * 100)}%;background:var(--gold)"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${need[sc.stars] - sc.xp} more ${need[sc.stars] - sc.xp === 1 ? 'report' : 'reports'} to ${sc.stars + 1} stars</div>` : ''}</div></section>
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>${job ? 'On the road' : 'New brief'}</h2></div>${form}</section>
     <section class="card stripe" style="--sc:var(--gold)"><div class="sec-h" style="margin-top:0"><h2>Better scout, better finds</h2></div>
       <div class="moodline" style="gap:10px"><div><b>Train ${esc(sc.name.split(' ')[0])}</b><div class="hint" style="margin:2px 0 0">+1 star · faster trips, more finds, better players</div></div><button class="btn" data-act="scoutxp" data-arg="${slot}" ${sc.stars >= 5 || (S.coach.bank || 0) < TL.scoutUpgradeCost(slot) ? 'disabled' : ''} style="${sc.stars < 5 && (S.coach.bank || 0) >= TL.scoutUpgradeCost(slot) ? 'background:var(--gold);border-color:var(--black);color:var(--black)' : ''}">${sc.stars >= 5 ? 'Maxed' : TL.scoutUpgradeCost(slot) + ' XP'}</button></div>
       <div class="hint">You have ${S.coach.bank || 0} XP.</div>
-      ${sc.stars < 5 && slot === 0 ? `<div class="label" style="margin:12px 0 6px">Or hire someone better</div><div class="list">${TL.scoutMarket().map((o, i) => { const lockRep = TL.S.coach.rep < o.rep, used = S.hiredSeason === S.season, poor = o.fee > (S.scoutFund || 0), can = !lockRep && !used && !poor; return `<div class="row" style="padding:10px 12px">${avatar(SCOUT_LOOK[o.id], 40)}<div class="main"><div class="t">${esc(o.name)} ${starsSvg(o.stars, 12)}</div><div class="s">${esc(o.note)}</div><div class="s" style="font-weight:800;color:${can ? 'var(--win)' : 'var(--signal)'}">${lockRep ? '🔒 Needs coach rating ' + o.rep + ' (you: ' + TL.coachRating() + ')' : used ? 'Already hired a scout this season' : poor ? 'Scout fund short by ' + fmtM(Math.round((o.fee - (S.scoutFund || 0)) * 1000) / 1000) : 'Ready to sign'}</div></div><button class="minibtn" data-act="hire" data-arg="${i}" ${can ? '' : 'disabled'} style="${can ? 'background:var(--teal);border-color:var(--black);color:var(--black)' : ''}">${fmtM(o.fee)}</button></div>`; }).join('')}</div><div class="hint">Paid from the scout fund (${fmtM(S.scoutFund || 0)}). Good scouts want a name to work for, and you can sign one per season.</div>` : ''}</section></div>
+      ${sc.stars < 5 && slot === 0 ? `<div class="label" style="margin:12px 0 6px">Or hire someone better</div><div class="list">${TL.scoutMarket().map((o, i) => { const lockRep = TL.S.coach.rep < o.rep, used = S.hiredSeason === S.season, poor = o.fee > (S.scoutFund || 0), can = !lockRep && !used && !poor; return `<div class="row" style="padding:10px 12px">${avatar(SCOUT_LOOK[o.id], 40)}<div class="main"><div class="t">${esc(o.name)} ${starsSvg(o.stars, 12)}</div><div class="s">${esc(o.note)}</div><div class="s" style="font-weight:800;color:${can ? 'var(--win)' : 'var(--signal)'}">${lockRep ? 'Needs coach rating ' + o.rep + ' (you: ' + TL.coachRating() + ')' : used ? 'Already hired a scout this season' : poor ? 'Scout fund short by ' + fmtM(Math.round((o.fee - (S.scoutFund || 0)) * 1000) / 1000) : 'Ready to sign'}</div></div><button class="minibtn" data-act="hire" data-arg="${i}" ${can ? '' : 'disabled'} style="${can ? 'background:var(--teal);border-color:var(--black);color:var(--black)' : ''}">${fmtM(o.fee)}</button></div>`; }).join('')}</div><div class="hint">Paid from the scout fund (${fmtM(S.scoutFund || 0)}). Good scouts want a name to work for, and you can sign one per season.</div>` : ''}</section></div>
     <section><div class="sec-h"><h2>Prospects</h2><span class="label">${pros.length} found</span></div>${cards ? `<div class="people">${cards}</div>${pros.length > 4 ? `<button class="morebtn" style="margin-top:10px" data-act="allpros">${U.allPros ? 'Show fewer' : 'Show all ' + pros.length}</button>` : ''}` : '<div class="card empty">Send your scout out. Prospects show up here.</div>'}</section></div>`;
 }
 
@@ -3436,7 +3406,7 @@ function scoutView() {
 function playerRow(p) {
   const [k1, k2] = TL.sellerKit(p);
   const kn = known(p), price = p.club === 'free' ? 'FREE' : p.club === 'loan' ? 'LOAN' : kn ? fmtM(TL.askingPrice(p)) : '?';
-  return `<button class="row${U.player === p.id ? ' sel' : ''}" data-act="openp" data-arg="${p.id}">${kit(k1, k2, p.kit, 40)}<div class="main"><div class="t">${esc(fullName(p))}${S.shortlist.includes(p.id) ? ' <span style="color:var(--gold)">★</span>' : ''}${kn ? ' <span class="tag list">Scouted</span>' : ''}${p.star ? ' <span class="tag exp">Star</span>' : ''}${p.hot ? ' <span class="tagHot">🔥 Hot</span>' : ''}</div><div class="s">${p.pos} · ${p.age} · ${esc(TL.clubLabel(p))}${/^a\d$/.test(U.mf.sort) && U.browse && kn ? ' · <b>' + TL.ATTR[+U.mf.sort[1]] + ' ' + p.a[+U.mf.sort[1]] + '</b>' : ''}</div></div><div style="text-align:center"><div class="ovr">${kn ? ovr(p) : '?'}</div>${potBadge(p)}</div><div class="price">${price}</div></button>`;
+  return `<button class="row${U.player === p.id ? ' sel' : ''}" data-act="openp" data-arg="${p.id}">${kit(k1, k2, p.kit, 40)}<div class="main"><div class="t">${esc(fullName(p))}${S.shortlist.includes(p.id) ? ' <span style="color:var(--gold)">★</span>' : ''}${kn ? ' <span class="tag list">Scouted</span>' : ''}${p.star ? ' <span class="tag exp">Star</span>' : ''}${p.hot ? ' <span class="tagHot">Hot</span>' : ''}</div><div class="s">${p.pos} · ${p.age} · ${esc(TL.clubLabel(p))}${/^a\d$/.test(U.mf.sort) && U.browse && kn ? ' · <b>' + TL.ATTR[+U.mf.sort[1]] + ' ' + p.a[+U.mf.sort[1]] + '</b>' : ''}</div></div><div style="text-align:center"><div class="ovr">${kn ? ovr(p) : '?'}</div>${potBadge(p)}</div><div class="price">${price}</div></button>`;
 }
 function bidPanel(p) {
   const n = TL.negotiation(p), star = S.shortlist.includes(p.id);
@@ -3479,13 +3449,13 @@ function bidPanel(p) {
 function mPrice(p) { return p.club === 'free' ? 'Free' : p.club === 'loan' ? 'Loan' : known(p) ? fmtM(TL.askingPrice(p)) : (S.currency ? S.currency.symbol : '€') + ' ?'; }
 function marketRow(p) {
   const kn = known(p), [k1] = TL.sellerKit(p), busy = !!(S.scout.job && (!S.scout2 || S.scout2.job));
-  const tags = `${p.hot ? '<span class="tagHot">🔥 Hot</span>' : ''}${p.star ? '<span class="tag exp">Star</span>' : ''}${kn && p.club !== S.clubId && !p.star ? '<span class="tag list">Scouted</span>' : ''}${S.shortlist.includes(p.id) ? '<span style="color:var(--gold)">★</span>' : ''}${p.region ? `<span class="region-tag">✈ ${esc(p.region)}</span>` : ''}`;
+  const tags = `${p.hot ? '<span class="tagHot">Hot</span>' : ''}${p.star ? '<span class="tag exp">Star</span>' : ''}${kn && p.club !== S.clubId && !p.star ? '<span class="tag list">Scouted</span>' : ''}${S.shortlist.includes(p.id) ? '<span style="color:var(--gold)">★</span>' : ''}${p.region ? `<span class="region-tag">${esc(p.region)}</span>` : ''}`;
   const cta = kn ? `<button class="cta bid" data-act="openp" data-arg="${p.id}">Bid</button>` : busy ? `<button class="cta busy" data-act="openp" data-arg="${p.id}">View</button>` : `<button class="cta scout" data-act="scoutp" data-arg="${p.id}">Scout</button>`;
-  return `<div class="mrow${U.player === p.id ? ' sel' : ''}" data-act="openp" data-arg="${p.id}" role="button" tabindex="0" aria-label="${esc(fullName(p))}">${avatar(pLook(p, k1), 44)}<div style="min-width:0"><div class="nm4">${esc(fullName(p))}${tags}</div><div class="sb4">${p.pos} · ${p.age} · ${esc(TL.clubLabel(p))}</div></div><div class="rt4"><div class="o">${kn ? ovr(p) : '?'}</div>${potBadge(p)}</div><div class="act4"><span class="pr4">${mPrice(p)}</span>${cta}</div></div>`;
+  return `<div class="mrow${U.player === p.id ? ' sel' : ''}" data-act="openp" data-arg="${p.id}">${avatar(pLook(p, k1), 44)}<div style="min-width:0"><div class="nm4"><button class="namebtn" data-act="openp" data-arg="${p.id}">${esc(fullName(p))}</button>${tags}</div><div class="sb4">${p.pos} · ${p.age} · ${esc(TL.clubLabel(p))}</div></div><div class="rt4"><div class="o">${kn ? ovr(p) : '?'}</div>${potBadge(p)}</div><div class="act4"><span class="pr4">${mPrice(p)}</span>${cta}</div></div>`;
 }
 function dealSheet(p) {
   const kn = known(p), [k1, k2] = TL.sellerKit(p), n = TL.negotiation(p);
-  const head = `<div class="top5">${avatar(pLook(p, k1), 60)}<div style="flex:1;min-width:0"><div class="label" style="color:rgba(255,255,255,.7)">${p.pos} · Age ${p.age}${p.hot ? ' · 🔥 Hot prospect' : ''}</div><div class="display" style="font-size:24px;line-height:1.05">${esc(fullName(p))}</div><div style="font:600 12px/1.3 Archivo,sans-serif;opacity:.85">${esc(TL.clubLabel(p))}</div></div><div class="ovrpot"><div style="text-align:center"><div class="o">${kn ? ovr(p) : '?'}</div><div class="label" style="color:rgba(255,255,255,.7)">OVR</div></div><div style="text-align:center"><div class="o" style="color:var(--gold)">${kn ? p.pot : '?'}</div><div class="label" style="color:var(--gold)">POT</div></div></div></div>`;
+  const head = `<div class="top5">${avatar(pLook(p, k1), 60)}<div style="flex:1;min-width:0"><div class="label" style="color:rgba(255,255,255,.7)">${p.pos} · Age ${p.age}${p.hot ? ' · Hot prospect' : ''}</div><div class="display" style="font-size:24px;line-height:1.05">${esc(fullName(p))}</div><div style="font:600 12px/1.3 Archivo,sans-serif;opacity:.85">${esc(TL.clubLabel(p))}</div></div><div class="ovrpot"><div style="text-align:center"><div class="o">${kn ? ovr(p) : '?'}</div><div class="label" style="color:rgba(255,255,255,.7)">OVR</div></div><div style="text-align:center"><div class="o" style="color:var(--gold)">${kn ? p.pot : '?'}</div><div class="label" style="color:var(--gold)">POT</div></div></div></div>`;
   const body = kn ? `<div class="minibars">${p.a.map((v, i) => `<div><b>${v}</b>${TL.ATTR_SHORT[i]}<i><u style="width:${v}%"></u></i></div>`).join('')}</div><div class="chips5"><span>${persOf(p)}</span><span>${esc(trait(p))}</span><span>Value ${fmtM(TL.value(p))}</span><span>Earns ${fmtW(p.wage)}/wk</span></div>` : `<div class="fogbox" style="margin-top:14px">Not scouted. Ratings, potential, price and wages are hidden.<br><button class="btn primary" style="margin-top:10px" data-act="scoutp" data-arg="${p.id}" ${S.scout.job && (!S.scout2 || S.scout2.job) ? 'disabled' : ''}>${S.scout.job && (!S.scout2 || S.scout2.job) ? 'Scouts are busy' : 'Scout him first'}</button></div>`;
   const box = bidBox(p);
   return `<div class="pcard deal">${head}${body}${box}<div style="padding:0 16px 14px;display:flex;justify-content:space-between;align-items:center"><button class="back" data-act="fullprof" data-arg="${p.id}">Full profile ›</button><button class="chip" data-act="star" data-arg="${p.id}" aria-pressed="${S.shortlist.includes(p.id)}">${S.shortlist.includes(p.id) ? '★ Shortlisted' : '☆ Shortlist'}</button></div></div>`;
@@ -3500,10 +3470,10 @@ function marketView() {
   const rows = TL.marketRows();
   const hot = rows.filter(e => e.p.hot), short = rows.filter(e => S.shortlist.includes(e.p.id));
   const deals = Object.entries(S.negotiations || {}).map(([id, n]) => ({ p: TL.anyPlayer(+id), n })).filter(x => x.p && x.p.club !== S.clubId && (x.n.stage === 'terms' || (x.n.stage === 'bid' && x.n.tries < 3)));
-  const tabs = [['picks', 'Scout picks', null], ['hot', '🔥 Hot', hot.length], ['short', '★ Shortlist', short.length], ['all', 'All players', null]].concat(deals.length ? [['deals', 'My deals', deals.length]] : []);
+  const tabs = [['picks', 'Scout picks', null], ['hot', 'Hot', hot.length], ['short', 'Shortlist', short.length], ['all', 'All players', null]].concat(deals.length ? [['deals', 'My deals', deals.length]] : []);
   const tabBar = `<div class="mtabs" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" class="${tab === k ? 'on' : ''}" data-act="mtab" data-arg="${k}" aria-selected="${tab === k}">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>`;
   let content = '';
-  if (tab === 'picks') { const picks = pickedForYou(); content = `${assistant(picks.length ? `Gaffer, these are worth a look. Scout them before you spend.` : `Nothing worth our money right now. Send me out and I'll find someone.`, true, 'scout')}<div class="list">${picks.map(e => marketRow(e.p)).join('')}</div>`; }
+  if (tab === 'picks') { const picks = pickedForYou(); content = `${picks.length ? '' : assistant('No picks yet. Send a scout out to find players.')}<div class="list">${picks.map(e => marketRow(e.p)).join('')}</div>`; }
   else if (tab === 'hot') content = `<div class="hint" style="margin:0 2px">Young players with big potential. Every club wants them, so they cost more.</div><div class="list">${hot.map(e => marketRow(e.p)).join('') || '<div class="card empty">No hot prospects listed right now.</div>'}</div>`;
   else if (tab === 'short') content = `<div class="list">${short.map(e => marketRow(e.p)).join('') || '<div class="card empty">Tap ☆ Shortlist on any player to keep him here.</div>'}</div>`;
   else if (tab === 'deals') content = `<div class="list">${deals.map(({ p, n }) => `<div class="mrow" data-act="openp" data-arg="${p.id}" role="button" tabindex="0">${avatar(pLook(p, TL.sellerKit(p)[0]), 44)}<div style="min-width:0"><div class="nm4">${esc(fullName(p))}</div><div class="sb4">${n.stage === 'terms' ? 'Fee agreed · now agree his wages' : 'Bidding · ' + n.tries + (n.tries === 1 ? ' try' : ' tries') + ' left'}</div></div><div class="rt4"><div class="o">${known(p) ? ovr(p) : '?'}</div>${potBadge(p)}</div><div class="act4"><button class="cta bid" data-act="openp" data-arg="${p.id}">${n.stage === 'terms' ? 'Wages' : 'Bid'}</button></div></div>`).join('')}</div>`;
@@ -3568,8 +3538,8 @@ function resultView() {
     <div class="result-hero" style="position:relative;overflow:hidden">${conf}<div class="label" style="color:var(--lime)">Full time · ${word}</div><div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0">${crest(TL.clubById(r.homeId) || {}, 52)}<div class="display sc">${r.score[0]} – ${r.score[1]}</div>${crest(TL.clubById(r.awayId) || {}, 52)}</div><div style="font:800 15px/1.3 Archivo,sans-serif">${esc(r.homeName)} v ${esc(r.awayName)}</div>
     <div style="margin-top:10px;font:600 13px/1.5 Archivo,sans-serif;color:rgba(255,255,255,.85)">${goals.map(g => `${g.min}' ${esc(g.side === us ? g.txt.split(' · ')[0] : (r.userHome ? r.awayShort : r.homeShort))}`).join(' · ') || 'No goals'}</div></div>
     ${potm}
-    ${r.tp ? `<section class="tp"><span class="ic3" aria-hidden="true">🔄</span><div style="flex:1"><div class="label">Turning point</div><b style="font:800 16px/1.3 Archivo">${esc(r.tp.label)} at ${r.tp.min}'</b><div class="hint" style="margin:3px 0 0">${r.tp.imp ? esc(fxTxt({ A: Math.round(r.tp.imp.A * 10) / 10, M: Math.round(r.tp.imp.M * 10) / 10, D: Math.round(r.tp.imp.D * 10) / 10 })) : ''}${r.tp.led ? ' · led to a goal' : ''}${r.tp.auto ? ' · the default kicked in, your call next time' : ''}</div></div></section>` : ''}
-    ${r.plays && r.plays.length ? `<section class="card keymoments"><div class="sec-h" style="margin-top:0"><h2>${r.quick ? 'How it happened' : 'Key moments'}</h2></div>${r.plays.map(p => { const club = p.side === 0 ? TL.clubById(r.homeId) : TL.clubById(r.awayId); const { t, icon } = playText(p, null, TL.clubById(r.homeId), TL.clubById(r.awayId)); return `<div class="ln2" style="border-left:4px solid ${club ? club.kit : '#999'};padding-left:8px"><span class="mn">${p.min}'</span><span aria-hidden="true">${icon}</span><span>${esc(t)}</span></div>`; }).join('')}</section>` : ''}
+    ${r.tp ? `<section class="tp"><div style="flex:1"><div class="label">Turning point</div><b style="font:800 16px/1.3 Archivo">${esc(r.tp.label)} at ${r.tp.min}'</b><div class="hint" style="margin:3px 0 0">${r.tp.imp ? esc(fxTxt({ A: Math.round(r.tp.imp.A * 10) / 10, M: Math.round(r.tp.imp.M * 10) / 10, D: Math.round(r.tp.imp.D * 10) / 10 })) : ''}${r.tp.led ? ' · led to a goal' : ''}${r.tp.auto ? ' · the default kicked in, your call next time' : ''}</div></div></section>` : ''}
+    ${r.plays && r.plays.length ? `<section class="card keymoments"><div class="sec-h" style="margin-top:0"><h2>${r.quick ? 'How it happened' : 'Key moments'}</h2></div>${r.plays.map(p => { const club = p.side === 0 ? TL.clubById(r.homeId) : TL.clubById(r.awayId); const { t, icon } = playText(p, null, TL.clubById(r.homeId), TL.clubById(r.awayId)); return `<div class="ln2" style="border-left:4px solid ${club ? club.kit : '#999'};padding-left:8px"><span class="mn">${p.min}'</span><span>${esc(t)}</span></div>`; }).join('')}</section>` : ''}
     <div class="deltas"><div class="tile c ${lr.dConf > 0 ? 'c-win' : lr.dConf < 0 ? 'c-loss' : ''}"><div class="display">${sign(lr.dConf)}%</div><div class="label">Board</div></div><div class="tile c ${lr.dRep > 0 ? 'c-win' : lr.dRep < 0 ? 'c-loss' : ''}"><div class="display">${sign(lr.dRep)}</div><div class="label">Coach rating</div></div><div class="tile c ${lr.pos < lr.prevPos ? 'c-win' : lr.pos > lr.prevPos ? 'c-loss' : ''}"><div class="display">${TL.ord(lr.pos)}</div><div class="label">${lr.pos < lr.prevPos ? 'Up' : lr.pos > lr.prevPos ? 'Down' : 'Position'}</div></div></div>
     <div class="xpgain"><span>Coach XP</span><span class="display" data-count="${r.xp || 0}">+${r.xp || 0}</span><span style="font-weight:700">${r.xpMul != null && r.xpMul < 1 ? Math.round(r.xpMul * 100) + '% (simmed)' : 'to spend'}</span></div>
     ${assistant(esc(lr.headline) + '. ' + (lr.res === 'W' ? 'Great work.' : lr.res === 'L' ? 'We go again.' : 'A point is a point.') + (!(S.tips || {}).result ? ' Tip: Board = owners\' mood. Coach rating = you, and it decides who calls. Win to raise both.' : ''), true)}
@@ -3581,18 +3551,18 @@ function resultView() {
 function careerView() {
   const c = S.coach, need = TL.xpNeed(), tier = S.league.tier, P = TL.NATIONS[S.nation];
   const rung = i => i < tier ? 'Done' : i === tier ? 'In progress · ' + Math.max(0, TL.WEEKS - S.week + 1) + ' matchdays left' : i === tier + 1 ? 'Unlocks with promotion' : i === tier + 2 ? 'Two promotions away' : 'No shortcuts. No skip. Earn it.';
-  const rungs = P.tiers.map((t, i) => `<div class="rung ${i < tier ? 'done' : i === tier ? 'now' : 'locked'}" style="${i === tier ? `background:${TIERPAL[i].c};color:${TIERPAL[i].fg}` : ''}"><div style="flex:1"><div class="display">${esc(t)}</div><div class="s">${esc(P.tierNotes[i])} · ${rung(i)}</div></div>${i > tier ? '<span aria-hidden="true">🔒</span>' : i < tier ? '<span aria-hidden="true">✓</span>' : ''}</div>`).join('');
+  const rungs = P.tiers.map((t, i) => `<div class="rung ${i < tier ? 'done' : i === tier ? 'now' : 'locked'}" style="${i === tier ? `background:${TIERPAL[i].c};color:${TIERPAL[i].fg}` : ''}"><div style="flex:1"><div class="display">${esc(t)}</div><div class="s">${esc(P.tierNotes[i])} · ${rung(i)}</div></div>${i > tier ? '<span class="muted">Locked</span>' : i < tier ? '<span aria-hidden="true">✓</span>' : ''}</div>`).join('');
   const hist = S.history.slice().reverse().map(h => `<div class="row"><div class="main"><div class="t">Season ${h.season} · ${esc(h.club)}</div><div class="s">${esc(h.tier)} · ${TL.ord(h.pos)} · ${h.pts} pts</div></div><b style="text-transform:capitalize">${h.outcome === 'stay' ? (h.sacked ? 'Sacked' : 'Stayed') : h.outcome}</b></div>`).join('');
   return `<button class="back" data-act="tab" data-arg="hub">${icon('back', 18)} Hub</button><div class="grid2" style="margin-top:8px"><div class="stack">
-    ${(() => { const nt = TL.nextTitle(c.rep), prevT = [0, 10, 20, 35, 50, 65, 80].filter(v => v <= c.rep).pop(); const pct = nt ? (c.rep - prevT) / (nt[0] - prevT) * 100 : 100; return `<section class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${avatar(c.look, 110)}<div style="flex:1;min-width:180px"><div class="display" style="font-size:30px">${esc(c.name)}</div><div class="muted" style="font-size:13px;margin-top:4px">${c.age} · born in ${esc(c.born || P.towns[0])} · former ${esc(c.flash.pos)} at ${esc(c.flash.club)}</div><div style="display:flex;align-items:baseline;gap:10px;margin-top:10px"><span class="display" style="font-size:52px">${TL.coachRating()}</span><span><b style="font-size:18px">${TL.repTitle(c.rep)}</b><br><span class="muted" style="font-size:12px">Coach rating out of 100</span></span></div><div class="ratingbar" aria-label="Progress to next title"><i style="width:${Math.max(3, pct)}%"></i></div><div class="hint">${nt ? `${Math.ceil(nt[0] - c.rep)} to <b>${nt[1]}</b>${nt[0] === TL.SCOUT2_REP ? ' · unlocks a second scout' : ''}` : 'Top of the game.'}</div></div></section>`; })()}
+    ${(() => { const nt = TL.nextTitle(c.rep), prevT = [0, 10, 20, 35, 50, 65, 80].filter(v => v <= c.rep).pop(); const pct = nt ? (c.rep - prevT) / (nt[0] - prevT) * 100 : 100; return `<section class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${avatar(c.look, 110)}<div style="flex:1;min-width:180px"><div class="display" style="font-size:30px">${esc(c.name)}</div><div class="muted" style="font-size:13px;margin-top:4px">${c.age} · born in ${esc(c.born || P.towns[0])} · former ${esc(c.flash.pos)} at ${esc(c.flash.club)}</div><div style="display:flex;align-items:baseline;gap:10px;margin-top:10px"><span class="display" style="font-size:52px">${TL.coachRating()}</span><span><b style="font-size:18px">${TL.repTitle(c.rep)}</b><br><span class="muted" style="font-size:12px">Coach rating out of 100</span></span></div><div class="ratingbar" role="img" aria-label="Progress to next title"><i style="width:${Math.max(3, pct)}%"></i></div><div class="hint">${nt ? `${Math.ceil(nt[0] - c.rep)} to <b>${nt[1]}</b>${nt[0] === TL.SCOUT2_REP ? ' · unlocks a second scout' : ''}` : 'Top of the game.'}</div></div></section>`; })()}
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>Coach skills</h2><span class="label">${c.bank || 0} XP</span></div>${Object.entries(TL.STAT_LABELS).map(([k, l]) => { const cost = TL.coachSkillCost(k), ok = (c.bank || 0) >= cost; return `<div class="trainrow"><span>${l}<br><span class="hint" style="margin:0">${{ tactics: 'Small boost in every match', manage: 'Morale holds, board forgives', youth: 'Young players grow faster', negotiate: 'Clubs accept lower bids' }[k]}</span></span><b>${c.stats[k]}</b><button class="minibtn" data-act="cskill" data-arg="${k}" ${ok ? '' : 'disabled'} style="${ok ? 'background:var(--gold);border-color:var(--black);color:var(--black)' : ''}">+1 · ${cost} XP</button></div>`; }).join('')}</section>
     ${boardCard()}
     <section><div class="sec-h"><h2>Out of the mud</h2></div><div class="climb">${rungs}</div></section>
-    <section><div class="sec-h"><h2>Trophy cabinet</h2><span class="label">${Object.keys(S.ach || {}).length}/${ACH.length}</span></div><div class="cabinet">${ACH.map(a => `<div class="ach${(S.ach || {})[a[0]] ? ' on' : ''}"><b>${(S.ach || {})[a[0]] ? '🏆 ' : ''}${esc(a[1])}</b>${esc(a[2])}</div>`).join('')}</div></section>
+    <section><div class="sec-h"><h2>Trophy cabinet</h2><span class="label">${Object.keys(S.ach || {}).length}/${ACH.length}</span></div><div class="cabinet">${ACH.map(a => `<div class="ach${(S.ach || {})[a[0]] ? ' on' : ''}"><b>${(S.ach || {})[a[0]] ? '✓ ' : ''}${esc(a[1])}</b>${esc(a[2])}</div>`).join('')}</div></section>
     ${hist ? `<section><div class="sec-h"><h2>History</h2></div><div class="list">${hist}</div></section>` : ''}
   </div><div class="stack"><section><div class="sec-h"><h2>Stars of the ${esc(TL.NATIONS[S.nation].name)} game</h2></div><div class="list">${(S.stars || []).map(s => `<div class="starcard">${avatar(starLook(s), 52)}<div style="min-width:0"><div class="nick">${esc(s.nick)}</div><div style="font:700 13px/1.3 Archivo,sans-serif">${esc(TL.fullName(s.fn, s.ln))} · ${s.pos} · ${s.age}</div><div style="font:600 12px/1.3 Archivo,sans-serif">${esc(s.club)} · ${esc(TL.NATIONS[S.nation].tiers[3])}</div></div><span class="ovrb">${s.ovr}</span></div>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 2px 0">Reach ${esc(TL.NATIONS[S.nation].tiers[3])} to play against them. Maybe one day, sign one.</p></section>
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>${esc(TL.tierName())} · week ${Math.min(S.week, TL.WEEKS)}</h2></div>${leagueTable(TL.standings().map((r, i) => ({ r, i })))}<div class="muted" style="font-size:12px;margin-top:8px">${tier < 3 ? 'Top 2 go up · 3rd to 6th play-offs' : 'The summit: finish as high as you can'}${tier > 0 ? ' · bottom 3 go down' : ''}</div></section>
-    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Save</h2></div><div class="field" style="margin:0 0 12px"><span class="label">Currency</span><div class="chips">${TL.CURRENCIES.map(c => `<button class="chip${S.currency && S.currency.code === c.code ? ' on' : ''}" data-act="setcurrency" data-arg="${c.code}" aria-pressed="${!!(S.currency && S.currency.code === c.code)}">${esc(c.symbol)} ${esc(c.name)}</button>`).join('')}</div></div><div class="field" style="margin:0 0 12px"><span class="label">Quick chances</span><div class="chips"><button class="chip${S.settings && S.settings.quickChances ? ' on' : ''}" data-act="quickchances" aria-pressed="${!!(S.settings && S.settings.quickChances)}">${S.settings && S.settings.quickChances ? 'On: skip shot replays, short shot card' : 'Off'}</button></div></div><p class="muted" style="margin:0 0 10px;font-size:13px">One save slot, saved automatically${Store.db ? ' to your account' : ' in this browser'}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tutreplay">Replay the tour</button><button class="btn danger" data-act="newcareer">Start a new career</button></div></section></div></div>`;
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Save</h2></div><div class="field" style="margin:0 0 12px"><span class="label">Currency</span><div class="chips">${TL.CURRENCIES.map(c => `<button class="chip${S.currency && S.currency.code === c.code ? ' on' : ''}" data-act="setcurrency" data-arg="${c.code}" aria-pressed="${!!(S.currency && S.currency.code === c.code)}">${esc(c.symbol)} ${esc(c.name)}</button>`).join('')}</div></div><div class="field" style="margin:0 0 12px"><span class="label">Decision timers</span><div class="chips"><button class="chip${S.settings && S.settings.untimed ? ' on' : ''}" data-act="untimed" aria-pressed="${!!(S.settings && S.settings.untimed)}">${S.settings && S.settings.untimed ? 'Off: take as long as you need' : 'On'}</button></div></div><div class="field" style="margin:0 0 12px"><span class="label">Quick chances</span><div class="chips"><button class="chip${S.settings && S.settings.quickChances ? ' on' : ''}" data-act="quickchances" aria-pressed="${!!(S.settings && S.settings.quickChances)}">${S.settings && S.settings.quickChances ? 'On: skip shot replays, short shot card' : 'Off'}</button></div></div><p class="muted" style="margin:0 0 10px;font-size:13px">One save slot, saved automatically${Store.db ? ' to your account' : ' in this browser'}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tutreplay">Replay the tour</button><button class="btn danger" data-act="newcareer">Start a new career</button></div></section></div></div>`;
 }
 
 // ---------- season end ----------
@@ -3606,7 +3576,7 @@ function seasonView() {
   else if (e.outcome === 'relegated') { title = 'Relegated'; line = c.name + ' finish ' + TL.ord(e.pos) + ' and drop back down.'; }
   else { title = 'Season over'; line = c.name + ' finish ' + TL.ord(e.pos) + (e.playoff && e.playoff.reached ? ' and lose in the play-offs.' : e.playoff ? ' but miss out in the play-offs.' : '.'); }
   const verdict = e.midSeason ? '' : `<div class="card"><b>Board: ${e.met ? 'target met' : 'target missed'}</b><div class="muted" style="font-size:13px;margin-top:4px">${esc(S.board.label)} · coach rating ${e.repD >= 0 ? '+' : ''}${e.repD}${e.sacked ? ' · you have been sacked' : ''}</div></div>`;
-  const offers = e.offers.map((o, i) => `<div class="offer"><div style="display:flex;gap:12px;align-items:center">${crest({ ...o, short: o.code || shortOf(o.name) }, 50)}<div style="flex:1"><div class="display" style="font-size:22px">${esc(o.name)}</div><div class="muted" style="font-size:13px;font-weight:600">${o.abroad ? `<span class="abroad">✈ ${esc(TL.NATIONS[o.nation].name)}</span> ` : ''}${esc(TL.NATIONS[o.nation || S.nation].tiers[o.tier])} · ${esc(o.target)} · budget ${fmtM(o.budget)}</div></div></div><button class="btn primary" data-act="takeoffer" data-arg="${i}">Take the job</button></div>`).join('');
+  const offers = e.offers.map((o, i) => `<div class="offer"><div style="display:flex;gap:12px;align-items:center">${crest({ ...o, short: o.code || shortOf(o.name) }, 50)}<div style="flex:1"><div class="display" style="font-size:22px">${esc(o.name)}</div><div class="muted" style="font-size:13px;font-weight:600">${o.abroad ? `<span class="abroad">${esc(TL.NATIONS[o.nation].name)}</span> ` : ''}${esc(TL.NATIONS[o.nation || S.nation].tiers[o.tier])} · ${esc(o.target)} · budget ${fmtM(o.budget)}</div></div></div><button class="btn primary" data-act="takeoffer" data-arg="${i}">Take the job</button></div>`).join('');
   const nextTier = P.tiers[TL.clamp(S.league.tier + (e.outcome === 'promoted' ? 1 : e.outcome === 'relegated' ? -1 : 0), 0, 3)];
   return `<div class="stack" style="max-width:640px;margin:8px auto 0"><div class="result-hero"><div class="label" style="color:var(--lime)">Season ${S.season}</div><div class="display sc" style="font-size:60px">${title}</div><div style="font:700 15px/1.4 Archivo,sans-serif">${esc(line)}</div></div>${verdict}
     <section><div class="sec-h"><h2>Job offers</h2><span class="label">${e.offers.length}</span></div><div class="list">${offers || '<div class="card empty">No clubs have called. Keep winning and they will.</div>'}</div></section>
@@ -3624,7 +3594,7 @@ function renderOverlay() {
     if (U.stopKey !== key) { U.stopKey = key; setTimeout(showStop, 0); return; }
     if (!U.stopRes) ov.innerHTML = stopSheet(); return;
   }
-  if (U.modal) { ov.innerHTML = modalSheet(); return; }
+  if (U.modal) { ov.innerHTML = modalSheet(); keyboardify(ov); return; }
   ov.innerHTML = '';
 }
 function halfSheet(m) {
@@ -3645,8 +3615,12 @@ function halfSheet(m) {
 function modalSheet() {
   const md = U.modal;
   if (md.type === 'level') return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="lvh"><div class="sheet stack" style="position:relative;overflow:hidden">${reduced() ? '' : `<div class="confetti">${Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 31) % 100}%;background:${['#C8A04B', '#B6E13B', '#7A3FE0', '#2F5BFF'][i % 4]};animation-delay:${(i % 6) * .08}s"></i>`).join('')}</div>`}<div class="label">Coach level ${S.coach.level}</div><h3 class="display" id="lvh" style="font-size:44px;color:var(--gold)">Level up!</h3><p class="muted" style="margin:0">Pick one skill to improve. Your coach rating goes up by one.</p>${Object.entries(TL.STAT_LABELS).map(([k, l]) => `<button class="row" data-act="lvl" data-arg="${k}"><div class="main"><div class="t">${l}</div><div class="s">${{ tactics: 'Small boost to team strength in matches', manage: 'Morale holds; the board forgives bad runs', youth: 'Young players grow faster', negotiate: 'Clubs accept lower bids' }[k]}</div></div><b>${S.coach.stats[k]} → ${S.coach.stats[k] + 1}</b></button>`).join('')}</div></div>`;
-  if (md.type === 'derbyq') { const fx = TL.weekFixture(), opp = fx && TL.clubById(fx[0] === S.clubId ? fx[1] : fx[0]); return `<div class="overlay" role="dialog" aria-modal="true"><div class="sheet stack"><div style="font-size:40px">🔥</div><h3 class="display">It's the derby</h3><p style="margin:0;font-weight:600">${esc(opp ? opp.name : 'Your rivals')}. Bragging rights. You sure you want to sim this one?</p><button class="btn primary big" data-act="derbyplay">Play it</button><button class="btn" data-act="derbysim">Sim anyway</button></div></div>`; }
+  if (md.type === 'derbyq') { const fx = TL.weekFixture(), opp = fx && TL.clubById(fx[0] === S.clubId ? fx[1] : fx[0]); return `<div class="overlay" role="dialog" aria-modal="true"><div class="sheet stack"><h3 class="display">It's the derby</h3><p style="margin:0;font-weight:600">${esc(opp ? opp.name : 'Your rivals')}. Bragging rights. You sure you want to sim this one?</p><button class="btn primary big" data-act="derbyplay">Play it</button><button class="btn" data-act="derbysim">Sim anyway</button></div></div>`; }
   if (md.type === 'xpshop') return xpShop();
+  if (md.type === 'keys') return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="kyh"><div class="sheet stack"><h2 class="display" id="kyh" style="margin:0">Keyboard</h2>
+    <div class="keys"><kbd>Tab</kbd><span>Move between controls</span><kbd>Enter</kbd><span>Press the focused control</span><kbd>Space</kbd><span>Skip a shot replay</span><kbd>Esc</kbd><span>Close this or the shot card</span><kbd>P</kbd><span>Pause or resume the match</span><kbd>?</kbd><span>This list</span></div>
+    <p class="line-note">Every chance can be played from its decision screen: Shoot, Pass or Let him decide. The flashback shot has a keyboard shot button: Tab to it on the shot screen.</p>
+    <button class="btn primary" data-act="closemodal">Close</button></div></div>`;
   if (md.type === 'pers') return persSheet();
   if (md.type === 'scout2') return scout2Sheet();
   if (md.type === 'nego') return negoSheet();
@@ -3666,7 +3640,7 @@ function openChance(flash) {
   let keeper = 'C', tell = 'C';
   if (flash) { info = { shooter: { id: -1, fn: bossName(), n: S.coach.name, pos: 'FWD', age: 24, a: [68, 66, 40, 64, 60] }, gkDef: 60, shootOdds: .5 }; minute = 90; const r = Math.random(); keeper = r < .45 ? 'L' : r < .55 ? 'C' : 'R'; tell = Math.random() < .8 ? keeper : (keeper === 'L' ? 'R' : 'L'); }
   else { const m = S.match; if (!m || !m.pending || m.pending.type !== 'chance') return; info = TL.chanceInfo(m); minute = m.pending.minute; keeper = m.pending.keeper || 'C'; tell = m.pending.tell || keeper; }
-  const pc = flash ? null : S.match.pending; const lane = flash ? (Math.random() - .5) * .8 : (pc.lane || 0), dist = flash ? 'box' : (pc.dist || 'box'), situation = flash ? 'through' : (pc.situation || 'through');
+  const pc = flash ? null : S.match.pending; const lane = 0, dist = flash ? 'box' : (pc.dist || 'box'), situation = flash ? 'through' : (pc.situation || 'through');
   const kx = flash ? lane * .4 : (pc.kx || 0), lean = flash ? 0 : (pc.lean || 0);
   if (!flash) { const secs = dirStopBudget(S.match, 'chance'); if (!secs) { const r = TL.resolveChance(S.match, 'auto'); toast('Auto: ' + r.text); continueMatch(); return; } U.chanceSecs = secs; }
   const oppC = flash ? null : TL.clubById(S.match.userHome ? S.match.awayId : S.match.homeId);
@@ -3700,7 +3674,7 @@ function chanceBody(c) {
       <button class="btn ghost" data-act="chauto" style="height:40px;font-size:13px">Let him decide</button></div>`;
   }
   if (c.stage === 'swipe') return swipeStage(c);
-  if (c.stage === 'read') { const iq = sh.a[3]; return `${head}<div class="goalwrap">${goalSvg(c)}<span class="tellhint" id="tellhint" style="left:${c.tell === 'L' ? 22 : c.tell === 'R' ? 70 : 46}%;display:none" aria-hidden="true">👀</span>${Object.entries(TL.ZONES).map(([k, z]) => { const [x, y, w, h] = ZBOX[k]; return `<button class="zonebtn dim" data-act="chzone" data-arg="${k}" style="left:${x / 3.2}%;top:${y / 1.9}%;width:${w / 3.2}%;height:${h / 1.9}%" aria-label="${z.label}">${z.label}</button>`; }).join('')}</div><div class="cin"><div style="font:800 16px/1.3 Archivo,sans-serif" id="readtxt">Watch the keeper...</div><div class="readbar"><i id="readfill" style="width:100%"></i></div><div class="kbd">Watch him closely. Then pick your spot.</div>${c.flash ? '' : '<button class="btn ghost" data-act="chback" style="height:38px;font-size:13px">Back</button>'}</div>`; }
+  if (c.stage === 'read') { const iq = sh.a[3]; return `${head}<div class="goalwrap">${goalSvg(c)}<span class="tellhint" id="tellhint" style="left:${c.tell === 'L' ? 22 : c.tell === 'R' ? 70 : 46}%;display:none" aria-hidden="true">•</span>${Object.entries(TL.ZONES).map(([k, z]) => { const [x, y, w, h] = ZBOX[k]; return `<button class="zonebtn dim" data-act="chzone" data-arg="${k}" style="left:${x / 3.2}%;top:${y / 1.9}%;width:${w / 3.2}%;height:${h / 1.9}%" aria-label="${z.label}">${z.label}</button>`; }).join('')}</div><div class="cin"><div style="font:800 16px/1.3 Archivo,sans-serif" id="readtxt">Watch the keeper...</div><div class="readbar"><i id="readfill" style="width:100%"></i></div><div class="kbd">Watch him closely. Then pick your spot.</div>${c.flash ? '' : '<button class="btn ghost" data-act="chback" style="height:38px;font-size:13px">Back</button>'}</div>`; }
   if (c.stage === 'ring') return `${head}<div class="goalwrap" data-act="chstrike">${goalSvg(c)}</div><div class="cin"><div style="font:800 16px/1.3 Archivo,sans-serif">${TL.ZONES[c.zone].label}. Tap when the ring hits green!</div><div class="grades"><span style="background:#FFD84A;color:#0B0D12">PERFECT</span><span style="background:var(--lime);color:#0B0D12">GREAT</span><span>GOOD</span><span style="color:var(--signal)">MISS</span></div><div class="kbd">Technical (${sh.a[1]}) slows the ring. Shot Power (${sh.a[0]}) beats the keeper. Space works too.</div><button class="btn primary big" data-act="chstrike" id="strikebtn">Strike!</button></div>`;
   if (c.stage === 'result') {
     const r = c.res;
@@ -3910,10 +3884,10 @@ function swipeSvg(c) {
 }
 function swipeStage(c) {
   const sh = c.info.shooter, tip = (S.shotTut || 0) < SHOT_TIPS.length ? SHOT_TIPS[S.shotTut || 0] : null;
-  return `<div class="cin" style="padding-bottom:4px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="display chtitle" id="chh">Chance!</div>${c.flash ? `<div class="label">${c.minute}'</div>` : ringHTML('cd', U.chanceSecs || STOP_TIMER.chance)}</div>${c.info.shooter && S.match && S.match.hotPlayers && S.match.hotPlayers[c.info.shooter.id] ? '<span class="tagHot">🔥 On a hot streak</span>' : ''}</div>
+  return `<div class="cin" style="padding-bottom:4px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="display chtitle" id="chh">Chance!</div>${c.flash ? `<div class="label">${c.minute}'</div>` : ringHTML('cd', U.chanceSecs || STOP_TIMER.chance)}</div>${c.info.shooter && S.match && S.match.hotPlayers && S.match.hotPlayers[c.info.shooter.id] ? '<span class="tagHot">On a hot streak</span>' : ''}</div>
   <div class="cin" style="padding-top:0;padding-bottom:6px"><span class="sitch">${esc({ cutback: 'Cut-back, six-yard box', rebound: 'Rebound in the box', through: 'Through on goal', cross: 'Cross to the back post', dribble: 'Beat his man in the box', edge: 'Space on the edge of the box', freekick: 'Free kick, 20 yards out' }[c.situation] || 'Through on goal')}${Math.abs(c.lane || 0) > .5 ? ' · tight angle' : ''}</span></div>
   ${tip ? `<div class="tuthint"><b>TIP ${(S.shotTut || 0) + 1}/3 · ${tip[0].toUpperCase()}</b> ${esc(tip[1])} <button data-act="shottutskip">Skip tips</button></div>` : ''}
-  <div class="swipewrap" id="swipewrap">${swipeSvg(c)}<div class="swipehint" id="swipehint">Swipe up to shoot ↑</div></div>
+  <div class="swipewrap" id="swipewrap">${swipeSvg(c)}<div class="swipehint" id="swipehint">Swipe up to shoot ↑</div></div>${c.flash ? '<button class="btn sr-focus" data-act="autoshot">Shoot (keyboard)</button>' : ''}
   <div class="cin" id="swipecin">
   ${c.flash ? '' : '<button class="btn ghost" data-act="chback" style="height:38px;font-size:13px">Back</button>'}</div>`;
 }
@@ -4088,6 +4062,7 @@ function afterShot() {
   c.stage = 'result';
   keeperLand(c, skip);
   ballAfter(c, skip);
+  announce(`${c.caught ? 'Caught by the keeper' : resultLabel(r)}. xG ${(r.p || r.base || 0).toFixed(2)}.`, true);
   const fx = r.goal ? GOAL_FX[goalTier(r)] : null;
   if (r.tier === 'post') { if (wrap && !skip) { wrap.style.setProperty('--shake', '4px'); wrap.classList.add('camshake'); } SFX.post(); }
   if (fx && fx.shake && wrap && !skip) { wrap.style.setProperty('--shake', fx.shake + 'px'); wrap.classList.add('camshake'); }
@@ -4113,7 +4088,7 @@ function afterShot() {
       award('first_goal');
       if (r.label === 'TOP BINS!') award('top_corner'); if (r.label === 'WHAT A CURLER!') award('curler'); if (r.label === 'SCREAMER!') award('screamer');
       if (r.label === 'ROCKET!') award('rocket'); if (r.label === 'DINKED IT!') award('dink');
-      if (Math.abs(c.lane || 0) > .5) award('farpost'); if (c.dist === 'edge') award('longrange');
+      if (Math.abs(c.res.fx || 0) > .92) award('farpost'); if (c.dist === 'edge') award('longrange');
       if (inp.grade === 'perfect' && m) { m.perfectGoals = (m.perfectGoals || 0) + 1; if (m.perfectGoals >= 3) award('perfect_hat'); }
     }
     if (r.why === 'post' || r.why === 'bar') { S.woodwork = (S.woodwork || 0) + 1; if (S.woodwork >= 3) award('post_rattler'); }
@@ -4163,7 +4138,7 @@ function defendSheet() {
   const sh = c && TL.playerById(c.shooter);
   return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="dfh"><div class="sheet stack defend"><div style="display:flex;justify-content:space-between;align-items:center"><div class="display big" id="dfh">Their chance!</div><span class="label" style="color:rgba(255,255,255,.7)">${c ? c.minute : ''}'</span></div>
     <div style="display:flex;gap:12px;align-items:center">${crest(opp, 44)}<div style="font:700 15px/1.35 Archivo,sans-serif">${esc(sh ? fullName(sh) : 'Their striker')} is through on goal. Where does your keeper go?</div></div>
-    <div class="divebtns"><button data-act="dive" data-arg="L">⬅<br>Dive left</button><button data-act="dive" data-arg="C">⬆<br>Stay big</button><button data-act="dive" data-arg="R">Dive right ➡<br></button></div>
+    <div class="divebtns"><button data-act="dive" data-arg="L">⬅<br>Dive left</button><button data-act="dive" data-arg="C">↑<br>Stay big</button><button data-act="dive" data-arg="R">Dive right →<br></button></div>
     <div class="kbd" style="color:rgba(255,255,255,.7)">Guess right and your keeper has a great chance. Better keepers save more.</div></div></div>`;
 }
 
@@ -4182,41 +4157,31 @@ function dirRate(m) {
   return r;
 }
 function dirSpare(m) { return DIR.CAP - clockNow() - minutesLeft(m) * DIR.MIN - (m.halfDone ? 0 : DIR.HT_MIN) - 2; }
-function dirStopBudget(m, type) { const t = STOP_TIMER[type] || 5, spare = dirSpare(m); if (spare >= t + 2) return t; if (spare >= DIR.STOP_MIN + 1) return Math.max(DIR.STOP_MIN, Math.floor(spare - 1)); return 0; }
+function dirStopBudget(m, type) { if (S.settings && S.settings.untimed) return STOP_TIMER[type] || 5; const t = STOP_TIMER[type] || 5, spare = dirSpare(m); if (spare >= t + 2) return t; if (spare >= DIR.STOP_MIN + 1) return Math.max(DIR.STOP_MIN, Math.floor(spare - 1)); return 0; }
 // countdown ring shared by every stop card
 function ringHTML(id, secs) { return `<div class="cdring" id="${id}" style="--p:1" aria-label="${secs} seconds"><span>${secs}</span></div>`; }
 function startCountdown(secs, onEnd) {
   clockRun(false);   // the match clock pauses while the player decides
   stopCountdown(); if (!secs) return;
+  if (S && S.settings && S.settings.untimed) { document.querySelectorAll('.cdring span').forEach(sp => { sp.textContent = '–'; }); return; }   // timers off: take as long as you need
   const t0 = performance.now(), el = () => document.querySelector('.cdring');
   U.cd = { id: null, end: onEnd };
   const f = now => { if (!U.cd) return; const left = Math.max(0, secs - (now - t0) / 1000), r = el(); if (r) { r.style.setProperty('--p', (left / secs).toFixed(3)); const sp = r.querySelector('span'); if (sp) sp.textContent = Math.ceil(left); r.classList.toggle('low', left < 2.2); } if (left <= 0) { const cb = U.cd.end; U.cd = null; cb(); return; } U.cd.id = requestAnimationFrame(f); };
   U.cd.id = requestAnimationFrame(f);
 }
 function stopCountdown() { if (U.cd && U.cd.id) cancelAnimationFrame(U.cd.id); U.cd = null; }
-const GRILLO = {
-  chance: 'Big chance! Swipe it, son! Direction aims it, speed is power.',
-  defend: 'DANGER! Their man is through. Make the call before he does!',
-  shout: 'The manager is on the touchline. One shout changes the next ten minutes.',
-  late: 'Final minutes! Shut up shop or go for broke?',
-  injury: 'He is down and he is not getting up. Sub him or risk it?',
-  discipline: 'He is on a yellow and flying in. Calm him or he walks.',
-  read: 'The gaffer has spotted something. Brains win games!',
-  setpiece: 'Corner! Near post, back post or short? Pick it!',
-  flavour: 'Only in El Barro, folks. Only in El Barro.',
-};
 const lateOpts = m => { const us = m.userHome ? 0 : 1, d = m.score[us] - m.score[1 - us]; return d > 0 ? [['shut', 'Shut up shop', 'Defence +3, attack −3'], ['waste', 'Time-waste', 'Run the clock down'], ['go', 'Go for another', 'Attack +3, defence −3']] : d < 0 ? [['go', 'Go for it', 'Attack +3, defence −3'], ...(m.phase >= 28 ? [['keeper', 'Keeper up front', 'All in. Attack +6, defence −6']] : []), ['shut', 'Keep it tight', 'Don\'t lose by more']] : [['go', 'Go for the winner', 'Attack +3, defence −3'], ['shut', 'Settle for a point', 'Defence +3, attack −3']]; };
 function stopSpec(st, m) {
   const p = st.pid && TL.playerById(st.pid), sh = st.shooter && TL.playerById(st.shooter), us = m.userHome ? 0 : 1, sc = `${m.score[0]}–${m.score[1]}`;
   switch (st.type) {
-    case 'defend': return { icon: '🚨', title: 'DANGER!', sub: `${sh ? fullName(sh) : 'Their striker'} is through on goal.`, opts: [['close', 'Close him down', 'Big cut to his chance. Might give a foul.'], ['stay', 'Stay on your feet', 'Small cut. No risk.'], ['foul', 'Take one for the team', 'Stops it. Yellow card, small red risk.']], danger: true };
-    case 'shout': return { icon: '📣', title: st.why === 'conceded' ? 'We\'ve conceded' : 'Losing our grip', sub: 'Get a message to the players. Lasts 10 minutes.', opts: Object.entries(TL.SHOUTS).map(([k, s]) => [k, s.label, fxTxt(s)]) };
-    case 'late': return { icon: '⏱', title: 'Late-game call', sub: `${st.minute}' · ${sc}. How do we finish?`, opts: lateOpts(m) };
-    case 'read': return { icon: '🧠', title: 'Tactical read', sub: ({ fullback: `Their ${st.flank}-back keeps bombing forward.`, tired: `Their ${st.flank} side is tiring.`, press: `They're pressing high down the ${st.flank}.` })[st.what] + ' Exploit it?', opts: [['yes', 'Exploit it', 'Attack +2.5, defence −1.5'], ['ignore', 'Ignore it', 'Stick with the plan']] };
-    case 'injury': return { icon: '🚑', title: `${p ? fullName(p) : 'A player'} is down`, sub: 'He\'s holding his knee.', opts: [['sub', 'Sub now', 'Best like-for-like replacement'], ['play', 'Play on', 'He plays at 80%'], ['physio', 'Physio check', 'Ten men for a spell, then decide']] };
-    case 'discipline': return { icon: '🟨', title: `${p ? fullName(p) : 'He'} is on a yellow`, sub: 'And he just flew into another tackle.', opts: [['calm', 'Calm him down', `Man-management ${S.coach.stats.manage}: better odds`], ['leave', 'Leave him on', 'Real red-card risk'], ['sub', 'Sub him off', 'Safe, costs a sub']] };
-    case 'setpiece': return { icon: '🚩', title: 'Corner!', sub: 'Pick the routine.', opts: [['near', 'Near post', 'Flick-on, chaos'], ['far', 'Back post', 'Big men attack it'], ['short', 'Short', 'Keep it, build again']] };
-    case 'flavour': return st.kind === 'dog' ? { icon: '🐕', title: 'Dog on the pitch!', sub: 'A stray has the ball and won\'t give it back.', opts: [['ok', 'Wait it out', 'Momentum resets']] } : st.kind === 'flood' ? { icon: '💡', title: 'Floodlight flicker', sub: 'Half the lights just went out.', opts: [['play', 'Play on', 'Keep the rhythm'], ['stop', 'Ask for a stop', 'Both sides get a breather']] } : { icon: '📺', title: 'VAR check', sub: 'Checking the last goal...', opts: [['ok', 'Wait for it', 'Suspense']] };
+    case 'defend': return { title: 'DANGER!', sub: `${sh ? fullName(sh) : 'Their striker'} is through on goal.`, opts: [['close', 'Close him down', 'Big cut to his chance. Might give a foul.'], ['stay', 'Stay on your feet', 'Small cut. No risk.'], ['foul', 'Take one for the team', 'Stops it. Yellow card, small red risk.']], danger: true };
+    case 'shout': return { title: st.why === 'conceded' ? 'We\'ve conceded' : 'Losing our grip', sub: 'Get a message to the players. Lasts 10 minutes.', opts: Object.entries(TL.SHOUTS).map(([k, s]) => [k, s.label, fxTxt(s)]) };
+    case 'late': return { title: 'Late-game call', sub: `${st.minute}' · ${sc}. How do we finish?`, opts: lateOpts(m) };
+    case 'read': return { title: 'Tactical read', sub: ({ fullback: `Their ${st.flank}-back keeps bombing forward.`, tired: `Their ${st.flank} side is tiring.`, press: `They're pressing high down the ${st.flank}.` })[st.what] + ' Exploit it?', opts: [['yes', 'Exploit it', 'Attack +2.5, defence −1.5'], ['ignore', 'Ignore it', 'Stick with the plan']] };
+    case 'injury': return { title: `${p ? fullName(p) : 'A player'} is down`, sub: 'He\'s holding his knee.', opts: [['sub', 'Sub now', 'Best like-for-like replacement'], ['play', 'Play on', 'He plays at 80%'], ['physio', 'Physio check', 'Ten men for a spell, then decide']] };
+    case 'discipline': return { title: `${p ? fullName(p) : 'He'} is on a yellow`, sub: 'And he just flew into another tackle.', opts: [['calm', 'Calm him down', `Man-management ${S.coach.stats.manage}: better odds`], ['leave', 'Leave him on', 'Real red-card risk'], ['sub', 'Sub him off', 'Safe, costs a sub']] };
+    case 'setpiece': return { title: 'Corner!', sub: 'Pick the routine.', opts: [['near', 'Near post', 'Flick-on, chaos'], ['far', 'Back post', 'Big men attack it'], ['short', 'Short', 'Keep it, build again']] };
+    case 'flavour': return st.kind === 'dog' ? { title: 'Dog on the pitch!', sub: 'A stray has the ball and won\'t give it back.', opts: [['ok', 'Wait it out', 'Momentum resets']] } : st.kind === 'flood' ? { title: 'Floodlight flicker', sub: 'Half the lights just went out.', opts: [['play', 'Play on', 'Keep the rhythm'], ['stop', 'Ask for a stop', 'Both sides get a breather']] } : { title: 'VAR check', sub: 'Checking the last goal...', opts: [['ok', 'Wait for it', 'Suspense']] };
   }
   return null;
 }
@@ -4226,11 +4191,10 @@ function stopSheet() {
   const sp = stopSpec(st, m); if (!sp) return '';
   const def = TL.stopDefault(st, m), secs = U.stopSecs || STOP_TIMER[st.type];
   S.seenStops = S.seenStops || {};
-  const first = !S.seenStops[st.type]; const voice = S.league.tier <= 1 ? '📻 El Grillo, Radio Barro' : '📺 Touchline Sports';
-  if (U.stopRes) return `<div class="overlay" role="dialog" aria-modal="true"><div class="sheet stack stopcard${sp.danger ? ' danger' : ''}"><div class="stophead"><span class="sic">${sp.icon}</span><div style="flex:1"><div class="label">${st.minute}'</div><h3 class="display">${esc(sp.title)}</h3></div></div><div class="why2">${esc(U.stopRes)}</div></div></div>`;
-  return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sth"><div class="sheet stack stopcard${sp.danger ? ' danger' : ''}"><div class="stophead"><span class="sic" aria-hidden="true">${sp.icon}</span><div style="flex:1"><div class="label">${st.minute}' · ${m.score[0]}–${m.score[1]}</div><h3 class="display" id="sth">${esc(sp.title)}</h3></div>${ringHTML('cd', secs)}</div>
+  const first = !S.seenStops[st.type];
+  if (U.stopRes) return `<div class="overlay" role="dialog" aria-modal="true"><div class="sheet stack stopcard${sp.danger ? ' danger' : ''}"><div class="stophead"><div style="flex:1"><div class="label">${st.minute}'</div><h3 class="display">${esc(sp.title)}</h3></div></div><div class="why2">${esc(U.stopRes)}</div></div></div>`;
+  return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sth"><div class="sheet stack stopcard${sp.danger ? ' danger' : ''}"><div class="stophead"><div style="flex:1"><div class="label">${st.minute}' · ${m.score[0]}–${m.score[1]}</div><h3 class="display" id="sth">${esc(sp.title)}</h3></div>${ringHTML('cd', secs)}</div>
     <div class="stopsub">${esc(sp.sub)}</div>
-    ${first ? `<div class="grillo"><b>${voice}:</b> "${esc(GRILLO[st.type] || '')}"</div>` : ''}
     <div class="stopopts">${sp.opts.map(([k, l, d]) => `<button class="stopopt${k === def ? ' def' : ''}" data-act="stopc" data-arg="${k}"><b>${esc(l)}</b><span>${esc(d)}</span>${k === def ? '<i>Default</i>' : ''}</button>`).join('')}</div></div></div>`;
 }
 function showStop() {
@@ -4261,7 +4225,7 @@ function liveControls(m) {
   const shoutRow = U.liveShout ? `<div class="chips">${Object.entries(TL.SHOUTS).map(([k, s]) => `<button class="chip" data-act="lshout" data-arg="${k}">${s.label}</button>`).join('')}<button class="chip" data-act="lshoutx">✕</button></div>` : '';
   const subRow = U.liveSub ? (U.liveSub.out == null ? `<div class="hint" style="margin:0">Who comes off? Change happens at the next dead ball.</div><div class="chips">${onP.map(p => `<button class="chip" data-act="lsubout" data-arg="${p.id}">${esc(p.n.split(' ').slice(-1)[0])} · ${p.fit}%</button>`).join('')}<button class="chip" data-act="lsubx">✕</button></div>` : `<div class="hint" style="margin:0">Bring on:</div><div class="chips">${bench.map(p => `<button class="chip" data-act="lsubin" data-arg="${p.id}">${esc(p.n.split(' ').slice(-1)[0])} · ${p.pos} ${ovr(p)}</button>`).join('')}<button class="chip" data-act="lsubx">✕</button></div>`) : '';
   const subsLeft = m.subs - (m.queue || []).length;
-  return `<div class="livectl"><button class="btn" data-act="pause" aria-label="${U.timer ? 'Pause' : 'Play'}">${icon(U.timer ? 'pause' : 'play', 18)}</button><button class="btn" data-act="lshoutopen" ${cool || m.done ? 'disabled' : ''}>📣 ${cool ? 'Shout in ' + cool * 3 + '\'' : 'Shout'}</button><button class="btn" data-act="lsubopen" ${subsLeft <= 0 || m.done ? 'disabled' : ''}>🔁 Sub · ${subsLeft}</button><button class="btn primary" data-act="skip" aria-label="Fast-forward to the next stop" ${m.done || m.pending ? 'disabled' : ''}>▸▸</button></div>${shoutRow}${subRow}${(m.queue || []).length ? `<div class="hint" style="margin:0">🔁 ${m.queue.map(q => esc((TL.playerById(q.in) || {}).n || '')).join(', ')} warming up...</div>` : ''}`;
+  return `<div class="livectl"><button class="btn" data-act="pause" aria-label="${U.timer ? 'Pause' : 'Play'}">${icon(U.timer ? 'pause' : 'play', 18)}</button><button class="btn" data-act="lshoutopen" ${cool || m.done ? 'disabled' : ''}>${cool ? 'Shout in ' + cool * 3 + '\'' : 'Shout'}</button><button class="btn" data-act="lsubopen" ${subsLeft <= 0 || m.done ? 'disabled' : ''}>Sub · ${subsLeft}</button><button class="btn primary" data-act="skip" aria-label="Fast-forward to the next stop" ${m.done || m.pending ? 'disabled' : ''}>▸▸</button></div>${shoutRow}${subRow}${(m.queue || []).length ? `<div class="hint" style="margin:0">Subs queued: ${m.queue.map(q => esc((TL.playerById(q.in) || {}).n || '')).join(', ')} warming up...</div>` : ''}`;
 }
 function lastEffect(m) { const d = (m.decisions || []).slice().reverse().find(x => x.imp); if (!d) return ''; return `<div class="effline">${esc(d.label)} (${d.min}'): ${esc(fxTxt({ A: Math.round(d.imp.A * 10) / 10, M: Math.round(d.imp.M * 10) / 10, D: Math.round(d.imp.D * 10) / 10 }))}</div>`; }
 function turningPoint(m) {
@@ -4353,6 +4317,8 @@ function act(a, arg) {
     case 'resume': stopCountdown(); S.tips = S.tips || {}; S.tips.half = true; if (m) { m.pending = null; U.subOut = null; U.htSubs = false; ov.innerHTML = ''; continueMatch(); } return;
     case 'shottutskip': S.shotTut = SHOT_TIPS.length; Store.save(); { const t = document.querySelector('.tuthint'); if (t) t.remove(); } return;
     case 'cardexpand': { const c = U.chance, slot = document.getElementById('cardslot'); if (c && c.res && slot) slot.innerHTML = shotCard(c, c.res, false); return; }
+    case 'untimed': S.settings = S.settings || {}; S.settings.untimed = !S.settings.untimed; render(); return;
+    case 'autoshot': { const c = U.chance; if (!c || c.fired) return; const gx = (Math.random() < .5 ? -1 : 1) * (.55 + Math.random() * .3); fireShot({ gx, gh: .3 + Math.random() * .4, power: .78, raw: .78, curve: 0, type: 'normal', grade: shotGrade(.78) }); return; }
     case 'quickchances': S.settings = S.settings || {}; S.settings.quickChances = !S.settings.quickChances; render(); return;
     case 'pmopen': U.prematch = true; render(); window.scrollTo(0, 0); return;
     case 'pmback': U.prematch = false; render(); return;
@@ -4420,7 +4386,7 @@ function act(a, arg) {
     case 'negopen': { const o = S.offers.find(x => x.id === arg), p = o && TL.playerById(o.pid); if (!o || !p) return; const L = negoLines(o, p); U.modal = { type: 'nego', id: arg, ask: Math.round(o.fee * 1.15 * 1000) / 1000, log: [{ w: 'them', t: pickL(L.open, o.dseed || 1) }], typing: false }; ov.innerHTML = negoSheet(); SFX.tap(); return; }
     case 'ngask': negoSay(+arg); return;
     case 'ngstep': { const md = U.modal; md.ask = Math.max(.001, Math.round((md.ask + +arg) * 1000) / 1000); ov.innerHTML = negoSheet(); scrollChat(); return; }
-    case 'ngaccept': { const md = U.modal, o = S.offers.find(x => x.id === md.id), pp = o && TL.playerById(o.pid), paid = pp ? (pp.paid || 0) : 0; const msg = TL.respondOffer(md.id, true); if (/sold/.test(msg)) { SFX.cash(); md.log.push({ w: 'sys', t: esc(msg) + ' 🤝' }); if (o.fee > paid) award('profit'); if (paid > 0 && o.fee >= paid * 2) award('doubleup'); } else md.log.push({ w: 'sys', t: esc(msg) }); ov.innerHTML = negoSheet(); render(); ov.innerHTML = negoSheet(); scrollChat(); return; }
+    case 'ngaccept': { const md = U.modal, o = S.offers.find(x => x.id === md.id), pp = o && TL.playerById(o.pid), paid = pp ? (pp.paid || 0) : 0; const msg = TL.respondOffer(md.id, true); if (/sold/.test(msg)) { SFX.cash(); md.log.push({ w: 'sys', t: esc(msg) }); if (o.fee > paid) award('profit'); if (paid > 0 && o.fee >= paid * 2) award('doubleup'); } else md.log.push({ w: 'sys', t: esc(msg) }); ov.innerHTML = negoSheet(); render(); ov.innerHTML = negoSheet(); scrollChat(); return; }
     case 'ngwalk': { const md = U.modal; TL.respondOffer(md.id, false); md.log.push({ w: 'you', t: 'No deal. He stays.' }); md.log.push({ w: 'sys', t: 'Offer declined' }); render(); ov.innerHTML = negoSheet(); scrollChat(); return; }
     case 'cask': { const c = U.counter, st = c.ask < .05 ? .001 : c.ask < .2 ? .005 : c.ask < 1 ? .025 : .1; c.ask = Math.max(.001, Math.round((c.ask + st * +arg) * 1000) / 1000); render(); return; }
     case 'ccancel': U.counter = null; render(); return;
@@ -4476,6 +4442,11 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'split') { U.splitV = +e.target.value; render(); } if (e.target.id === 'msort') { U.mf.sort = e.target.value; render(); } if (e.target.id === 'swapsel') { U.bid.swap = +e.target.value || null; render(); } });
 document.addEventListener('keydown', e => {
+  const typing = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.tagName !== 'BUTTON' && !e.target.classList.contains('mrow')) { e.preventDefault(); e.target.click(); return; }
+  if (!typing && (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) && S && S.started && !U.chance) { e.preventDefault(); U.modal = { type: 'keys' }; render(); const b = ov.querySelector('[data-act="closemodal"]'); if (b) b.focus(); return; }
+  if (!typing && (e.key === 'p' || e.key === 'P') && S && S.match && !S.match.done && !U.chance && !S.match.pending) { e.preventDefault(); act('pause'); return; }
+  if (e.key === 'Escape' && U.modal && !U.chance) { act('closemodal'); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('mrow')) { e.preventDefault(); act(e.target.dataset.act, e.target.dataset.arg); Store.save(); return; }
   if (e.key === 'Enter' && e.target && e.target.id === 'noteinp') { act('noteadd'); Store.save(); return; }
   if (U.chance && U.chance.stage === 'anim' && (e.code === 'Space' || e.key === 'Escape')) { e.preventDefault(); U.chance.skip = true; return; }

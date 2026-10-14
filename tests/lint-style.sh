@@ -6,4 +6,7 @@ check "border-radius other than 0" 'border-radius:[^0;]|border-radius:0[.0-9]*[1
 check "gradient" 'gradient\('
 check "blurred box-shadow" 'box-shadow:[^;}]*[0-9]px +-?[0-9]+px +[1-9]'
 check "old fonts" 'Press Start|VT323|Anton'
+# no decorative emoji (§3 rule 8); status glyphs that sit beside text (✓ ✕ ★ ✚, arrows) are allowed
+em=$(python3 -c "import re,sys;s=open(sys.argv[1],encoding='utf-8').read();e=re.compile('[\U0001F300-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\u2B50\u23E9-\u23FA]');ok=set('★☆✓✕✗➜✚');print('\n'.join(f'{i+1}: '+m.group() for i,l in enumerate(s.split(chr(10))) for m in e.finditer(l) if m.group() not in ok))" "$f")
+if [ -n "$em" ]; then echo "FAIL emoji: $(echo "$em" | wc -l | tr -d ' ')"; echo "$em" | head -5; bad=1; fi
 [ $bad -eq 0 ] && echo "style lint: clean"; exit $bad

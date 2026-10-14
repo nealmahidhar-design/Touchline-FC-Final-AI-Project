@@ -1,0 +1,11 @@
+{
+  "name": "touchline",
+  "private": true,
+  "scripts": {
+    "test": "node tests/engine.test.js && sh tests/lint-style.sh && node tests/a11y.test.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "puppeteer-core": "^23.11.1"
+  }
+}

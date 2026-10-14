@@ -189,6 +189,11 @@ Tiers have no colors. A tier is shown as four square bars filled from the left i
 5. **Flush-left Swiss grid** (§12.1). Text flush left, numbers flush right in mono.
 6. **Prose is capped at 72ch** and is rare.
 7. **Whitespace budget:** at most 20% unused background per screen.
+8. **Dense, not busy.** Density means data, not decoration. Every element must map to a feature in this doc.
+   - **No emoji.** Icons are the SVG set. The only glyphs are status marks that sit next to text: ✓ ✕ ★ ✚ and plain arrows.
+   - **No flavour copy:** no page taglines, no speech-bubble avatars, no radio-commentator voice. A one-line note (`.line-note`) only when it tells the player something they need, such as "Paco is away scouting. Back in 2 weeks."
+   - **No screen repeats the nav:** the hub shows the next match and the to-do list, nothing that duplicates the tab bar.
+   - **Removed in the v3.1 cleanup:** the Matchday programme banner, the hub's "This week" grid, the match lower-third ribbon, the duplicate Match stats panel (the live stats strip replaces it), and emoji on to-dos, stop cards, the commentary feed, status chips and buttons.
 
 ---
 
@@ -497,6 +502,7 @@ Readouts measure the **aim** on a 7.32 × 2.44 m goal, where 1.0 `gx` = 366 cm a
 
 ### 8.7c Ball flight and after contact
 
+- **The ball is always in the middle.** Every chance is taken from the centre of the pitch (`lane` 0), at a distance of close, box or edge. The camera angle still changes for every chance, and the odds use the same centred position the player sees.
 - **Flight:** the ball flies in world space from the spot to the outcome's end point, projected each frame. Its size comes from perspective, and a ground shadow fades with height.
   - Arc is gravity: the hump is `g·T²/8`, with `T` = distance ÷ strike speed (11–37 m/s by power). Soft shots loop and drives stay flat. A chip peaks at 2.4 m.
   - Curve bulges the path out and bends it back in.
@@ -913,7 +919,7 @@ Concrete rules. They're testable, and the release checklist runs them.
 - **Contrast:** body text at least 4.5:1, text 18px bold and above at least 3:1, UI components and graphics at least 3:1. Palettes are validated by the generator (§2.4, §11.7).
 - **Never color alone:** every state pairs fill with a glyph or text (ladders §2.6). Threats have rank badges, and intel has %.
 - **Color-blind check:** threat colors were chosen for distinct lightness as well as hue. Each new palette must pass a deuteranopia/protanopia simulation with its threats distinguishable.
-- **Text resize:** all sizes in `rem`, and layouts must survive 200% zoom without horizontal page scroll (the chance screen excepted).
+- **Reflow:** layouts must survive 200% zoom without horizontal page scroll, and never fail before 320 CSS px wide (WCAG 1.4.10: 1280 at 400%). The chance screen is excepted. The header's club name truncates before anything scrolls.
 - **Flashes:** at most 3 per second, no larger than 25% of the viewport or 340×256 px, never red (§7).
 
 ### 13.2 Operation
@@ -921,8 +927,11 @@ Concrete rules. They're testable, and the release checklist runs them.
 - **Keyboard:** every action is reachable by keyboard. Tab order follows reading order (rail → header band → content left to right → context rail).
 - **Focus ring:** `outline: 3px solid var(--ink); outline-offset: 2px;` plus a 3px `--bg` inner gap, so it's visible on any fill. Never `outline: none`.
 - **Shortcuts:** shown in mono inside buttons. `?` opens the shortcut list.
-- **The shot itself is swipe only** (a design decision: the shot screen stays uncluttered). Mouse drag works on web. Keyboard and switch users take every chance through the decision screen: **Shoot**, **Pass** or **Let him decide**. "Let him decide" resolves the chance automatically, so no chance requires a swipe. *Known gap:* the career-start flashback shot has no decision screen, so it needs a swipe or drag.
-- **Timing:** the chance countdown can be turned off ("Unlimited chance time" setting), per WCAG 2.2.1. The optional timing ring is never required.
+- **The shot itself is swipe only** (a design decision: the shot screen stays uncluttered). Mouse drag works on web. Keyboard and switch users take every chance through the decision screen: **Shoot**, **Pass** or **Let him decide**. "Let him decide" resolves the chance automatically, so no chance requires a swipe. The career-start flashback shot has no decision screen, so it has a **Shoot (keyboard)** button that is invisible until it gets keyboard focus. The swipe screen stays clean for touch and mouse players.
+- **Timing:** every decision countdown can be turned off with **Career → Save → Decision timers: Off**, per WCAG 2.2.1. The ring shows "–" and the match waits. The optional timing ring is never required.
+- **Focus is kept across re-renders.** The whole screen re-renders on every action, so focus is remembered by `data-act` + `data-arg` and put back. When the screen changes, focus moves to its `h1`.
+- **Anything clickable is reachable:** a non-button `[data-act]` gets `role="button"`, `tabindex="0"` and Enter/Space, unless it contains its own controls (never a button inside a button).
+- **Shortcuts:** `?` (or Shift+/) opens the list. `P` pauses or resumes, `Space` skips a replay, `Esc` closes.
 - **Hit targets:** at least 44×44px on xs–sm and at least 32×32px on md+. Allocation handles are 24×40 with a 44×44 hit area.
 
 ### 13.3 Understanding and assistive tech
@@ -930,14 +939,17 @@ Concrete rules. They're testable, and the release checklist runs them.
 - **Landmarks:** `nav` (rail and bottom bar), `main`, `aside` (context rail), and one `h1` per screen.
 - **Tables:** real `<table>` with `<th scope>` and sortable headers using `aria-sort`.
 - **Meters:** stat bars, the power strip and board confidence use `role="meter"` with `aria-valuenow/min/max`. Allocation bars use `role="slider"` on each handle.
-- **Live match:** commentary in `aria-live="polite"`; goals, cards and the shot result in `aria-live="assertive"` (one short line, such as "Goal. Top bins. xG 0.61").
+- **Live match:** two live regions live outside `#app` (`#srlive` polite, `#sralert` assertive), so re-renders never recreate them. `announce()` reads each new commentary line politely. Goals and the shot result are assertive, one short line such as "TOP BINS!. xG 0.61."
 - **Pitch tokens:** SVG `<g role="button" tabindex="0" aria-label="Number 9, striker, threat 1, 84 overall">`.
 - **Crests:** `aria-label="{club name} crest"`. Decorative hook glyphs are `aria-hidden`.
-- **Language:** `lang` attributes on Korean and Spanish strings (`<span lang="ko">진흙</span>`) so screen readers pronounce them correctly.
+- **Language:** `lang` attributes on Korean and Spanish strings (`<span lang="ko">진흙</span>`) so screen readers pronounce them correctly. *Not yet done:* the game shows only romanised names today (the Hangul tier names in the JSON aren't rendered), so this lands when local-script names appear.
 
 ### 13.4 Testing
 
-axe-core runs in CI on every screen. A manual keyboard-only pass and a VoiceOver pass happen per release, plus a 200% zoom pass at 1280 and 390 widths.
+`npm test` runs the engine tests, the style lint and `tests/a11y.test.js`.
+- **The a11y test:** it drives a fresh career through 21 screens in headless Chrome, at 1280 and 390 wide, and runs axe-core (WCAG 2.2 AA plus best practice) on each. Serious or critical violations fail the build, and so does any sideways scroll at the reflow width.
+- **CI:** `.github/workflows/test.yml` runs the same suite on every push.
+- **Manual passes** still happen per release: keyboard only, and VoiceOver.
 
 ---
 
@@ -1006,7 +1018,7 @@ A CI grep fails the build on any match of: `border-radius:(?!0)`, `gradient\(`, 
 - [x] Calendar: replace `WEEKS` with the JSON calendar, Advance / Sim to next event, a Calendar screen, Colombia's two-tournament format with cuadrangulares, and per-nation promotion and relegation. Starter ground traits (§11.3) take effect here too: most are tied to months. *(See §10.4.)*
 - [x] Money: `fmtM` / `fmtW` use `S.currency.symbol`.
 - [x] Korean name order and `M.J. KIM` shirt names.
-- [ ] Accessibility per §13; axe-core in CI.
+- [x] Accessibility per §13; axe-core in CI. *(Step 7. `lang` attributes wait for local-script names; see §13.3.)*
 - [x] Saves: bump the `Store` version. Old saves start a new career.
 
 ---
