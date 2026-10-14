@@ -531,6 +531,14 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:28px}
 .feed .ln:first-child{opacity:1}
 .feed .ln .mn{color:#B6E13B;min-width:34px}
 .feed .ln.big{color:var(--secondary)}
+.livestats{background:var(--surface);border:1px solid var(--seam);padding:8px 10px;display:grid;gap:6px}
+.lsrow{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;align-items:center;font:800 12px/1 var(--font-mono)}.lsrow .num:last-child{text-align:right}
+.lsbar{display:flex;height:8px;border:1px solid var(--black)}.lsbar i{display:block;height:100%}
+.lsnums{display:flex;justify-content:space-between;font:700 10px/1 var(--font-mono);color:var(--ink-2);letter-spacing:.06em}.lsnums b{color:var(--ink)}
+.feed .ln .tc{font:800 10px/1.6 var(--font-mono);padding:0 4px;border:1px solid var(--ink-3);color:var(--ink-2);flex:none}
+.feed .ln.mine .tc{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.feed .ln.stats{border-left-color:var(--seam);opacity:1}.feed .ln.stats .tx{font:700 12px/1.4 var(--font-mono);color:var(--secondary)}
+.feed .ln.pressure .tx{font-weight:800}
 .feed .ln.goal{color:var(--good);font-size:16px;font-weight:900;font-stretch:112%;letter-spacing:.01em}
 .feed .ln.card{color:var(--ink);font-weight:800}
 .feed .ln.new .tx{display:inline-block;overflow:hidden;white-space:nowrap;max-width:100%;animation:typew .55s steps(30,end) both}
@@ -804,6 +812,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #sw .posts{stroke:#000;stroke-width:.8}#sw .posts polygon{fill:#fff}
 #sw .netfill polygon{fill:var(--black);opacity:.14}
 #sw .kshadow{fill:var(--black);opacity:.22}
+#sw .ballsh{fill:var(--black)}
 #sw .kb{fill:var(--on-primary)}
 #sw .trail{stroke:var(--on-primary)}
 #sw .trail.perfect{stroke-width:11}
@@ -1427,6 +1436,7 @@ const TL = (() => {
     m.stats.poss[0] += possH; m.stats.poss[1] += 1 - possH;
     const minute = Math.min(90, Math.round((m.phase + 1) * 3));
     const us = m.userHome ? 0 : 1;
+    if (Math.floor(minute / 15) > Math.floor((m.phase * 3) / 15) && minute < 90) { const tp = m.stats.poss[0] + m.stats.poss[1] || 1; play(m, { min: minute, side: possH >= .5 ? 0 : 1, kind: 'stats', ph: Math.round(m.stats.poss[0] / tp * 100), sh: m.stats.shots.slice(), sot: m.stats.sot.slice() }); }   // FC-style stats line every 15 minutes
     let momentum = 0, shotThisPhase = false;
     // scripted user chance: one per half
     if (m.chancesTaken < m.chanceAt.length && m.phase === m.chanceAt[m.chancesTaken]) {
@@ -1452,15 +1462,17 @@ const TL = (() => {
         const passer = pickRole(info, ['MID', 'FWD', 'DEF'], shooter);
         const r2 = rnd(), how = r2 < .14 ? 'corner' : r2 < .22 ? 'freekick' : r2 < .34 ? 'counter' : r2 < .5 ? 'header' : r2 < .66 ? 'long' : 'open';
         if (rnd() < conv && s !== us && m.defOn && (m.defTaken || 0) < 2 && rnd() < .7 && shooter) { m.defTaken = (m.defTaken || 0) + 1; m.mom.push(momentum); m.phase++; m.pending = { type: 'defend', minute, shooter: shooter.id, side: s }; play(m, { min: minute, side: s, kind: 'big', a: sur(shooter), b: sur(passer), aId: shooter.id, bId: passer && passer.id }); return m.pending; }
-        if (rnd() < conv) { m.stats.sot[s] = Math.max(m.stats.sot[s], m.score[s] + 1); goal(m, s, shooter, minute); play(m, { min: minute, side: s, kind: 'goal', how, a: sur(shooter), b: sur(passer), aId: shooter && shooter.id, bId: passer && passer.id }); }
-        else play(m, { min: minute, side: s, kind: onT ? 'save' : 'miss', how, a: sur(shooter), b: sur(passer), aId: shooter && shooter.id, bId: passer && passer.id });
+        if (rnd() < conv) { m.stats.sot[s] = Math.max(m.stats.sot[s], m.score[s] + 1); goal(m, s, shooter, minute); play(m, { min: minute, side: s, kind: 'goal', how, a: sur(shooter), b: sur(passer), aId: shooter && shooter.id, bId: passer && passer.id, foot: shooter && shooter.foot }); }
+        else play(m, { min: minute, side: s, kind: onT ? 'save' : 'miss', how, a: sur(shooter), b: sur(passer), aId: shooter && shooter.id, bId: passer && passer.id, foot: shooter && shooter.foot });
         shotThisPhase = true;
       }
       if (rnd() < .2) m.stats.fouls[s]++;
       if (rnd() < .028) { const info = sideInfo(m, s); let p = info.club.players.find(x => x.id === pick(info.ids.filter(Boolean))); const hh = info.ids.map(id => info.club.players.find(x => x.id === id)).find(x => x && x.pers === 'Hothead'); if (hh && rnd() < .5) p = hh; if (p) { if (s === us && m.yellows[p.id] && !m.pending && stopOK(m)) { m.mom.push(momentum); m.phase++; play(m, { min: minute, side: s, kind: 'card', a: sur(p), aId: p.id }); return fireStop(m, { type: 'discipline', minute, pid: p.id }); } if (s === us) m.yellows[p.id] = 1; m.events.unshift({ min: minute, t: 'CARD', side: s, txt: p.n + ' · yellow' }); play(m, { min: minute, side: s, kind: 'card', a: sur(p), aId: p.id }); } }
     }
     m.mom.push(momentum);
-    if (!shotThisPhase) { const s = rnd() < possH ? 0 : 1, info = sideInfo(m, s); const a = pickRole(info, ['DEF', 'MID']), b = pickRole(info, ['MID', 'FWD'], a), c = pickRole(sideInfo(m, 1 - s), ['DEF', 'MID']); const k = rnd(); play(m, { min: minute, side: s, kind: k < .4 ? 'build' : k < .65 ? 'wing' : k < .82 ? 'press' : k < .92 ? 'offside' : 'foul', a: sur(a), b: sur(b), c: sur(c), aId: a && a.id, bId: b && b.id, cId: c && c.id }); }
+    if (!shotThisPhase) { const s = rnd() < possH ? 0 : 1, info = sideInfo(m, s); const a = pickRole(info, ['DEF', 'MID']), b = pickRole(info, ['MID', 'FWD'], a), c = pickRole(sideInfo(m, 1 - s), ['DEF', 'MID']); const k = rnd(), rec = m.mom.slice(-3), push = rec.length === 3 && rec.every(v => Math.sign(v) === Math.sign(rec[0])) && Math.abs(rec[0] + rec[1] + rec[2]) > .9;
+      if (push) { const ps = rec[0] > 0 ? 0 : 1, pi = sideInfo(m, ps), pa = pickRole(pi, ['MID', 'FWD']); play(m, { min: minute, side: ps, kind: 'pressure', a: sur(pa), aId: pa && pa.id }); }
+      else play(m, { min: minute, side: s, kind: k < .4 ? 'build' : k < .65 ? 'wing' : k < .82 ? 'press' : k < .92 ? 'offside' : 'foul', a: sur(a), b: sur(b), c: sur(c), aId: a && a.id, bId: b && b.id, cId: c && c.id }); }
     // injuries: automatic, no prompt
     if (rnd() < .005) {
       const id = pick(m.lineup.filter(Boolean)), p = playerById(id);
@@ -2840,12 +2852,27 @@ const HOWT = {
 };
 PT.offside = ['{b} breaks clear... flag up. Offside.', '{a} slides it to {b}... OFFSIDE.'];
 PT.foul = ['{c} clatters into {a}. Free kick.', 'Cynical from {c}. Foul on {a}.'];
+// play-by-play in the style of FC's sim ticker: who, how, from where, what happened
+PT.pressure = ['{t} are camped in the final third.', 'Wave after wave from {t}.', '{t} turning the screw. {a} demanding the ball.', 'All {t} now. The other lot can\'t get out.'];
+PT.build = PT.build.concat(['{a} switches it to {b}. {t} patient.', '{t} keep the ball. {a}, {b}, back to {a}.']);
+PT.wing = PT.wing.concat(['{b} skips past his man on the {w}!', '{a} finds {b} on the {w} overlap.']);
+const SHOT_FROM = { open: ['from the centre of the box', 'from the left side of the box', 'from the right side of the box', 'from a tight angle'], long: ['from outside the box', 'from 25 yards', 'from distance'], header: ['header from the centre of the box', 'header from six yards'], corner: ['header from a corner', 'volley from a corner'], freekick: ['direct free kick'], counter: ['on the counter, from the edge of the box', 'after a lightning break'] };
 function playText(p, m, home, away) {
+  const club = p.side === 0 ? home : away, t = club.name, w = p.y2 < 75 ? 'left' : 'right';
+  const fill = str => str.replace(/\{a\}/g, p.a || '').replace(/\{b\}/g, p.b || '').replace(/\{c\}/g, p.c || '').replace(/\{t\}/g, t).replace(/\{w\}/g, w);
+  const icon = { shoutl: '📣', offside: '🚩', foul: '🟥', goal: '⚽', save: '🧤', miss: '💨', big: '⚡', card: '🟨', sub: '🔁', inj: '🚑', ht: '⏸', ft: '🏁', press: '⚔', wing: '➜', build: '·', pressure: '🔥', stats: '▤' }[p.kind] || '·';
+  if (p.kind === 'stats') return { t: `${p.min}' — Possession ${p.ph}–${100 - p.ph} · Shots ${p.sh[0]}–${p.sh[1]} · On target ${p.sot[0]}–${p.sot[1]}`, icon, stat: true };
+  if (['goal', 'save', 'miss'].includes(p.kind)) {
+    const from = (SHOT_FROM[p.how] || SHOT_FROM.open)[p.n % (SHOT_FROM[p.how] || SHOT_FROM.open).length], foot = p.how === 'header' || p.how === 'corner' ? '' : (p.foot === 'Left' ? 'left-footed ' : 'right-footed ');
+    const corner = (p.gy < 72 ? 'top ' : 'bottom ') + (p.n % 2 ? 'left' : 'right') + ' corner', assist = p.b && p.b !== p.a ? ` Assisted by ${p.b}.` : '';
+    let line;
+    if (p.kind === 'goal') line = p.you ? `YOUR CALL... ${p.a} SCORES! ${foot}${p.how === 'header' ? 'header' : 'shot'} ${from}, into the ${corner}.` : `GOAL! ${t}. ${p.a} — ${foot}${p.how === 'header' || p.how === 'corner' ? '' : 'shot '}${from} to the ${corner}.${assist}`;
+    else if (p.kind === 'save') line = `Attempt saved. ${p.a} (${club.short}) ${foot}${p.how === 'header' || p.how === 'corner' ? '' : 'shot '}${from} is saved in the ${corner}.`;
+    else line = `Attempt missed. ${p.a} (${club.short}) ${foot}${p.how === 'header' || p.how === 'corner' ? '' : 'shot '}${from} ${p.gy < 75 ? 'is just too high' : 'misses to the ' + (p.n % 2 ? 'left' : 'right')}.`;
+    return { t: line.replace(/\s+/g, ' ').trim(), icon };
+  }
   const arr = (p.how && HOWT[p.kind] && HOWT[p.kind][p.how]) || PT[p.kind] || ['...'];
-  let t = arr[p.n % arr.length].replace('{a}', p.a || '').replace('{b}', p.b || '').replace('{c}', p.c || '');
-  if (p.you && p.kind === 'goal') t = 'YOUR CALL... ' + (p.a || '') + ' SCORES!!!';
-  const icon = { shoutl: '📣', offside: '🚩', foul: '🟥', goal: '⚽', save: '🧤', miss: '💨', big: '⚡', card: '🟨', sub: '🔁', inj: '🚑', ht: '⏸', ft: '🏁', press: '⚔', wing: '➜', build: '·' }[p.kind] || '·';
-  return { t, icon };
+  return { t: fill(arr[p.n % arr.length]), icon };
 }
 function matchView() {
   if (U.result) return resultView();
@@ -2855,7 +2882,8 @@ function matchView() {
   const sr = (l, a, b) => `<div class="statrow"><span>${a}</span><span class="mid">${l}</span><span>${b}</span></div>`;
   const plays = m.plays || [], last = plays[0];
   const lastSeen = U.lastPlayN || 0; U.lastPlayN = last ? last.n : 0;
-  const feed = plays.slice(0, 7).map((p, i) => { const { t, icon } = playText(p, m, home, away); const club = p.side === 0 ? home : away; return `<div class="ln ${p.kind}${i === 0 && p.n > lastSeen ? ' new' : ''}" style="--lc:${club.kit}"><span class="mn">${p.min}'</span><span aria-hidden="true">${icon}</span><span class="tx">${esc(t)}</span></div>`; }).join('');
+  const feed = plays.slice(0, m.mode === 'moments' ? 10 : 7).map((p, i) => { const { t, icon, stat } = playText(p, m, home, away); const club = p.side === 0 ? home : away, mine = club.id === S.clubId; return stat ? `<div class="ln stats${i === 0 && p.n > lastSeen ? ' new' : ''}"><span class="tx">${esc(t)}</span></div>` : `<div class="ln ${p.kind}${i === 0 && p.n > lastSeen ? ' new' : ''}${mine ? ' mine' : ''}"><span class="mn">${p.min}'</span><span class="tc">${esc(club.short)}</span><span aria-hidden="true">${icon}</span><span class="tx">${esc(t)}</span></div>`; }).join('');
+  const livebar = `<div class="livestats" aria-label="Live stats"><div class="lsrow"><span class="num">${poss[0]}%</span><div class="lsbar"><i style="width:${poss[0]}%;background:${m.userHome ? 'var(--primary)' : 'var(--ink-3)'}"></i><i style="width:${poss[1]}%;background:${m.userHome ? 'var(--ink-3)' : 'var(--primary)'}"></i></div><span class="num">${poss[1]}%</span></div><div class="lsnums"><span>SHOTS <b class="num">${m.stats.shots[0]}–${m.stats.shots[1]}</b></span><span>ON TARGET <b class="num">${m.stats.sot[0]}–${m.stats.sot[1]}</b></span><span>CORNERS <b class="num">${m.stats.corners[0]}–${m.stats.corners[1]}</b></span></div></div>`;
   const momSvg = `<svg viewBox="0 0 ${TL.PHASES * 4} 20" preserveAspectRatio="none" width="100%" height="18" aria-hidden="true"><line x1="0" y1="10" x2="${TL.PHASES * 4}" y2="10" stroke="var(--line)"/>${m.mom.map((v, i) => { const h = Math.min(9, Math.abs(v) * 22 + 1); return `<rect x="${i * 4 + .5}" y="${v >= 0 ? 10 - h : 10}" width="3" height="${h}" fill="${v >= 0 ? home.kit : away.kit}" stroke="#0B0D12" stroke-width=".3"/>`; }).join('')}</svg>`;
   return `<div class="stack retro" style="margin-top:8px;max-width:980px">
     <div class="lowerthird"><span class="a">Touchline</span><span class="b">${esc(TL.tierName())} · Matchday ${S.week}</span></div><div class="scoreboard" role="status"><div class="tm">${crest(home, 30)}${esc(home.short)}</div><div><div class="sc">${m.score[0]}-${m.score[1]}</div><div class="min">${m.done ? 'FULL TIME' : minute + "'"}${m.phase < 15 ? ' 1ST' : ' 2ND'}</div></div><div class="tm r">${esc(away.short)}${crest(away, 30)}</div></div>
@@ -2864,7 +2892,7 @@ function matchView() {
       <div style="padding:0 2px">${momSvg}</div>
       ${lastEffect(m)}${liveControls(m)}<button class="btn ghost" data-act="simend" style="height:38px">Sim to full time ⏭ <span style="font-weight:600;opacity:.75">· half XP</span></button>
     </div><div class="stack">
-      <div class="feed" aria-live="polite"><div class="hdr"><span>${S.league.tier <= 1 ? '📻 RADIO BARRO · EL GRILLO' : '📺 TOUCHLINE SPORTS'}</span><span>${U.dir ? Math.round(clockNow()) + 's' : ''}</span></div>${feed || '<div class="ln"><span class="tx">Kick-off!</span></div>'}</div>
+      ${livebar}<div class="feed" aria-live="polite"><div class="hdr"><span>${S.league.tier <= 1 ? '📻 RADIO BARRO · EL GRILLO' : '📺 TOUCHLINE SPORTS'}</span><span>${U.dir ? Math.round(clockNow()) + 's' : ''}</span></div>${feed || '<div class="ln"><span class="tx">Kick-off!</span></div>'}</div>
       <details class="card"><summary>Match stats</summary>${sr('Possession', poss[0] + '%', poss[1] + '%')}${sr('Shots', m.stats.shots[0], m.stats.shots[1])}${sr('On target', m.stats.sot[0], m.stats.sot[1])}${sr('Corners', m.stats.corners[0], m.stats.corners[1])}</details>
     </div></div></div>`;
 }
@@ -3787,7 +3815,7 @@ function makeCam(c) {
   const p = (X, Y, Z = 0) => { const q = raw(X, Y, Z); return { x: ox + F * q[0], y: oy - F * q[1], z: q[2], ok: q[2] > .3 }; };
   const g = (gx, gh, z = 0) => p(gx * GW, gh * GH, z);   // a point on the goal face from normalised gx (−1..1), gh (0..1)
   const bp = p(ball[0], ball[1], ball[2]);
-  return { id: v.id, p, g, F, ball: bp, ballR: TL.clamp(F * .11 / bp.z, 6.5, 14), goalW: Math.abs(g(1, 0).x - g(-1, 0).x) };
+  return { id: v.id, p, g, F, ballW: ball, ball: bp, ballR: TL.clamp(F * .11 / bp.z, 6.5, 14), goalW: Math.abs(g(1, 0).x - g(-1, 0).x) };
 }
 // a ground or frame segment, sampled and clipped where it passes behind the camera
 function camLine(cam, a, b, n = 24) {
@@ -3802,9 +3830,8 @@ const toLocal = (k, pt) => [(pt.x - k.x) / k.s, (pt.y - k.y) / k.s];
 function keeperSvg(fr, kit) {
   const arm = (id, sx, rot) => `<g id="${id}" transform="rotate(${rot} ${sx} -${K_SHOULDER})"><path d="M${sx} -${K_SHOULDER} L${sx} -${K_SHOULDER - 15}" stroke="${kit}" stroke-width="6"/><path d="M${sx} -${K_SHOULDER - 15} L${sx} -${K_SHOULDER - K_ARM + 4}" stroke="${SKIN}" stroke-width="4.5"/><rect x="${sx - 4}" y="-${K_SHOULDER - K_ARM + 5}" width="8" height="9" fill="#fff" stroke="#000" stroke-width="1.4"/></g>`;
   return `<g id="kp" transform="translate(${fr.x.toFixed(1)},${fr.y.toFixed(1)}) scale(${fr.s.toFixed(3)})"><g id="kbody">
-    <path d="M-10 -31 L-13 -4 L-6 -4 L-2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/><path d="M10 -31 L13 -4 L6 -4 L2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/>
-    <path d="M-12.5 -16 L-6 -16 L-6 -4 L-13 -4 Z" fill="${kit}"/><path d="M12.5 -16 L6 -16 L6 -4 L13 -4 Z" fill="${kit}"/>
-    <rect x="-15" y="-4" width="10" height="4" fill="#000"/><rect x="5" y="-4" width="10" height="4" fill="#000"/>
+    <g id="klegL"><path d="M-10 -31 L-13 -4 L-6 -4 L-2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/><path d="M-12.5 -16 L-6 -16 L-6 -4 L-13 -4 Z" fill="${kit}"/><rect x="-15" y="-4" width="10" height="4" fill="#000"/></g>
+    <g id="klegR"><path d="M10 -31 L13 -4 L6 -4 L2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/><path d="M12.5 -16 L6 -16 L6 -4 L13 -4 Z" fill="${kit}"/><rect x="5" y="-4" width="10" height="4" fill="#000"/></g>
     <path d="M-11.5 -36 L11.5 -36 L12.5 -26 L1.5 -26 L0 -29 L-1.5 -26 L-12.5 -26 Z" fill="#000"/>
     ${arm('karmL', -12, 38)}${arm('karmR', 12, -38)}
     <path d="M-12 -56 L12 -56 L11 -36 L-11 -36 Z" fill="${kit}" stroke="#000" stroke-width="1.5"/><path d="M-4 -56 L0 -52 L4 -56" fill="none" stroke="#000" stroke-width="1.2"/>
@@ -3812,14 +3839,18 @@ function keeperSvg(fr, kit) {
   </g></g>`;
 }
 // pose in the keeper's own units: feet slide, lift, body tilt (degrees, + = right) and arms aimed at a local point
-function keeperPose(slide, lift, tilt, aim, armBlend) {
+// pose in the keeper's own units. The body pivots about the hips (0,-36) like a real dive; legs hinge at the hips.
+const K_HIP = 36, K_REACH = 42;   // hip height; hip → hands with the arms overhead
+function keeperPose(slide, lift, tilt, aim, armBlend, legs) {
   const body = document.getElementById('kbody'); if (!body) return;
-  body.setAttribute('transform', `translate(${slide.toFixed(2)},${(-lift).toFixed(2)}) rotate(${tilt.toFixed(1)})`);
-  const t = tilt * Math.PI / 180, cos = Math.cos(t), sin = Math.sin(t);
+  body.setAttribute('transform', `translate(${slide.toFixed(2)},${(-lift).toFixed(2)}) rotate(${tilt.toFixed(1)} 0 -${K_HIP})`);
+  const t = tilt * Math.PI / 180, cos = Math.cos(t), sin = Math.sin(t), lg = legs || { l: 0, r: 0 };
+  const L = document.getElementById('klegL'), Rg = document.getElementById('klegR');
+  if (L) L.setAttribute('transform', `rotate(${lg.l.toFixed(1)} -6 -30)`); if (Rg) Rg.setAttribute('transform', `rotate(${lg.r.toFixed(1)} 6 -30)`);
   [['karmL', -12, 38], ['karmR', 12, -38]].forEach(([id, sx, rest]) => {
     let rot = rest;
     if (aim) {   // angle that points this arm at the aim point, in the body's own frame
-      const wx = slide + sx * cos + K_SHOULDER * sin, wy = -lift + sx * sin - K_SHOULDER * cos;
+      const rx = sx, ry = -(K_SHOULDER - K_HIP), wx = slide + rx * cos - ry * sin, wy = -lift - K_HIP + rx * sin + ry * cos;
       const vx = aim[0] - wx, vy = aim[1] - wy, bx = vx * cos + vy * sin, by = -vx * sin + vy * cos;
       let want = Math.atan2(-bx, by) * 180 / Math.PI;
       while (want - rest > 180) want -= 360; while (want - rest < -180) want += 360;
@@ -3828,15 +3859,14 @@ function keeperPose(slide, lift, tilt, aim, armBlend) {
     const a = document.getElementById(id); if (a) a.setAttribute('transform', `rotate(${rot.toFixed(1)} ${sx} -${K_SHOULDER})`);
   });
 }
-// the dive to a local point: reach = shoulder height + arm, solved like a hinge at the feet
+// the dive to a local point: the push-off carries the hips sideways, the body tips toward the ball, hands lead
 function keeperDive(aim) {
-  const dx = aim[0], side = Math.sign(dx) || 1, h = TL.clamp(-aim[1], 0, 110), R = K_SHOULDER + K_ARM;
-  const slide = side * Math.min(Math.abs(dx), 14);   // the set step
-  const reachX = Math.abs(dx) - Math.abs(slide);
-  const ang = Math.asin(TL.clamp(reachX / R, 0, 1));   // tilt needed to get the hands out that far
-  let lift = TL.clamp(h - R * Math.cos(ang), 0, 30);
-  if (reachX < 10 && h < 40) lift = 0;                  // ball at him, low: he just goes down to it
-  return { slide, lift, tilt: side * ang * 180 / Math.PI };
+  const dx = aim[0], side = Math.sign(dx) || 1, h = TL.clamp(-aim[1], 0, 110);
+  const slide = side * TL.clamp(Math.abs(dx) - K_REACH * .95, 3, 95);   // a full push-off carries the hips up to ~2.5 m (38 units per metre)
+  const reachX = Math.max(0, Math.abs(dx) - Math.abs(slide)), ang = Math.asin(TL.clamp(reachX / K_REACH, 0, 1));
+  let lift = TL.clamp(h - K_HIP - K_REACH * Math.cos(ang), -30, 26);
+  if (Math.abs(dx) < 16 && h < 50) lift = TL.clamp(h - 30, -24, 0);   // at him and low: he drops onto it
+  return { slide, lift, tilt: side * ang * 180 / Math.PI, hop: ang > .6 ? 7 : ang > .3 ? 4 : 1.5, side };
 }
 // the net's side profile: roof from the crossbar back and down a little, then the back panel to the ground 2 m behind the line
 const NET_PROF = t => t <= .35 ? [GH - (GH - 2.2) * (t / .35), 1.2 * (t / .35)] : [2.2 * (1 - (t - .35) / .65), 1.2 + .8 * ((t - .35) / .65)];
@@ -3874,6 +3904,7 @@ function swipeSvg(c) {
     ${keeperSvg(fr, c.gkKit || '#2B2E34')}
     <path id="trail" class="trail" d="" fill="none" stroke-width="5" stroke-linecap="square"/>
     <path id="trailcore" class="core" d="" fill="none" stroke-width="3"/>
+    <ellipse id="ballsh" class="ballsh" cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" rx="${(R * 1.1).toFixed(1)}" ry="${(R * .35).toFixed(1)}" opacity=".3"/>
     <g id="ballg"><circle id="ball" cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="${R.toFixed(1)}" fill="#fff" stroke="#000" stroke-width="2.2"/><path id="ballp" transform="translate(${B.x.toFixed(1)},${B.y.toFixed(1)}) scale(${(R / 11).toFixed(3)})" d="M0 -5 L5 -1.4 L3 4.4 L-3 4.4 L-5 -1.4 Z" fill="#000"/></g>
   </svg>`;
 }
@@ -3959,15 +3990,21 @@ function fireShot(inp) {
   const tr = document.getElementById('trail'), core = document.getElementById('trailcore');
   if (inp.grade === 'perfect' && tr) { tr.classList.add('perfect'); if (core) core.setAttribute('d', tr.getAttribute('d')); }
   [tr, core].forEach(el => el && el.classList.add('fade'));
-  const cam = c.cam, fr = c.kf, B = cam.ball;
-  // where the ball ends up, drawn through the camera (§8.6b: visuals agree with the aim)
-  const inNet = (fx, fh) => { const t = TL.clamp(.35 + .65 * (1 - Math.min(fh * GH, 2.2) / 2.2), .4, .98), [, z] = NET_PROF(t); return cam.p(fx * GW * .97, Math.min(fh * GH, 2.15), z * .85); };
-  let E = r.goal ? inNet(r.fx, r.fh) : r.why === 'wide' ? cam.g(Math.sign(r.fx) * 1.3, Math.min(r.fh, .9)) : r.why === 'post' ? cam.g(Math.sign(r.fx), TL.clamp(r.fh, .1, .95)) : r.why === 'over' ? cam.g(TL.clamp(r.fx, -1.2, 1.2), 1.3) : r.why === 'bar' ? cam.g(TL.clamp(r.fx, -.95, .95), 1) : cam.g(r.fx, r.fh);
-  if (r.why === 'weak' || r.why === 'blocked') { const gq = cam.g(TL.clamp(r.fx, -1, 1), 0), kq = r.why === 'weak' ? .6 : .3; E = { x: B.x + (gq.x - B.x) * kq, y: B.y + (gq.y - B.y) * kq, z: B.z + (gq.z - B.z) * kq }; }
-  c.end = E;
-  const ex = E.x, ey = E.y, r0 = cam.ballR, r1 = TL.clamp(cam.F * .11 / E.z, 2.5, 12);
-  const cpx = (B.x + ex) / 2 + (inp.curve || 0) * cam.goalW * 1.1 + (r.deflected ? -Math.sign(r.fx) * cam.goalW * .35 : 0), cpy = (B.y + ey) / 2 - (inp.type === 'chip' ? cam.goalW * .25 : 0);
-  const ball = document.getElementById('ball'), bp = document.getElementById('ballp');
+  const cam = c.cam, fr = c.kf, B = cam.ball, S0 = cam.ballW, sg = Math.sign(r.fx) || 1;
+  // where the ball goes, in metres (§8.6b: visuals agree with the aim): goals finish in the net's depth
+  const netZ = fh => { const t = TL.clamp(.35 + .65 * (1 - Math.min(fh * GH, 2.2) / 2.2), .4, .98); return NET_PROF(t)[1] * .85; };
+  let EW = r.goal ? [r.fx * GW * .97, Math.min(r.fh * GH, 2.15), netZ(r.fh)] : r.why === 'wide' ? [sg * GW * 1.3, Math.min(r.fh, .9) * GH, 0] : r.why === 'post' ? [sg * GW, TL.clamp(r.fh, .1, .95) * GH, 0]
+    : r.why === 'over' ? [TL.clamp(r.fx, -1.2, 1.2) * GW, GH * 1.3, 0] : r.why === 'bar' ? [TL.clamp(r.fx, -.95, .95) * GW, GH, 0] : [r.fx * GW, Math.max(.15, r.fh * GH), 0];
+  if (r.why === 'weak') EW = [S0[0] + (r.fx * GW - S0[0]) * .6, .11, S0[2] * .4];
+  if (r.why === 'blocked') EW = [S0[0] + (r.fx * GW - S0[0]) * .3, .5, S0[2] * .7];
+  // gravity: the hump is g·T²/8 for flight time T = distance / strike speed, so soft shots loop and drives stay flat
+  const speed = 11 + TL.clamp(inp.power || .7, 0, 1.3) * 20, T = Math.hypot(EW[0] - S0[0], EW[2] - S0[2]) / speed;
+  const arc = inp.type === 'chip' ? 2.4 : r.why === 'weak' ? 0 : TL.clamp(9.8 * T * T / 8, .08, 1.1);
+  const bendW = -(inp.curve || 0) * 4.5 + (r.deflected ? -sg * 2.2 : 0);   // a curler bulges out, then bends in
+  const at = e => { const X = S0[0] + (EW[0] - S0[0]) * e + bendW * Math.sin(Math.PI * e), Z = S0[2] + (EW[2] - S0[2]) * e, Y = S0[1] + (EW[1] - S0[1]) * e + arc * Math.sin(Math.PI * e); return [X, Y, Z]; };
+  c.flight = { at, EW, S0 };
+  const E = cam.p(EW[0], EW[1], EW[2]); c.end = E; c.endW = EW;
+  const ball = document.getElementById('ball'), bp = document.getElementById('ballp'), sh = document.getElementById('ballsh');
   // the keeper goes for the ball on a save; otherwise for where he read it (kdive) at the ball's height
   const tgtPt = r.why === 'saved' ? E : cam.g(TL.clamp(r.kdive, -1.1, 1.1), TL.clamp(r.fh, .05, .95)), aim = toLocal(fr, tgtPt);
   const dive = keeperDive(aim), gk = c.info.gkDef || 55;
@@ -3975,13 +4012,18 @@ function fireShot(inp) {
   const dur = c.slow ? 300 : TL.clamp(1050 - (inp.power || .7) * 500, 480, 950);   // harder strike, quicker flight
   const t0 = performance.now();
   const frame = now => {
-    const k = c.skip ? 1 : Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 1.55);   // leaves the boot at swipe speed, then slows
-    const bx = (1 - e) * (1 - e) * B.x + 2 * (1 - e) * e * cpx + e * e * ex, by = (1 - e) * (1 - e) * B.y + 2 * (1 - e) * e * cpy + e * e * ey, rad = r0 + (r1 - r0) * e;
-    if (ball) { ball.setAttribute('cx', bx); ball.setAttribute('cy', by); ball.setAttribute('r', rad); }
-    if (bp) bp.setAttribute('transform', `translate(${bx.toFixed(1)},${by.toFixed(1)}) rotate(${(e * 540).toFixed(0)}) scale(${(rad / 11).toFixed(3)})`), bp.setAttribute('opacity', 1 - e * .6);
-    const q = Math.max(0, Math.min(1, (k - delay) / diveDur)), kk = 1 - Math.pow(1 - q, 3);
-    if (q <= 0) keeperPose(0, -1.5, 0, [0, -18], .35);   // set position: knees bent, hands ready
-    else { c.kpose = { slide: dive.slide * kk, lift: dive.lift * Math.sin(kk * Math.PI / 2), tilt: dive.tilt * kk, aim }; keeperPose(c.kpose.slide, c.kpose.lift, c.kpose.tilt, aim, Math.min(1, kk * 1.4)); }
+    const k = c.skip ? 1 : Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 1.4);   // leaves the boot at swipe speed, then slows
+    const W = at(e), P = cam.p(W[0], W[1], W[2]), G = cam.p(W[0], 0, W[2]), rad = TL.clamp(cam.ballR * cam.ball.z / P.z, 2.5, 14);
+    if (ball) { ball.setAttribute('cx', P.x.toFixed(1)); ball.setAttribute('cy', P.y.toFixed(1)); ball.setAttribute('r', rad.toFixed(2)); }
+    if (bp) bp.setAttribute('transform', `translate(${P.x.toFixed(1)},${P.y.toFixed(1)}) rotate(${(e * 720).toFixed(0)}) scale(${(rad / 11).toFixed(3)})`);
+    if (sh) { sh.setAttribute('cx', G.x.toFixed(1)); sh.setAttribute('cy', G.y.toFixed(1)); sh.setAttribute('rx', (rad * 1.1).toFixed(1)); sh.setAttribute('ry', (rad * .35).toFixed(1)); sh.setAttribute('opacity', TL.clamp(.35 - W[1] * .08, .06, .35).toFixed(2)); }
+    const q = Math.max(0, Math.min(1, (k - delay) / diveDur)), kk = 1 - Math.pow(1 - q, 2.4);
+    if (q <= 0) keeperPose(0, -3 * Math.min(1, k / Math.max(.01, delay)), 0, [0, -20], .4, { l: 7, r: -7 });   // knees bend before the spring
+    else {
+      const legs = { l: (dive.side > 0 ? -26 : 14) * kk, r: (dive.side > 0 ? -14 : 26) * kk };   // push-off leg extends, the other trails
+      c.kpose = { slide: dive.slide * kk, lift: dive.lift * kk + dive.hop * Math.sin(Math.PI * kk), tilt: dive.tilt * Math.pow(kk, .85), aim, legs };
+      keeperPose(c.kpose.slide, c.kpose.lift, c.kpose.tilt, aim, Math.min(1, kk * 1.5), legs);
+    }
     if (k < 1) requestAnimationFrame(frame); else afterShot();
   };
   requestAnimationFrame(frame);
@@ -4006,10 +4048,36 @@ function goalTier(r) { return r.tier === 'worldie' ? 'worldie' : r.label === 'TO
 // after the ball arrives the keeper comes down: a jump lands on his feet, a dive lands on his side
 function keeperLand(c, skip) {
   const p = c.kpose; if (!p) return;
-  const lying = Math.abs(p.tilt) > 35, endTilt = lying ? Math.sign(p.tilt) * Math.min(90, Math.abs(p.tilt) + 12) : 0, t0 = performance.now(), dur = 420;
+  const lying = Math.abs(p.tilt) > 35, endTilt = lying ? Math.sign(p.tilt) * 86 : 0, endLift = lying ? -29 : 0, t0 = performance.now(), dur = 460;
   const f = now => {
     const k = skip ? 1 : Math.min(1, (now - t0) / dur), e = k * k;   // gravity: slow then fast
-    keeperPose(p.slide, p.lift * (1 - e), p.tilt + (endTilt - p.tilt) * e, p.aim, 1 - (lying ? 0 : e * .7));
+    keeperPose(p.slide, p.lift + (endLift - p.lift) * e, p.tilt + (endTilt - p.tilt) * e, p.aim, lying ? 1 : 1 - e * .7, { l: p.legs.l * (lying ? 1 : 1 - e), r: p.legs.r * (lying ? 1 : 1 - e) });
+    if (k < 1 && U.chance === c) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+// what the ball does after contact, in metres: parried wide or over, caught, off the woodwork, or dropping into the net
+function ballAfter(c, skip) {
+  const r = c.res, cam = c.cam, EW = c.endW; if (!EW) return;
+  const sg = Math.sign(EW[0]) || 1, caught = r.why === 'saved' && Math.abs(r.fx) < .35 && r.fh < .55;
+  let AW = null, hop = 0, dur = 420;
+  if (r.goal) { AW = [EW[0], .11, EW[2]]; dur = 360; }                                                         // drops onto the net floor
+  else if (caught) { AW = [EW[0] * .9, .3, -.3]; dur = 460; }                                                  // held: comes down with him
+  else if (r.why === 'saved') { AW = r.fh > .62 ? [EW[0] * 1.05, GH + .9, 1.6] : [EW[0] + sg * 2.4, .11, -2.2]; hop = r.fh > .62 ? 0 : .5; }   // tipped over the bar / palmed out wide
+  else if (r.why === 'post') { AW = [EW[0] - sg * 2.6, .11, -5]; hop = .4; }                                   // back into play
+  else if (r.why === 'bar') { AW = [EW[0] * 1.05, GH + 1.7, 3]; }                                              // up and over
+  else if (r.why === 'wide') { AW = [EW[0] + sg * 1.2, EW[1] * .6, 3.5]; }
+  else if (r.why === 'over') { AW = [EW[0], EW[1] + .6, 4]; }
+  else if (r.why === 'blocked') { AW = [EW[0] + sg * 2, .11, EW[2] - 2]; hop = .6; }
+  c.caught = caught;
+  if (!AW) return;
+  const ball = document.getElementById('ball'), bp = document.getElementById('ballp'), sh = document.getElementById('ballsh'), t0 = performance.now();
+  const f = now => {
+    const k = skip ? 1 : Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 1.6);
+    const W = [EW[0] + (AW[0] - EW[0]) * e, EW[1] + (AW[1] - EW[1]) * e + hop * Math.sin(Math.PI * e), EW[2] + (AW[2] - EW[2]) * e], P = cam.p(W[0], W[1], W[2]), G = cam.p(W[0], 0, W[2]), rad = TL.clamp(cam.ballR * cam.ball.z / P.z, 2.5, 14);
+    if (ball) { ball.setAttribute('cx', P.x.toFixed(1)); ball.setAttribute('cy', P.y.toFixed(1)); ball.setAttribute('r', rad.toFixed(2)); }
+    if (bp) bp.setAttribute('transform', `translate(${P.x.toFixed(1)},${P.y.toFixed(1)}) rotate(${(720 + e * 360).toFixed(0)}) scale(${(rad / 11).toFixed(3)})`);
+    if (sh) { sh.setAttribute('cx', G.x.toFixed(1)); sh.setAttribute('cy', G.y.toFixed(1)); sh.setAttribute('rx', (rad * 1.1).toFixed(1)); sh.setAttribute('ry', (rad * .35).toFixed(1)); }
     if (k < 1 && U.chance === c) requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
@@ -4019,11 +4087,12 @@ function afterShot() {
   const wrap = document.getElementById('swipewrap'), cin = document.getElementById('swipecin'), frameEl = document.getElementById('frame');
   c.stage = 'result';
   keeperLand(c, skip);
+  ballAfter(c, skip);
   const fx = r.goal ? GOAL_FX[goalTier(r)] : null;
   if (r.tier === 'post') { if (wrap && !skip) { wrap.style.setProperty('--shake', '4px'); wrap.classList.add('camshake'); } SFX.post(); }
   if (fx && fx.shake && wrap && !skip) { wrap.style.setProperty('--shake', fx.shake + 'px'); wrap.classList.add('camshake'); }
   if (wrap) {
-    wrap.insertAdjacentHTML('beforeend', `<div class="shotlabel${r.goal ? ' goal' : ''}">${esc(resultLabel(r))}</div><div id="chconf"></div>`);
+    wrap.insertAdjacentHTML('beforeend', `<div class="shotlabel${r.goal ? ' goal' : ''}">${esc(c.caught ? 'CAUGHT!' : r.why === 'saved' && r.fh > .62 ? 'TIPPED OVER!' : resultLabel(r))}</div><div id="chconf"></div>`);
     if (inp.grade && !skip) { const bx = c.end.x / 3.2, by = c.end.y / 2.2; wrap.insertAdjacentHTML('beforeend', `<div class="balltag" style="left:${TL.clamp(bx, 8, 92)}%;top:${TL.clamp(by, 12, 90)}%">${gradeTag(inp.grade)}</div>`); }
   }
   if (r.goal) {
@@ -4061,18 +4130,20 @@ function afterShot() {
 function continueMatch() {
   const m = S.match; if (!m) return;
   if (m.done) return endMatch();
-  if (m.mode === 'moments') { render(); setTimeout(advanceMoments, reduced() ? 50 : 450); } else { startTimer(); render(); }
+  if (m.mode === 'moments') { render(); clearTimeout(U.momT); U.momT = setTimeout(advanceMoments, reduced() ? 50 : 450); } else { startTimer(); render(); }
 }
-function advanceMoments() {
-  const m = S.match; if (!m || m.pending) return;
-  const before = m.score.slice(); let g = 0;
-  while (!m.pending && !m.done && g++ < 40) TL.stepMatch(m);
-  const us = m.userHome ? 0 : 1;
+function advanceMoments() {   // FC-style sim: a fast match clock, one phase (3 minutes) per beat, the ticker streaming
+  const m = S.match; if (!m || m.pending || m.mode !== 'moments') return;
+  if (U.userPaused) return;
+  const before = m.score.slice(), n0 = (m.plays || []).length;
+  TL.stepMatch(m);
+  const us = m.userHome ? 0 : 1, last = (m.plays || [])[0];
   if (m.score[us] > before[us]) SFX.goal(); else if (m.score[1 - us] > before[1 - us]) SFX.oppGoal();
   if (m.done) return endMatch();
-  if (m.pending.type === 'half') SFX.whistle();
-  if (m.pending.type === 'defend' || m.pending.type === 'chance') SFX.chance();
+  if (m.pending) { if (m.pending.type === 'half') SFX.whistle(); if (m.pending.type === 'defend' || m.pending.type === 'chance') SFX.chance(); render(); return; }
   render();
+  const big = last && (m.plays.length > n0) && ['goal', 'save', 'miss'].includes(last.kind);
+  clearTimeout(U.momT); U.momT = setTimeout(advanceMoments, reduced() ? 120 : big ? 1300 : 480);   // linger on the chances
 }
 function simToEnd() {
   const m = S.match; if (!m) return; stopTimer(); stopCountdown(); U.stopRes = null;
@@ -4272,7 +4343,7 @@ function act(a, arg) {
     case 'defdone': U.defRes = null; ov.innerHTML = ''; continueMatch(); return;
     case 'advance': { const r = TL.advanceWeek(); U.result = null; weekToasts(r ? [r] : []); render(); return; }
     case 'simnext': { const log = TL.simToNext(); U.result = null; weekToasts(log); render(); window.scrollTo(0, 0); return; }
-    case 'pause': if (U.timer || !U.userPaused) { stopTimer(); U.userPaused = true; clockRun(false); } else { U.userPaused = false; clockRun(true); startTimer(); } render(); return;
+    case 'pause': if (U.timer || !U.userPaused) { stopTimer(); clearTimeout(U.momT); U.userPaused = true; clockRun(false); } else { U.userPaused = false; clockRun(true); if (m && m.mode === 'moments') { render(); clearTimeout(U.momT); U.momT = setTimeout(advanceMoments, 300); return; } startTimer(); } render(); return;
     case 'speed': U.speed = +arg; if (U.timer) startTimer(); render(); return;
     case 'pshout': if (m && TL.shout(m, arg)) toast(TL.SHOUTS[arg].label + '!'); ov.innerHTML = halfSheet(m); return;
     case 'htout': U.subOut = +arg; ov.innerHTML = halfSheet(m); return;

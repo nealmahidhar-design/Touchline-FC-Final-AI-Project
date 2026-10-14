@@ -487,8 +487,24 @@ Readouts measure the **aim** on a 7.32 × 2.44 m goal, where 1.0 `gx` = 366 cm a
 - **Figure:** a jointed flat-vector keeper, about 1.9 m tall at the goal's scale. He has a head, the opponent's second kit colour as his shirt, shorts, legs, boots, gloves, and arms hinged at the shoulders.
 - **Before the shot:** he sways on his toes. When the swipe starts he sets: knees bend and hands come up.
 - **Reaction:** his reaction delay depends on his rating (about 6–26% of the flight), and he reaches full stretch as the ball arrives.
-- **Dive:** on a save he goes for the ball. The dive is solved like a hinge at the feet: a set step of up to 14 units, a body tilt toward the ball, a lift for high shots, and the arms aimed at the ball. On a goal or miss he goes where he read it (`kdive`).
-- **Landing:** after a jump he comes back onto his feet, and after a dive he lands on his side.
+- **Dive:** on a save he goes for the ball; on a goal or miss he goes where he read it (`kdive`). Scale is 38 units per metre.
+  - Knees bend before the spring.
+  - The push-off carries the hips sideways, up to about 2.5 m.
+  - The body rotates about the hips `(0,−36)`, not the feet, with 1.1 m from hip to hands, so he never falls like a plank.
+  - The legs hinge at the hips: the push-off leg extends and the other trails.
+  - A small hop arc lifts him through the air. Low dives drop the hips below standing height, and a ball straight at him low makes him go down onto it.
+- **Landing:** gravity-eased, slow then fast. After a jump he comes back onto his feet, and after a dive he lands on his side (tilt ±86°).
+
+### 8.7c Ball flight and after contact
+
+- **Flight:** the ball flies in world space from the spot to the outcome's end point, projected each frame. Its size comes from perspective, and a ground shadow fades with height.
+  - Arc is gravity: the hump is `g·T²/8`, with `T` = distance ÷ strike speed (11–37 m/s by power). Soft shots loop and drives stay flat. A chip peaks at 2.4 m.
+  - Curve bulges the path out and bends it back in.
+  - It leaves the boot fast and slows (`1−(1−k)^1.4`).
+- **After contact:**
+  - Goals drop onto the net floor at the depth of the net.
+  - Central low saves (|gx| < .35, gh < .55) are **caught**. Higher saves are **tipped over**, and the rest are **palmed out wide**, in front of goal.
+  - The post knocks it back into play, the crossbar sends it up and over, wide shots carry on, and blocks deflect out.
 
 ### 8.8 The shot card
 
@@ -505,6 +521,15 @@ xG      0.38 → 0.61 ▲      RESULT  TOP BINS!
 ### 8.8b Decision time
 
 Every match decision gets about 60% more time than v2: chances 13 s, defending 8 s, shouts and late-game calls 10 s, injuries and discipline 8 s, tactical reads 7 s, set pieces 10 s, half-time 20 s. **The match clock pauses while a decision is open**, so thinking time no longer comes out of the three-minute budget. Matches with many decisions run a little past three minutes of real time, but play itself stays at three.
+
+### 8.8c Big moments: the quick-sim ticker
+
+Big moments mode is an FC-style quick sim: a fast match clock, one phase (3 minutes) per beat, about 0.5 s per beat, and 1.3 s after a goal, save or miss. Your decisions stop it, and Pause holds it.
+
+- **Ticker lines** read like the FC feed, each with a team-code chip (yours in `--primary`). For example: "Attempt saved. Moreno (MOM) right-footed shot from outside the box is saved in the bottom left corner." Shots carry the shooter's foot, the position (`SHOT_FROM`) and where they went.
+- **Pressure lines** appear when one side has had three straight phases of momentum.
+- **A stats line** appears every 15 minutes: possession, shots, and shots on target.
+- **A live stats strip** sits above the feed: a possession bar, shots, on target, and corners.
 
 ### 8.9 Longer loops
 
