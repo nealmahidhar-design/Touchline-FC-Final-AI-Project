@@ -43,6 +43,29 @@ for (const nation of Object.keys(TL.NATIONS)) TL.starters(nation).forEach((h, i)
   ok(TL.fmtM(1).startsWith({ EUR: '€', GBP: '£', USD: '$' }[CUR[i]]), `${h.town}: currency`);
   console.log(`  ${nation.padEnd(9)} ${h.town.padEnd(11)} ${me.short} ${me.palette.name.padEnd(10)} rival=${riv ? riv.name : '-'} ${TL.fmtM(6.8)}`);
 });
+// shot model (DESIGN.md §8.6a): capped roll, grade outside s, off frame = deflections only
+{
+  const base = .38, sh = { a: [60, 60, 40, 60, 60] }, ctx = { lane: 0, dist: 'box' };
+  const P = inp => TL.shotCapped(inp, sh, 55, 0, 0, ctx, base);
+  const off = P({ gx: 1.3, gh: .4, power: .8, curve: 0, grade: 'perfect' });
+  const avg = P({ gx: .35, gh: .45, power: .5, curve: 0, grade: null });
+  const perf = P({ gx: .85, gh: .8, power: .78, curve: 0, grade: 'perfect' });
+  const rocket = P({ gx: .85, gh: .8, power: .95, curve: 0, grade: 'perfect', type: 'power' });
+  ok(off.p === .04, 'off frame p = 0.04, got ' + off.p);
+  ok(perf.xg.after === perf.p && perf.xg.before === base, 'xg before/after reported');
+  const delta = perf.p - avg.p;
+  ok(delta >= .15 && delta <= .25, 'perfect beats average by 0.15–0.25, got ' + delta.toFixed(3));
+  ok(rocket.p > perf.p, 'power shot PERFECT pays more');
+  console.log(`  shot p: off=${off.p} avg=${avg.p.toFixed(3)} perfect=${perf.p.toFixed(3)} rocket=${rocket.p.toFixed(3)} (base ${base})`);
+  // labels and honesty: 2000 rolls — off-frame goals are always deflections, woodwork only from the band
+  let defl = 0, offGoals = 0, badPost = 0;
+  for (let i = 0; i < 2000; i++) {
+    const a = P({ gx: 1.2, gh: .5, power: .8, curve: 0, grade: null }); if (a.goal) { offGoals++; if (a.label === 'DEFLECTED IN!') defl++; }
+    const b = P({ gx: .2, gh: .4, power: .8, curve: 0, grade: null }); if (b.why === 'post' || b.why === 'bar') badPost++;
+  }
+  ok(offGoals === defl, `every off-frame goal is DEFLECTED IN! (${defl}/${offGoals})`);
+  ok(badPost === 0, 'no woodwork from a central aim, got ' + badPost);
+}
 console.log(fail ? `${fail} FAILURES` : 'ALL CHECKS PASSED');
 if (fail) process.exitCode = 1;
 // abroad: a well-known manager gets foreign offers; take one and check the new league

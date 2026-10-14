@@ -423,7 +423,7 @@ main{padding-bottom:var(--tutpad,0px)}
 .top .right{display:flex;gap:8px;align-items:center}
 .streak{display:inline-flex;align-items:center;gap:4px;background:var(--amber);color:var(--black);border:1.5px solid var(--black);padding:3px 9px;font:800 12px/1 Archivo,sans-serif;letter-spacing:0}
 .shake{animation:shake .45s ease-in-out}
-@keyframes shake{20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes shake{20%{transform:translateX(calc(var(--shake,4px)*-1))}40%{transform:translateX(var(--shake,4px))}60%{transform:translateX(calc(var(--shake,4px)*-.6))}80%{transform:translateX(calc(var(--shake,4px)*.4))}}
 .xpgain{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--black);background:var(--gold);color:var(--black);padding:10px;box-shadow:var(--shadow);font:800 15px/1 Archivo,sans-serif}
 .xpgain .display{font-size:30px}
 .pulsebtn{animation:pb 1.6s ease-in-out infinite}
@@ -740,7 +740,6 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:28px}
 .effline{font:800 12px/1.3 Archivo,sans-serif;color:var(--brand);padding:2px 4px}
 .tp{display:flex;gap:12px;align-items:center;border:1.5px solid var(--black);padding:12px 14px;background:var(--surface);box-shadow:var(--shadow)}
 .tp .ic3{font-size:30px}
-.hitflash{position:absolute;inset:0;background:var(--surface);opacity:.0;pointer-events:none;animation:hit .3s ease-out}
 @keyframes hit{0%{opacity:.7}100%{opacity:0}}
 .camshake{animation:shake .4s}
 
@@ -789,6 +788,49 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .brandband .label{color:var(--on-primary);opacity:.75}
 .brandband .big-t{font-stretch:125%;font-weight:900;font-size:clamp(30px,9.5vw,58px);line-height:.95;margin-top:4px;white-space:nowrap;overflow:visible}
 .brandband p{margin:4px 0 0;font:700 17px/1.4 var(--font-sans)}
+/* ===== shot screen: full-bleed club primary (DESIGN.md §8.7) ===== */
+.sheet.chance.shot{background:var(--primary);color:var(--on-primary);border-color:var(--black)}
+.sheet.chance.shot .chtitle,.sheet.chance.shot .label{color:var(--on-primary)}
+.sheet.chance.shot .kbd,.sheet.chance.shot .sitch,.sheet.chance.shot .why{color:var(--on-primary)}
+.sheet.chance.shot .kbd{opacity:.78}
+.sheet.chance.shot .swipewrap svg{background:transparent}
+.sheet.chance.shot .btn.primary{background:var(--black);color:var(--ink);border-color:var(--black);box-shadow:4px 4px 0 var(--secondary)}
+.sheet.chance.shot .btn.ghost,.sheet.chance.shot .quick button{background:transparent;color:var(--on-primary);border:2px solid var(--on-primary)}
+.sheet.chance.shot .swipehint{background:var(--black);color:var(--ink)}
+#sw .ln{stroke:var(--on-primary)}
+#sw .kb{fill:var(--on-primary)}
+#sw .trail{stroke:var(--on-primary)}
+#sw .trail.perfect{stroke-width:11}
+#sw .core{stroke:var(--good)}
+#sw .trail.fade,#sw .core.fade{transition:opacity .5s ease-out .15s;opacity:0}
+#sw #frame.pulse{animation:pulse .16s ease-out 2}
+@keyframes pulse{50%{stroke:var(--good);stroke-width:9}}
+.shotlabel{position:absolute;left:50%;top:9%;transform:translate(-50%,-50%);background:var(--black);color:var(--ink);padding:6px 14px;font-family:var(--font-display);font-weight:900;font-stretch:75%;font-size:clamp(28px,8vw,44px);line-height:1;text-transform:uppercase;white-space:nowrap;animation:punch .14s cubic-bezier(.2,.9,.1,1.4);pointer-events:none}
+.shotlabel.goal{background:var(--good);color:var(--on-good);box-shadow:0 0 0 2px var(--on-primary)}
+@keyframes punch{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-50%) scale(1)}}
+.balltag{position:absolute;transform:translate(-50%,-150%);pointer-events:none;animation:tagout .2s .7s forwards}
+@keyframes tagout{to{opacity:0}}
+.gtag{display:inline-block;padding:3px 7px;font:800 11px/1 var(--font-mono);border:2px solid currentColor;background:var(--black);color:var(--ink)}
+.gtag.g-perfect{background:var(--good);color:var(--on-good);border-color:var(--black)}
+.gtag.g-good{border-color:var(--good)}
+.gtag.g-poor{background:var(--ink);color:#000;border-color:var(--black)}
+.wipe{position:absolute;inset:0;background:var(--secondary);animation:wipe .3s ease-out forwards;pointer-events:none}
+@keyframes wipe{0%{transform:translateX(-100%)}55%{transform:translateX(0)}100%{transform:translateX(100%)}}
+.tuthint{margin:0 18px 8px;padding:8px 10px;background:var(--black);color:var(--ink);font:600 13px/1.4 var(--font-sans);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tuthint b{color:var(--good);font-family:var(--font-mono)}
+.tuthint button{margin-left:auto;background:none;border:1px solid var(--ink-3);color:var(--ink-2);padding:3px 8px;font:700 11px/1 var(--font-sans)}
+.shotcard{background:var(--black);color:var(--ink);font:500 12px/1.5 var(--font-mono);padding:10px 12px;display:grid;gap:7px}
+.shotcard .sc-h{font-weight:800;letter-spacing:.04em;color:var(--ink-2)}
+.shotcard .sc-r{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center}
+.shotcard .sc-r > span:first-child{color:var(--ink-2)}
+.shotcard .span2{grid-column:2 / 4}
+.shotcard.compact{display:block;width:100%;text-align:left;cursor:pointer;border:0;font-weight:800}
+.pstrip{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;height:14px;color:var(--ink)}
+.pstrip i{border:1px solid var(--ink-3)}
+.pstrip i.on{background:var(--ink-2);border-color:var(--ink-2)}
+.pstrip i.z-perfect{border-top:3px solid var(--good)}
+.pstrip i.z-perfect.on{background:var(--good);border-color:var(--good)}
+.pstrip i.at{outline:2px solid var(--ink);outline-offset:1px}
 /* selection is always the club primary (DESIGN.md §2.3) */
 .optcard.on,.pencard.on{background:var(--surface-2);border-color:var(--primary);box-shadow:inset 6px 0 0 var(--primary),0 0 0 1px var(--primary)}
 .nb.on,.chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
@@ -1134,6 +1176,7 @@ const TL = (() => {
     return res;
   }
   function chanceBase(c, shooter, gkDef) { return clamp((c.q || .45) * .7 + ((shooter ? shooter.a[0] : 50) - gkDef) / 250 + .05 + (c.hot ? .03 : 0), .08, .65); }
+  const SHOT_K = .15, SHOT_G = { perfect: .08, good: .03, poor: -.06 }, OFF_FRAME_P = .04;
   function shotCapped(inp, shooter, gkDef, kx, lean, ctx, base) {
     ctx = ctx || { lane: 0, dist: 'box' };
     const bend = clamp(inp.curve || 0, -.35, .35), fx = inp.gx + bend * .2, fh = Math.max(0, inp.gh);
@@ -1142,9 +1185,18 @@ const TL = (() => {
     let s;
     if (offFrame) s = -1;
     else { const pl = clamp((d - .35) / .5, -1, 1), pw = inp.power < .35 ? -1 : inp.power > 1.15 ? -.6 : inp.power >= .55 && inp.power <= 1.02 ? .6 : .1; s = clamp(pl * .6 + pw * .3 + (top ? .3 : 0) + (Math.abs(bend) > .1 ? .15 : 0) - (ctx.dist === 'edge' && inp.power < .7 ? .3 : 0), -1, 1); }
-    const p = clamp(base + .15 * s, .03, .85), goal = rnd() < p;
-    const res = { s, p, base, goal, power: inp.power, bend, kx };
-    if (goal) { res.fx = clamp(fx, -.93, .93); res.fh = clamp(fh, .05, .93); res.why = 'goal'; res.kdive = kStart + clamp(res.fx - kStart, -.6, .6) * .8; res.tier = s >= .75 && top ? 'worldie' : 'goal'; res.label = res.tier === 'worldie' ? 'WORLDIE!' : top ? 'TOP BINS!' : Math.abs(bend) > .1 ? 'WHAT A CURLER!' : inp.power > 1.02 ? 'SCREAMER!' : fh < .2 ? 'IN THE CORNER!' : 'GOAL!'; res.text = (offFrame ? 'Scuffed it... and it creeps in! ' : Math.abs(res.fx - kStart) > .6 ? 'Keeper had no chance. ' : 'Keeper got a touch, not enough. ') + 'Into the ' + (res.fh > .62 ? 'top ' : res.fh < .25 ? 'bottom ' : '') + (res.fx < -.15 ? 'left' : res.fx > .15 ? 'right' : 'middle') + '.'; }
+    // capped dice roll (DESIGN.md §8.6a): the grade term sits outside s so good aim can't clip it away;
+    // a chip beats a keeper who has committed; aimed off frame only goes in as a deflection
+    if (!offFrame && inp.type === 'chip' && lean) s = clamp(s + .35, -1, 1);
+    const g = (SHOT_G[inp.grade] || 0) * (inp.type === 'power' ? 1.5 : 1);
+    const p = offFrame ? OFF_FRAME_P : clamp(base + SHOT_K * s + g, .03, .85), goal = rnd() < p;
+    const res = { s, p, base, goal, power: inp.power, bend, kx, grade: inp.grade || null, type: inp.type || 'normal', xg: { before: base, after: p }, deflected: goal && offFrame };
+    if (goal) {
+      res.fx = clamp(fx, -.93, .93); res.fh = clamp(fh, .05, .93); res.why = 'goal'; res.kdive = kStart + clamp(res.fx - kStart, -.6, .6) * .8;
+      res.tier = !offFrame && top && s >= .75 && (inp.grade === 'perfect' || inp.grade == null) ? 'worldie' : 'goal';
+      res.label = offFrame ? 'DEFLECTED IN!' : res.tier === 'worldie' ? 'WORLDIE!' : top ? 'TOP BINS!' : inp.type === 'chip' ? 'DINKED IT!' : inp.type === 'power' ? 'ROCKET!' : Math.abs(bend) > .1 ? 'WHAT A CURLER!' : inp.power > 1.02 ? 'SCREAMER!' : fh < .2 ? 'IN THE CORNER!' : 'GOAL!';
+      res.text = (offFrame ? 'It was going wide... a defender sticks out a leg and it loops in! ' : Math.abs(res.fx - kStart) > .6 ? 'Keeper had no chance. ' : 'Keeper got a touch, not enough. ') + 'Into the ' + (res.fh > .62 ? 'top ' : res.fh < .25 ? 'bottom ' : '') + (res.fx < -.15 ? 'left' : res.fx > .15 ? 'right' : 'middle') + '.';
+    }
     else {
       res.fx = fx; res.fh = fh;
       if (inp.power < .22) { res.why = 'weak'; res.text = 'Barely hit it. The keeper gathers.'; res.kdive = fx; }
@@ -2232,6 +2284,8 @@ const ACH = [
   ['hotsign', 'Hot property', 'Sign a hot prospect', 35], ['legend_find', 'Unicorn', 'Scout a Legendary player', 60], ['maxed', 'Finished product', 'Train a player to his potential', 30],
   ['doubleup', 'Wheeler-dealer', 'Sell a player for double what you paid', 40], ['abroad', 'Passport stamped', 'Take a job in another country', 50], ['loyal', 'One-club coach', 'Start a third season at the same club', 40],
   ['secondscout', 'Scouting network', 'Unlock your second scout', 50], ['farpost', 'Far post', 'Score from a tight angle', 25], ['longrange', 'From distance', 'Score from the edge of the box', 30],
+  ['green_band', 'In the band', 'Hit a PERFECT strike', 15], ['rocket', 'Rocket', 'Score with a power shot', 25], ['dink', 'Dinked it', 'Score with a chip', 25],
+  ['perfect_hat', 'Perfect hat-trick', 'Score three PERFECT strikes in one match', 60], ['post_rattler', 'Woodwork', 'Hit the post or bar three times in a season', 15],
 ];
 function award(id) {
   S.ach = S.ach || {}; if (S.ach[id]) return;
@@ -3054,7 +3108,7 @@ function careerView() {
     ${hist ? `<section><div class="sec-h"><h2>History</h2></div><div class="list">${hist}</div></section>` : ''}
   </div><div class="stack"><section><div class="sec-h"><h2>Stars of the ${esc(TL.NATIONS[S.nation].name)} game</h2></div><div class="list">${(S.stars || []).map(s => `<div class="starcard">${avatar(starLook(s), 52)}<div style="min-width:0"><div class="nick">${esc(s.nick)}</div><div style="font:700 13px/1.3 Archivo,sans-serif">${esc(TL.fullName(s.fn, s.ln))} · ${s.pos} · ${s.age}</div><div style="font:600 12px/1.3 Archivo,sans-serif">${esc(s.club)} · ${esc(TL.NATIONS[S.nation].tiers[3])}</div></div><span class="ovrb">${s.ovr}</span></div>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 2px 0">Reach ${esc(TL.NATIONS[S.nation].tiers[3])} to play against them. Maybe one day, sign one.</p></section>
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>${esc(TL.tierName())} · week ${Math.min(S.week, TL.WEEKS)}</h2></div>${leagueTable(TL.standings().map((r, i) => ({ r, i })))}<div class="muted" style="font-size:12px;margin-top:8px">${tier < 3 ? 'Top 2 go up · 3rd to 6th play-offs' : 'The summit: finish as high as you can'}${tier > 0 ? ' · bottom 3 go down' : ''}</div></section>
-    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Save</h2></div><div class="field" style="margin:0 0 12px"><span class="label">Currency</span><div class="chips">${TL.CURRENCIES.map(c => `<button class="chip${S.currency && S.currency.code === c.code ? ' on' : ''}" data-act="setcurrency" data-arg="${c.code}" aria-pressed="${!!(S.currency && S.currency.code === c.code)}">${esc(c.symbol)} ${esc(c.name)}</button>`).join('')}</div></div><p class="muted" style="margin:0 0 10px;font-size:13px">One save slot, saved automatically${Store.db ? ' to your account' : ' in this browser'}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tutreplay">Replay the tour</button><button class="btn danger" data-act="newcareer">Start a new career</button></div></section></div></div>`;
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Save</h2></div><div class="field" style="margin:0 0 12px"><span class="label">Currency</span><div class="chips">${TL.CURRENCIES.map(c => `<button class="chip${S.currency && S.currency.code === c.code ? ' on' : ''}" data-act="setcurrency" data-arg="${c.code}" aria-pressed="${!!(S.currency && S.currency.code === c.code)}">${esc(c.symbol)} ${esc(c.name)}</button>`).join('')}</div></div><div class="field" style="margin:0 0 12px"><span class="label">Quick chances</span><div class="chips"><button class="chip${S.settings && S.settings.quickChances ? ' on' : ''}" data-act="quickchances" aria-pressed="${!!(S.settings && S.settings.quickChances)}">${S.settings && S.settings.quickChances ? 'On: skip shot replays, short shot card' : 'Off'}</button></div></div><p class="muted" style="margin:0 0 10px;font-size:13px">One save slot, saved automatically${Store.db ? ' to your account' : ' in this browser'}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tutreplay">Replay the tour</button><button class="btn danger" data-act="newcareer">Start a new career</button></div></section></div></div>`;
 }
 
 // ---------- season end ----------
@@ -3131,7 +3185,8 @@ function openChance(flash) {
   const pc = flash ? null : S.match.pending; const lane = flash ? (Math.random() - .5) * .8 : (pc.lane || 0), dist = flash ? 'box' : (pc.dist || 'box'), situation = flash ? 'through' : (pc.situation || 'through');
   const kx = flash ? lane * .4 : (pc.kx || 0), lean = flash ? 0 : (pc.lean || 0);
   if (!flash) { const secs = dirStopBudget(S.match, 'chance'); if (!secs) { const r = TL.resolveChance(S.match, 'auto'); toast('Auto: ' + r.text); continueMatch(); return; } U.chanceSecs = secs; }
-  U.chance = { flash, info, minute, stage: 'splash', zone: null, pw: 0, res: null, slow: reduced(), keeper, tell, kx, lean, lane, dist, situation, bx: 160 + lane * 95, by: dist === 'close' ? 172 : dist === 'edge' ? 208 : 192, br: dist === 'close' ? 10 : dist === 'edge' ? 8 : 10.5 };
+  const oppC = flash ? null : TL.clubById(S.match.userHome ? S.match.awayId : S.match.homeId);
+  U.chance = { gkKit: oppC ? (oppC.kit2 || oppC.kit) : '#2B2E34', flash, info, minute, stage: 'splash', zone: null, pw: 0, res: null, slow: reduced(), keeper, tell, kx, lean, lane, dist, situation, bx: 160 + lane * 95, by: dist === 'close' ? 172 : dist === 'edge' ? 208 : 192, br: dist === 'close' ? 10 : dist === 'edge' ? 8 : 10.5 };
   SFX.chance();
   drawChance();
   setTimeout(() => { if (U.chance && U.chance.stage === 'splash') { U.chance.stage = flash ? 'swipe' : 'decide'; drawChance(); } }, U.chance.slow ? 700 : 1400);
@@ -3172,7 +3227,7 @@ function chanceBody(c) {
 function drawChance() {
   const c = U.chance; if (!c) return;
   if (!c.flash && !c.cdStarted && (c.stage === 'decide' || c.stage === 'swipe')) { c.cdStarted = true; startCountdown(U.chanceSecs || STOP_TIMER.chance, () => { if (U.chance && !U.chance.fired && U.chance.stage !== 'result') { toast('Time\'s up · he takes it himself'); chanceResolve('auto'); } }); }
-  ov.innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="chh"><div class="sheet chance">${chanceBody(c)}</div></div>`;
+  ov.innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="chh"><div class="sheet chance${c.stage === 'swipe' ? ' shot' : ''}">${chanceBody(c)}</div></div>`;
   if (c.stage === 'swipe') bindSwipe();
   if (c.stage === 'read') {
     const iq = c.info.shooter.a[3], dur = (c.slow ? 900 : 380) + iq * 6, kp = document.getElementById('kp');
@@ -3206,112 +3261,279 @@ function chanceResolve(mode) {
   drawChance();
 }
 
-// ---------- swipe to shoot ----------
+// ---------- swipe to shoot (DESIGN.md §8) ----------
+// The swipe is an adapter: it turns a gesture into a ShotInput { gx, gh, power, curve, type, grade }.
+// The engine (TL.shotCapped) alone decides the outcome; everything below only presents it.
+const SHOT_TIPS = [
+  ['Aim', 'Swipe from the ball toward a corner. Where you point is where it goes.'],
+  ['Power', 'Swipe speed is power. Land in the green band on the strip for a PERFECT strike.'],
+  ['Curl', 'Bow your swipe to bend it around the keeper.'],
+];
+const powerCells = power => TL.clamp(Math.round(power / .065), 1, 20);
+const cellZone = n => n <= 5 ? 'weak' : n <= 8 ? 'soft' : n >= 11 && n <= 13 ? 'perfect' : n <= 15 ? 'sweet' : n <= 17 ? 'hot' : 'sky';
+const ZONE_NAME = { weak: 'WEAK', soft: 'SOFT', perfect: 'PERFECT BAND', sweet: 'SWEET', hot: 'HOT', sky: 'SKIED' };
+// grade from where the power landed (§8.3): the swipe's skill axis
+function shotGrade(power) { return power >= .70 && power < .86 ? 'perfect' : power >= .55 && power <= 1.0 ? 'good' : power < .35 || power > 1.15 ? 'poor' : null; }
+function powerStrip(power) {
+  const n = powerCells(power);
+  return `<div class="pstrip" role="meter" aria-label="Shot power ${n} of 20" aria-valuemin="1" aria-valuemax="20" aria-valuenow="${n}">${Array.from({ length: 20 }, (_, i) => `<i class="z-${cellZone(i + 1)}${i < n ? ' on' : ''}${i + 1 === n ? ' at' : ''}"></i>`).join('')}</div>`;
+}
+// readouts describe the player's aim, never invented ball physics (§8.6b); goal = 7.32 × 2.44 m
+function aimText(inp) {
+  const fx = inp.gx + TL.clamp(inp.curve || 0, -.35, .35) * .2, fh = Math.max(0, inp.gh);
+  if (Math.abs(fx) > 1) return `AIMED ${Math.round((Math.abs(fx) - 1) * 366)} CM WIDE`;
+  if (fh > 1) return `AIMED ${Math.round((fh - 1) * 244)} CM OVER`;
+  return `${fh > .62 ? 'TOP' : fh < .25 ? 'LOW' : 'MID'} ${fx < -.15 ? 'L' : fx > .15 ? 'R' : 'C'} · ${Math.round((1 - Math.abs(fx)) * 366)} CM FROM POST`;
+}
+const resultLabel = r => r.goal ? (r.label || 'GOAL!') : ({ saved: 'SAVED!', wide: 'WIDE!', over: 'OVER!', post: 'OFF THE POST!', bar: 'CROSSBAR!', weak: 'TOO SOFT', blocked: 'BLOCKED!' })[r.why] || 'MISSED';
+const gradeTag = g => g ? `<span class="gtag g-${g}">${g === 'poor' ? '× POOR' : g.toUpperCase()}</span>` : '<span class="gtag">NO GRADE</span>';
+function shotCard(c, r, compact) {
+  const inp = c.inp, raw = inp.raw != null ? inp.raw : inp.power, n = powerCells(raw);
+  const xg = `${r.xg.before.toFixed(2)} → ${r.xg.after.toFixed(2)}${r.xg.after > r.xg.before + .005 ? ' ▲' : r.xg.after < r.xg.before - .005 ? ' ▼' : ''}`;
+  if (compact) return `<button class="shotcard compact" data-act="cardexpand">${esc(resultLabel(r))} · ${inp.grade ? inp.grade.toUpperCase() : 'NO GRADE'} · xG ${xg}</button>`;
+  const who = c.flash ? S.coach.name : fullName(c.info.shooter);
+  return `<div class="shotcard"><div class="sc-h">${esc(String(who).toUpperCase())} · ${c.minute}' · ${(inp.type || 'normal').toUpperCase()}</div>
+    <div class="sc-r"><span>POWER</span>${powerStrip(raw)}<b>${n}/20 ${ZONE_NAME[cellZone(n)]}</b></div>
+    <div class="sc-r"><span>GRADE</span><span>${gradeTag(inp.grade)}</span><b>CURVE ${(inp.curve >= 0 ? '+' : '') + (inp.curve || 0).toFixed(2)}</b></div>
+    <div class="sc-r"><span>AIM</span><b class="span2">${aimText(inp)}</b></div>
+    <div class="sc-r"><span>xG</span><b>${xg}</b><b>${esc(resultLabel(r))}</b></div></div>`;
+}
+// the keeper: jointed flat-vector figure; feet at (0,0), shoulders at (±12,-54), arms 24 long
+const SKIN = '#C98E66', K_SHOULDER = 54, K_ARM = 24;
+function keeperSvg(kx, kit) {
+  const arm = (id, sx, rot) => `<g id="${id}" transform="rotate(${rot} ${sx} -${K_SHOULDER})"><path d="M${sx} -${K_SHOULDER} L${sx} -${K_SHOULDER - 15}" stroke="${kit}" stroke-width="6"/><path d="M${sx} -${K_SHOULDER - 15} L${sx} -${K_SHOULDER - K_ARM + 4}" stroke="${SKIN}" stroke-width="4.5"/><rect x="${sx - 4}" y="-${K_SHOULDER - K_ARM + 5}" width="8" height="9" fill="#fff" stroke="#000" stroke-width="1.4"/></g>`;
+  return `<g id="kp" transform="translate(${kx},130)"><g id="kbody">
+    <path d="M-10 -31 L-13 -4 L-6 -4 L-2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/><path d="M10 -31 L13 -4 L6 -4 L2 -26 Z" fill="${SKIN}" stroke="#000" stroke-width="1.2"/>
+    <path d="M-12.5 -16 L-6 -16 L-6 -4 L-13 -4 Z" fill="${kit}"/><path d="M12.5 -16 L6 -16 L6 -4 L13 -4 Z" fill="${kit}"/>
+    <rect x="-15" y="-4" width="10" height="4" fill="#000"/><rect x="5" y="-4" width="10" height="4" fill="#000"/>
+    <path d="M-11.5 -36 L11.5 -36 L12.5 -26 L1.5 -26 L0 -29 L-1.5 -26 L-12.5 -26 Z" fill="#000"/>
+    ${arm('karmL', -12, 38)}${arm('karmR', 12, -38)}
+    <path d="M-12 -56 L12 -56 L11 -36 L-11 -36 Z" fill="${kit}" stroke="#000" stroke-width="1.5"/><path d="M-4 -56 L0 -52 L4 -56" fill="none" stroke="#000" stroke-width="1.2"/>
+    <rect x="-2.5" y="-61" width="5" height="6" fill="${SKIN}"/><circle cx="0" cy="-66" r="6.5" fill="${SKIN}" stroke="#000" stroke-width="1.2"/><path d="M-6.5 -67 Q0 -76 6.5 -67 L6.5 -69 Q0 -75 -6.5 -69 Z" fill="#1A1A1A"/>
+  </g></g>`;
+}
+// pose the keeper: feet slide, lift, body tilt (degrees, + = right) and arms aimed at a point (world coords)
+function keeperPose(kx0, slide, lift, tilt, aim, armBlend) {
+  const kp = document.getElementById('kp'), body = document.getElementById('kbody'); if (!kp || !body) return;
+  kp.setAttribute('transform', `translate(${kx0 + slide},130)`);
+  body.setAttribute('transform', `translate(0,${-lift}) rotate(${tilt})`);
+  const t = tilt * Math.PI / 180, cos = Math.cos(t), sin = Math.sin(t);
+  [['karmL', -12, 38], ['karmR', 12, -38]].forEach(([id, sx, rest]) => {
+    let rot = rest;
+    if (aim) {   // angle that points this arm at the aim point, in the body's own frame
+      const wx = kx0 + slide + sx * cos + K_SHOULDER * sin, wy = 130 - lift + sx * sin - K_SHOULDER * cos;
+      const vx = aim[0] - wx, vy = aim[1] - wy, bx = vx * cos + vy * sin, by = -vx * sin + vy * cos;
+      let want = Math.atan2(-bx, by) * 180 / Math.PI;
+      while (want - rest > 180) want -= 360; while (want - rest < -180) want += 360;
+      rot = rest + (want - rest) * armBlend;
+    }
+    const a = document.getElementById(id); if (a) a.setAttribute('transform', `rotate(${rot.toFixed(1)} ${sx} -${K_SHOULDER})`);
+  });
+}
+// where the keeper ends up for a dive at (tx, ty): reach = shoulder height + arm, solved like a hinge at the feet
+function keeperDive(kx0, tx, ty) {
+  const dx = tx - kx0, side = Math.sign(dx) || 1, h = TL.clamp(131 - ty, 0, 110), R = K_SHOULDER + K_ARM;
+  const slide = side * Math.min(Math.abs(dx), 14);   // the set step
+  const reachX = Math.abs(dx) - Math.abs(slide);
+  const ang = Math.asin(TL.clamp(reachX / R, 0, 1));   // tilt needed to get the hands out that far
+  let lift = TL.clamp(h - R * Math.cos(ang), 0, 30);
+  if (reachX < 10 && h < 40) lift = 0;                  // ball at him, low: he just goes down to it
+  return { slide, lift, tilt: side * ang * 180 / Math.PI };
+}
 function swipeSvg(c) {
   const kx = 160 + (c.kx || 0) * 120;
   let net = '';
   for (let i = 1; i < 20; i++) { const x = 40 + i * 12; net += `<polyline data-net="v" points="${Array.from({ length: 16 }, (_, j) => x + ',' + (40 + j * 6)).join(' ')}"/>`; }
   for (let j = 1; j < 10; j++) { const y = 40 + j * 9; net += `<polyline data-net="h" points="${Array.from({ length: 31 }, (_, i) => (40 + i * 8) + ',' + y).join(' ')}"/>`; }
   return `<svg id="sw" viewBox="0 0 320 220" aria-label="Goal. Swipe from the ball toward the goal to shoot, or tap a spot.">
-    <rect x="0" y="0" width="320" height="34" fill="#16351f"/>${Array.from({ length: 26 }, (_, i) => `<circle cx="${8 + i * 12.2}" cy="${14 + (i % 3) * 6}" r="4" fill="${['#2F5BFF', '#EB4A34', '#F2B33D', '#fff', '#00A3A3'][i % 5]}" opacity=".55"/>`).join('')}
-    <g stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"><path d="M0 200 L60 130 M320 200 L260 130"/><path d="M90 220 L118 130 M230 220 L202 130"/></g>
-    <g id="net" stroke="#fff" stroke-opacity=".32" stroke-width="1" fill="none">${net}</g><rect id="netflash" x="40" y="40" width="240" height="91" fill="#fff" opacity="0"/>
-    <g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"><path d="M40 131 V40 H280 V131"/></g>
-    <line x1="0" y1="131" x2="320" y2="131" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
-    <g id="kp" transform="translate(${kx},130)"><g id="kpr"><ellipse cx="0" cy="2" rx="14" ry="3" fill="rgba(0,0,0,.3)"/><rect x="-6" y="-16" width="5" height="16" fill="#0B0D12"/><rect x="1" y="-16" width="5" height="16" fill="#0B0D12"/><path d="M-11 -44 Q0 -48 11 -44 L12 -16 L-12 -16 Z" fill="#F2B33D" stroke="#0B0D12" stroke-width="2"/><path d="M-11 -42 L-24 -30 M11 -42 L24 -30" stroke="#F2B33D" stroke-width="6" stroke-linecap="round"/><circle cx="-25" cy="-29" r="4" fill="#fff" stroke="#0B0D12" stroke-width="1.5"/><circle cx="25" cy="-29" r="4" fill="#fff" stroke="#0B0D12" stroke-width="1.5"/><circle cx="0" cy="-54" r="8" fill="#E8B48F" stroke="#0B0D12" stroke-width="2"/></g></g>
-    <polyline id="trail" points="" fill="none" stroke="#B6E13B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-    <g id="ballg"><circle id="ball" cx="${c.bx || 160}" cy="${c.by || 198}" r="${c.br || 11}" fill="#fff" stroke="#0B0D12" stroke-width="2.4"/><path id="ballp" transform="translate(${(c.bx || 160) - 160},${(c.by || 198) - 198})" d="M160 191 L166 195 L164 202 L156 202 L154 195 Z" fill="#0B0D12"/></g>
+    <g class="ln" stroke-width="1.6" fill="none" opacity=".5"><path d="M0 200 L60 130 M320 200 L260 130"/><path d="M90 220 L118 130 M230 220 L202 130"/></g>
+    <g id="net" class="ln" stroke-opacity=".35" stroke-width="1" fill="none">${net}</g>
+    <path id="frame" class="ln" d="M40 131 V40 H280 V131" stroke-width="5" fill="none"/>
+    <line class="ln" x1="0" y1="131" x2="320" y2="131" stroke-opacity=".7" stroke-width="2"/>
+    ${keeperSvg(kx, c.gkKit || '#2B2E34')}
+    <path id="trail" class="trail" d="" fill="none" stroke-width="5" stroke-linecap="square"/>
+    <path id="trailcore" class="core" d="" fill="none" stroke-width="3"/>
+    <g id="ballg"><circle id="ball" cx="${c.bx || 160}" cy="${c.by || 198}" r="${c.br || 11}" fill="#fff" stroke="#000" stroke-width="2.4"/><path id="ballp" transform="translate(${(c.bx || 160) - 160},${(c.by || 198) - 198})" d="M160 191 L166 195 L164 202 L156 202 L154 195 Z" fill="#000"/></g>
   </svg>`;
 }
 function swipeStage(c) {
-  const sh = c.info.shooter;
-  return `<div class="cin" style="padding-bottom:4px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="display chtitle" id="chh">Chance!</div>${c.flash ? `<div class="label" style="color:rgba(255,255,255,.75)">${c.minute}'</div>` : ringHTML('cd', U.chanceSecs || 8)}</div>${c.info.shooter && S.match && S.match.hotPlayers && S.match.hotPlayers[c.info.shooter.id] ? '<span class="tagHot">🔥 On a hot streak</span>' : ''}</div>
+  const sh = c.info.shooter, tip = (S.shotTut || 0) < SHOT_TIPS.length ? SHOT_TIPS[S.shotTut || 0] : null;
+  return `<div class="cin" style="padding-bottom:4px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="display chtitle" id="chh">Chance!</div>${c.flash ? `<div class="label">${c.minute}'</div>` : ringHTML('cd', U.chanceSecs || STOP_TIMER.chance)}</div>${c.info.shooter && S.match && S.match.hotPlayers && S.match.hotPlayers[c.info.shooter.id] ? '<span class="tagHot">🔥 On a hot streak</span>' : ''}</div>
   <div class="cin" style="padding-top:0;padding-bottom:6px"><span class="sitch">${esc({ cutback: 'Cut-back, six-yard box', rebound: 'Rebound in the box', through: 'Through on goal', cross: 'Cross to the back post', dribble: 'Beat his man in the box', edge: 'Space on the edge of the box', freekick: 'Free kick, 20 yards out' }[c.situation] || 'Through on goal')}${Math.abs(c.lane || 0) > .5 ? ' · tight angle' : ''}</span></div>
+  ${tip ? `<div class="tuthint"><b>TIP ${(S.shotTut || 0) + 1}/3 · ${tip[0].toUpperCase()}</b> ${esc(tip[1])} <button data-act="shottutskip">Skip tips</button></div>` : ''}
   <div class="swipewrap" id="swipewrap">${swipeSvg(c)}<div class="swipehint" id="swipehint">Swipe up to shoot ↑</div></div>
-  <div class="cin" id="swipecin"><div style="font:800 15px/1.3 Archivo,sans-serif">Swipe from the ball toward the goal</div><div class="kbd">Direction = where it goes. Faster swipe = more power and height. Curve your swipe to bend it. Or just tap a spot in the goal.</div><div class="kbd">${c.dist === 'edge' ? 'From distance: hit it hard or keep it low, the keeper has time.' : c.dist === 'close' ? 'Close range: the keeper is big. Pick a corner.' : 'Keeper covers his near post. The far side is bigger.'}</div>
+  <div class="cin" id="swipecin"><div style="font:800 15px/1.3 var(--font-sans)">Swipe from the ball toward the goal</div><div class="kbd">Direction = where it goes. Speed = power: land it in the green band for PERFECT. Bow the swipe to bend it, flick it short to chip. Or tap a spot in the goal.</div><div class="kbd">${c.dist === 'edge' ? 'From distance: hit it hard or keep it low, the keeper has time.' : c.dist === 'close' ? 'Close range: the keeper is big. Pick a corner.' : 'Keeper covers his near post. The far side is bigger.'}</div>
   <div class="kbd">${esc(firstName(sh))}: Technical ${sh.a[1]} (accuracy) · Shot Power ${sh.a[0]} (beats the keeper)</div>
   <div class="quick" aria-label="Quick shots for keyboard"><button data-act="chquick" data-arg="-0.78:0.18">Low left</button><button data-act="chquick" data-arg="0.78:0.18">Low right</button><button data-act="chquick" data-arg="-0.8:0.82">Top left</button><button data-act="chquick" data-arg="0.8:0.82">Top right</button></div>
   ${c.flash ? '' : '<button class="btn ghost" data-act="chback" style="height:38px;font-size:13px">Back</button>'}</div>`;
 }
+// smooth a list of points into a path (quadratic through midpoints): no jagged trail
+function smoothPath(pts) {
+  if (pts.length < 2) return '';
+  let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) { const m = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 }; d += ` Q${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${m.x.toFixed(1)} ${m.y.toFixed(1)}`; }
+  const l = pts[pts.length - 1]; return d + ` L${l.x.toFixed(1)} ${l.y.toFixed(1)}`;
+}
+// keeper on his toes before the shot: small lateral shuffle and bob; he sets when the swipe starts
+function keeperIdle(c) {
+  const kx0 = 160 + (c.kx || 0) * 120, t0 = performance.now();
+  const f = now => {
+    if (!U.chance || U.chance !== c || c.fired || c.stage !== 'swipe') return;
+    const t = (now - t0) / 1000, set = c.setting ? 1 : 0;
+    keeperPose(kx0, set ? 0 : Math.sin(t * 2.1) * 3, set ? 0 : Math.abs(Math.sin(t * 4.2)) * 1.2, 0, set ? [kx0, 112] : null, set ? .35 : 0);
+    c.idleId = requestAnimationFrame(f);
+  };
+  if (!reduced()) c.idleId = requestAnimationFrame(f);
+}
 function bindSwipe() {
-  const svg = document.getElementById('sw'); if (!svg) return;
-  const pt = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const r = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: r.x, y: r.y, t: performance.now() }; };
+  const svg = document.getElementById('sw'), wrap = document.getElementById('swipewrap'); if (!svg) return;
+  const c0 = U.chance; if (c0 && !c0.fired) keeperIdle(c0);
+  const pt = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const r = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: r.x, y: r.y, t: ev.timeStamp || performance.now() }; };
   let pts = null;
-  svg.addEventListener('pointerdown', ev => { if (!U.chance || U.chance.fired) return; ev.preventDefault(); try { svg.setPointerCapture(ev.pointerId); } catch (e) {} pts = [pt(ev)]; const h = document.getElementById('swipehint'); if (h) h.style.display = 'none'; });
-  svg.addEventListener('pointermove', ev => { if (!pts) return; pts.push(pt(ev)); const tr = document.getElementById('trail'); if (tr) tr.setAttribute('points', pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')); });
+  const draw = () => { const tr = document.getElementById('trail'); if (tr && pts) tr.setAttribute('d', smoothPath(pts)); };
+  svg.addEventListener('pointerdown', ev => { if (!U.chance || U.chance.fired) return; ev.preventDefault(); try { svg.setPointerCapture(ev.pointerId); } catch (e) {} pts = [pt(ev)]; U.chance.setting = true; const h = document.getElementById('swipehint'); if (h) h.style.display = 'none'; });
+  svg.addEventListener('pointermove', ev => {
+    if (!pts) return;
+    for (const e of (ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev])) { const p = pt(e), l = pts[pts.length - 1]; if (Math.hypot(p.x - l.x, p.y - l.y) >= 2) pts.push(p); }   // every sample the browser has, for a fluid line
+    draw();
+  });
   const up = ev => {
     if (!pts) return; pts.push(pt(ev)); const s = pts[0], e = pts[pts.length - 1], all = pts; pts = null;
     const dx = e.x - s.x, dy = e.y - s.y, len = Math.hypot(dx, dy), dt = Math.max(40, e.t - s.t);
     let inp;
-    if (len < 16) { if (e.y > 140) return; inp = { gx: (e.x - 160) / 120, gh: TL.clamp((131 - e.y) / 91, 0, 1.1), power: .72, curve: 0, tap: true }; }
-    else if (dy > -12) { const h = document.getElementById('swipehint'); if (h) { h.style.display = 'block'; h.textContent = 'Swipe UP toward the goal ↑'; } const tr = document.getElementById('trail'); if (tr) tr.setAttribute('points', ''); return; }
+    if (len < 16) { if (e.y > 140) { if (U.chance) U.chance.setting = false; return; } inp = { gx: (e.x - 160) / 120, gh: TL.clamp((131 - e.y) / 91, 0, 1.1), power: .72, curve: 0, tap: true, type: 'normal', grade: null }; }   // tap-to-aim: playable, never PERFECT
+    else if (dy > -12) { if (U.chance) U.chance.setting = false; const h = document.getElementById('swipehint'); if (h) { h.style.display = 'block'; h.textContent = 'Swipe UP toward the goal ↑'; } const tr = document.getElementById('trail'); if (tr) tr.setAttribute('d', ''); return; }
     else {
-      const ang = Math.atan2(dx, -dy), v = len / dt, bx0 = (U.chance && U.chance.bx) || 160, by0 = (U.chance && U.chance.by) || 198;
+      // power comes mostly from the speed at release, like a real strike; direction from the whole swipe
+      const tail = all.filter(p => e.t - p.t <= 90), t0p = tail[0] || s, vRel = Math.hypot(e.x - t0p.x, e.y - t0p.y) / Math.max(16, e.t - t0p.t);
+      const v = .55 * (len / dt) + .45 * vRel, ang = Math.atan2(dx, -dy), bx0 = (U.chance && U.chance.bx) || 160, by0 = (U.chance && U.chance.by) || 198;
       let bow = 0; all.forEach(p => { const cr = (dx * (p.y - s.y) - dy * (p.x - s.x)) / len; if (Math.abs(cr) > Math.abs(bow)) bow = cr; });
-      inp = { gx: (bx0 + Math.tan(ang) * (by0 - 85) - 160) / 120, gh: TL.clamp((v - .28) / 1.0, 0, 1.4), power: TL.clamp(v / 1.1, .15, 1.3), curve: TL.clamp(-bow / len, -.35, .35) };
+      const raw = TL.clamp(v / 1.1, .15, 1.3), curve = TL.clamp(-bow / len, -.35, .35);
+      const type = len < 55 ? 'chip' : Math.abs(curve) > .12 ? 'finesse' : 'normal';   // one motion: no hold-to-charge on the swipe
+      inp = { gx: (bx0 + Math.tan(ang) * (by0 - 85) - 160) / 120, gh: TL.clamp((v - .28) / 1.0, 0, 1.4), power: raw, raw, curve, type, grade: shotGrade(raw) };
+      if (type === 'chip') { inp.gh = TL.clamp(.85 + (inp.gh - .5) * .1, .85, 1); inp.power = raw * .6; }
+      if (type === 'finesse') inp.power = Math.min(raw, .98);
     }
     fireShot(inp);
   };
-  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', () => { pts = null; });
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', () => { pts = null; if (U.chance) U.chance.setting = false; });
+  // tap to skip (§7): a tap during the sequence jumps to the shot card, a second tap closes it
+  if (wrap) wrap.addEventListener('click', ev => {
+    const c = U.chance; if (!c || !c.fired || performance.now() - (c.firedAt || 0) < 300) return;
+    if (c.stage === 'anim') { c.skip = true; ev.stopPropagation(); }
+    else if (c.stage === 'result' && !ev.target.closest('button')) act('cdone');
+  });
 }
 function fireShot(inp) {
-  const c = U.chance; if (!c || c.fired) return; c.fired = true; stopCountdown();
+  const c = U.chance; if (!c || c.fired) return; c.fired = true; c.firedAt = performance.now(); c.stage = 'anim'; stopCountdown();
+  if (S.settings && S.settings.quickChances) c.skip = true;
   const hh = document.getElementById('swipehint'); if (hh) hh.style.display = 'none';
   SFX.flip();
   let r;
   if (c.flash) r = TL.shotCapped(inp, c.info.shooter, c.info.gkDef, c.kx || 0, c.lean || 0, { lane: c.lane || 0, dist: c.dist || 'box' }, .45);
   else r = TL.resolveChance(S.match, 'swipe', inp);
   c.res = r; c.inp = inp;
+  if (c.idleId) cancelAnimationFrame(c.idleId);
+  const tr = document.getElementById('trail'), core = document.getElementById('trailcore');
+  if (inp.grade === 'perfect' && tr) { tr.classList.add('perfect'); if (core) core.setAttribute('d', tr.getAttribute('d')); }
+  [tr, core].forEach(el => el && el.classList.add('fade'));
   const tx = 160 + r.fx * 120, ty = 131 - r.fh * 91;
   const ex = r.why === 'wide' ? 160 + Math.sign(r.fx) * 150 : r.why === 'post' ? 160 + Math.sign(r.fx) * 120 : tx;
   const ey = r.why === 'over' ? 18 : r.why === 'bar' ? 40 : r.why === 'weak' ? 150 : r.why === 'blocked' ? (c.by || 198) - 30 : ty;
   const sx0 = c.bx || 160, sy0 = c.by || 198, br0 = c.br || 11;
-  const cpx = (sx0 + ex) / 2 + (inp.curve || 0) * 260, cpy = (sy0 + ey) / 2;
-  const kx0 = 160 + (c.kx || 0) * 120, kx1 = 160 + TL.clamp(r.kdive, -1.1, 1.1) * 120, kdir = Math.sign(kx1 - kx0) || 0;
-  const kp = document.getElementById('kp'), kpr = document.getElementById('kpr'), bg = document.getElementById('ballg'), ball = document.getElementById('ball'), bp = document.getElementById('ballp');
-  const dur = c.slow ? 300 : 900; let t0 = performance.now();
+  const cpx = (sx0 + ex) / 2 + (inp.curve || 0) * 260 + (r.deflected ? -Math.sign(r.fx) * 90 : 0), cpy = (sy0 + ey) / 2;
+  const kx0 = 160 + (c.kx || 0) * 120, kx1 = 160 + TL.clamp(r.kdive, -1.1, 1.1) * 120;
+  const ball = document.getElementById('ball'), bp = document.getElementById('ballp');
+  // the keeper goes for the ball on a save; otherwise for where he read it (kdive) at the ball's height
+  const saveIt = r.why === 'saved', tgt = saveIt ? [ex, ey] : [kx1, TL.clamp(ey, 40, 128)];
+  const dive = keeperDive(kx0, tgt[0], tgt[1]), gk = c.info.gkDef || 55;
+  const delay = TL.clamp(.16 + (65 - gk) / 300, .06, .26), diveDur = 1 - delay;   // better keepers react sooner; full stretch as the ball arrives
+  const dur = c.slow ? 300 : TL.clamp(1050 - (inp.power || .7) * 500, 480, 950);   // harder strike, quicker flight
+  const t0 = performance.now();
   const frame = now => {
-    const k = Math.min(1, (now - t0) / dur), e = k < .7 ? k / .7 * .8 : .8 + (k - .7) / .3 * .2;
+    const k = c.skip ? 1 : Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 1.55);   // leaves the boot at swipe speed, then slows
     const bx = (1 - e) * (1 - e) * sx0 + 2 * (1 - e) * e * cpx + e * e * ex, by = (1 - e) * (1 - e) * sy0 + 2 * (1 - e) * e * cpy + e * e * ey, rad = br0 - (br0 - 5) * e;
     if (ball) { ball.setAttribute('cx', bx); ball.setAttribute('cy', by); ball.setAttribute('r', rad); }
     if (bp) bp.setAttribute('transform', `translate(${bx - 160},${by - 198}) rotate(${e * 540} 160 198) scale(1)`), bp.setAttribute('opacity', 1 - e * .6);
-    const kk = Math.max(0, Math.min(1, (k - .12) / .45));
-    if (kp) kp.setAttribute('transform', `translate(${kx0 + (kx1 - kx0) * kk},${130 - Math.sin(kk * Math.PI) * 10})`);
-    if (kpr) kpr.setAttribute('transform', `rotate(${kdir * 70 * kk})`);
+    const q = Math.max(0, Math.min(1, (k - delay) / diveDur)), kk = 1 - Math.pow(1 - q, 3);
+    if (q <= 0) keeperPose(kx0, 0, -1.5, 0, [kx0, 112], .35);   // set position: knees bent, hands ready
+    else { c.kpose = { kx0, slide: dive.slide * kk, lift: dive.lift * Math.sin(kk * Math.PI / 2), tilt: dive.tilt * kk, tgt }; keeperPose(kx0, c.kpose.slide, c.kpose.lift, c.kpose.tilt, tgt, Math.min(1, kk * 1.4)); }
     if (k < 1) requestAnimationFrame(frame); else afterShot();
   };
   requestAnimationFrame(frame);
 }
-function rippleNet(tx, ty, power) {
-  const c = U.chance || {};   // was referenced but never defined: every swipe goal threw here
-  const lines = [...document.querySelectorAll('#net polyline')]; if (!lines.length) return;
+function rippleNet(tx, ty, power, skip) {
+  const lines = [...document.querySelectorAll('#net polyline')]; if (!lines.length || skip || reduced()) return;
   const base = lines.map(l => l.getAttribute('points').split(' ').map(s => s.split(',').map(Number)));
-  const fl = document.getElementById('netflash'), A = 10 + Math.min(1.3, power || .8) * 8, dur = reduced() ? 1 : 1300;
-  let t0 = performance.now();   // reset after the hit-pause below, so it can't be const
+  const A = 10 + Math.min(1.3, power || .8) * 8, dur = 1300;
+  let t0 = performance.now();
   const frame = now => {
     const t = now - t0, decay = Math.exp(-t / 420);
     lines.forEach((l, i) => l.setAttribute('points', base[i].map(([x, y]) => { const dx = x - tx, dy = y - ty, r = Math.hypot(dx, dy) || 1; const bulge = A * Math.exp(-r / 34) * decay; const wave = A * .55 * Math.exp(-r / 70) * decay * Math.sin(t / 55 - r / 10); const k = (bulge * .9 + wave) / r; return (x + dx * k * .55).toFixed(1) + ',' + (y + dy * k * .55 + bulge * .35).toFixed(1); }).join(' ')));
-    if (fl) fl.setAttribute('opacity', (Math.max(0, .22 - t / 1500)).toFixed(3));
-    const n = document.getElementById('net'); if (n) n.setAttribute('stroke-opacity', (.32 + .45 * decay).toFixed(2));
-    if (t < dur) requestAnimationFrame(frame); else lines.forEach((l, i) => l.setAttribute('points', base[i].map(p => p.join(',')).join(' ')));
+    const n = document.getElementById('net'); if (n) n.setAttribute('stroke-opacity', (.35 + .45 * decay).toFixed(2));
+    if (t < dur && U.chance && !U.chance.closing) requestAnimationFrame(frame); else lines.forEach((l, i) => l.setAttribute('points', base[i].map(p => p.join(',')).join(' ')));
   };
-  if (c.slow) requestAnimationFrame(frame); else { const w = document.getElementById('swipewrap'); if (w) w.insertAdjacentHTML('beforeend', '<div class="hitflash"></div>'); if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {} setTimeout(() => { t0 = performance.now(); requestAnimationFrame(frame); }, 300); }
+  if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
+  setTimeout(() => { t0 = performance.now(); requestAnimationFrame(frame); }, 90);   // hit-stop on the net
+}
+// goal tiers scale every channel (§8.7); no full-screen flashes, shakes ≤ 4px
+const GOAL_FX = { goal: { shake: 0, confetti: 20 }, corner: { shake: 0, confetti: 30, pulse: 1 }, type: { shake: 2, confetti: 40, pulse: 1 }, top: { shake: 3, confetti: 50, pulse: 1 }, worldie: { shake: 4, confetti: 60, pulse: 1, wipe: 1 } };
+function goalTier(r) { return r.tier === 'worldie' ? 'worldie' : r.label === 'TOP BINS!' ? 'top' : ['SCREAMER!', 'ROCKET!', 'DINKED IT!'].includes(r.label) ? 'type' : ['WHAT A CURLER!', 'IN THE CORNER!'].includes(r.label) ? 'corner' : 'goal'; }
+// after the ball arrives the keeper comes down: a jump lands on his feet, a dive lands on his side
+function keeperLand(c, skip) {
+  const p = c.kpose; if (!p) return;
+  const lying = Math.abs(p.tilt) > 35, endTilt = lying ? Math.sign(p.tilt) * Math.min(90, Math.abs(p.tilt) + 12) : 0, t0 = performance.now(), dur = 420;
+  const f = now => {
+    const k = skip ? 1 : Math.min(1, (now - t0) / dur), e = k * k;   // gravity: slow then fast
+    keeperPose(p.kx0, p.slide, p.lift * (1 - e), p.tilt + (endTilt - p.tilt) * e, p.tgt, 1 - (lying ? 0 : e * .7));
+    if (k < 1 && U.chance === c) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
 }
 function afterShot() {
-  const c = U.chance; if (!c) return; const r = c.res;
-  const wrap = document.getElementById('swipewrap'), cin = document.getElementById('swipecin');
-  if (r.tier === 'post' && !c.slow) { const w = document.getElementById('swipewrap'); if (w) w.classList.add('camshake'); SFX.post(); }
-  const lab = r.goal ? (r.label || 'GOAL!') : ({ saved: 'SAVED!', wide: 'WIDE!', over: 'OVER!', post: 'OFF THE POST!', bar: 'CROSSBAR!', weak: 'TOO SOFT', blocked: 'BLOCKED!' })[r.why] || 'MISSED';
-  if (wrap) { wrap.insertAdjacentHTML('beforeend', `<div class="gradestamp ${r.goal ? 'perfect' : 'miss'}" style="top:30%">${lab}</div><div id="chconf"></div>`); }
-  if (r.goal) { const tx = 160 + r.fx * 120, ty = 131 - r.fh * 91; rippleNet(tx, ty, r.power); const b = document.getElementById('ball'); if (b) { b.setAttribute('r', 4.5); b.setAttribute('cy', ty - 2); } SFX.goal(); if (!c.slow) { const cf = document.getElementById('chconf'); if (cf) cf.innerHTML = `<div class="confetti">${Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 29) % 100}%;background:${['#B6E13B', '#F2B33D', '#2F5BFF', '#EB4A34', '#fff'][i % 5]};animation-delay:${(i % 6) * .06}s"></i>`).join('')}</div>`; } if (navigator.vibrate) try { navigator.vibrate([40, 30, 90]); } catch (e) {} }
-  else SFX.miss();
-  if (r.tier === 'worldie') { SFX.rare('Legendary'); const cf = document.getElementById('chconf'), k1 = uc().kit, k2 = uc().kit2; if (cf && !c.slow) cf.innerHTML = `<div class="confetti">${Array.from({ length: 60 }, (_, i) => `<i style="left:${(i * 17) % 100}%;background:${[k1, k2, '#FFD84A', '#fff'][i % 4]};animation-delay:${(i % 9) * .05}s;width:10px;height:14px"></i>`).join('')}</div>`; } else if (r.goal && (r.label === 'TOP BINS!' || r.label === 'WHAT A CURLER!')) SFX.rare('Epic');
-  if (!c.flash) { S.tips = S.tips || {}; S.tips.chance = true; if (r.goal) { award('first_goal'); if (r.label === 'TOP BINS!') award('top_corner'); if (r.label === 'WHAT A CURLER!') award('curler'); if (r.label === 'SCREAMER!') award('screamer'); if (Math.abs(c.lane || 0) > .5) award('farpost'); if (c.dist === 'edge') award('longrange'); } Store.save(); }
+  const c = U.chance; if (!c || c.stage !== 'anim') return; const r = c.res, inp = c.inp, skip = !!c.skip || c.slow;
+  const wrap = document.getElementById('swipewrap'), cin = document.getElementById('swipecin'), frameEl = document.getElementById('frame');
   c.stage = 'result';
-  if (cin) cin.innerHTML = `<div class="why">${esc(r.text)}${r.s != null && !c.flash ? `<div style="margin-top:6px;font-size:12px;opacity:.85">Your strike: ${r.s >= 0 ? '+' : ''}${Math.round(r.s * 15)} pts on a ${Math.round((r.base || 0) * 100)}% chance${r.hot ? ' · 🔥 hot streak' : ''}</div>` : ''}</div><button class="btn primary big" data-act="cdone" id="cdone">${c.flash ? 'Continue' : r.goal ? 'Back to the match' : 'Play on'}</button>`;
+  keeperLand(c, skip);
+  const fx = r.goal ? GOAL_FX[goalTier(r)] : null;
+  if (r.tier === 'post') { if (wrap && !skip) { wrap.style.setProperty('--shake', '4px'); wrap.classList.add('camshake'); } SFX.post(); }
+  if (fx && fx.shake && wrap && !skip) { wrap.style.setProperty('--shake', fx.shake + 'px'); wrap.classList.add('camshake'); }
+  if (wrap) {
+    wrap.insertAdjacentHTML('beforeend', `<div class="shotlabel${r.goal ? ' goal' : ''}">${esc(resultLabel(r))}</div><div id="chconf"></div>`);
+    if (inp.grade && !skip) { const bx = (160 + r.fx * 120) / 3.2, by = (131 - r.fh * 91) / 2.2; wrap.insertAdjacentHTML('beforeend', `<div class="balltag" style="left:${TL.clamp(bx, 8, 92)}%;top:${TL.clamp(by, 12, 90)}%">${gradeTag(inp.grade)}</div>`); }
+  }
+  if (r.goal) {
+    rippleNet(160 + r.fx * 120, 131 - r.fh * 91, r.power, skip);
+    const b = document.getElementById('ball'); if (b) { b.setAttribute('r', 4.5); b.setAttribute('cy', 131 - r.fh * 91 - 2); }
+    SFX.goal();
+    if (!skip && fx.pulse && frameEl) frameEl.classList.add('pulse');
+    if (!skip && fx.wipe && wrap) wrap.insertAdjacentHTML('beforeend', '<div class="wipe"></div>');
+    if (!skip) { const cf = document.getElementById('chconf'); if (cf) cf.innerHTML = `<div class="confetti">${Array.from({ length: fx.confetti }, (_, i) => `<i style="left:${(i * 29) % 100}%;background:${['var(--secondary)', 'var(--good)', 'var(--ink)', 'var(--on-primary)'][i % 4]};animation-delay:${(i % 6) * .06}s"></i>`).join('')}</div>`; }
+    if (navigator.vibrate && !skip) try { navigator.vibrate([40, 30, 90]); } catch (e) {}
+    if (r.tier === 'worldie') SFX.rare('Legendary'); else if (goalTier(r) === 'top' || goalTier(r) === 'corner') SFX.rare('Epic');
+  } else SFX.miss();
+  if (inp.grade === 'perfect') SFX.rare('Epic');
+  if (!c.flash) {
+    S.tips = S.tips || {}; S.tips.chance = true;
+    const m = S.match;
+    if (inp.grade === 'perfect') award('green_band');
+    if (r.goal) {
+      award('first_goal');
+      if (r.label === 'TOP BINS!') award('top_corner'); if (r.label === 'WHAT A CURLER!') award('curler'); if (r.label === 'SCREAMER!') award('screamer');
+      if (r.label === 'ROCKET!') award('rocket'); if (r.label === 'DINKED IT!') award('dink');
+      if (Math.abs(c.lane || 0) > .5) award('farpost'); if (c.dist === 'edge') award('longrange');
+      if (inp.grade === 'perfect' && m) { m.perfectGoals = (m.perfectGoals || 0) + 1; if (m.perfectGoals >= 3) award('perfect_hat'); }
+    }
+    if (r.why === 'post' || r.why === 'bar') { S.woodwork = (S.woodwork || 0) + 1; if (S.woodwork >= 3) award('post_rattler'); }
+  }
+  if (!inp.tap && (S.shotTut || 0) < SHOT_TIPS.length) S.shotTut = (S.shotTut || 0) + 1;
+  Store.save();
+  // shot card: full for the first three chances of a session, then compact (§8.8)
+  U.shotsSeen = (U.shotsSeen || 0) + 1;
+  const compact = (S.settings && S.settings.quickChances) || U.shotsSeen > 3;
+  if (cin) cin.innerHTML = `${r.text ? `<div class="why">${esc(r.text)}</div>` : ''}<div id="cardslot">${shotCard(c, r, compact)}</div><div class="kbd">Tap anywhere to carry on.</div><button class="btn primary big" data-act="cdone" id="cdone">${c.flash ? 'Continue' : r.goal ? 'Back to the match' : 'Play on'}</button>`;
   const d = document.getElementById('cdone'); if (d) d.focus();
 }
-
 
 function continueMatch() {
   const m = S.match; if (!m) return;
@@ -3352,8 +3574,8 @@ function defendSheet() {
 }
 
 // ---------- MATCHDAY SPEC: director, stops, live controls ----------
-const DIR = { CAP: 180, FLOOR: 60, MIN: .40, BASE: .60, MAX: .90, FIXED: 4, HT_MIN: 6, STOP_MIN: 3 };
-const STOP_TIMER = { chance: 8, defend: 5, shout: 6, late: 6, injury: 5, discipline: 5, read: 4, setpiece: 6, flavour: 3, half: 15 };
+const DIR = { CAP: 180, FLOOR: 60, MIN: .40, BASE: .60, MAX: .90, FIXED: 4, HT_MIN: 8, STOP_MIN: 5 };
+const STOP_TIMER = { chance: 13, defend: 8, shout: 10, late: 10, injury: 8, discipline: 8, read: 7, setpiece: 10, flavour: 5, half: 20 };   // seconds to decide
 function clockRun(on) { const d = U.dir; if (!d) return; const now = performance.now(); if (d.running) d.acc += (now - d.last) / 1000; d.running = on; d.last = now; }
 function clockNow() { const d = U.dir; if (!d) return 0; return d.acc + (d.running ? (performance.now() - d.last) / 1000 : 0); }
 function dirStart(m) { const derby = !!m.derby; U.dir = { acc: 0, running: false, last: performance.now(), target: derby ? 135 + Math.random() * 30 : 105 + Math.random() * 30 }; clockRun(true); }
@@ -3370,6 +3592,7 @@ function dirStopBudget(m, type) { const t = STOP_TIMER[type] || 5, spare = dirSp
 // countdown ring shared by every stop card
 function ringHTML(id, secs) { return `<div class="cdring" id="${id}" style="--p:1" aria-label="${secs} seconds"><span>${secs}</span></div>`; }
 function startCountdown(secs, onEnd) {
+  clockRun(false);   // the match clock pauses while the player decides
   stopCountdown(); if (!secs) return;
   const t0 = performance.now(), el = () => document.querySelector('.cdring');
   U.cd = { id: null, end: onEnd };
@@ -3533,6 +3756,9 @@ function act(a, arg) {
     case 'htcancel': U.subOut = null; U.htSubs = false; ov.innerHTML = halfSheet(m); return;
     case 'htsubs': U.htSubs = true; ov.innerHTML = halfSheet(m); return;
     case 'resume': stopCountdown(); S.tips = S.tips || {}; S.tips.half = true; if (m) { m.pending = null; U.subOut = null; U.htSubs = false; ov.innerHTML = ''; continueMatch(); } return;
+    case 'shottutskip': S.shotTut = SHOT_TIPS.length; Store.save(); { const t = document.querySelector('.tuthint'); if (t) t.remove(); } return;
+    case 'cardexpand': { const c = U.chance, slot = document.getElementById('cardslot'); if (c && c.res && slot) slot.innerHTML = shotCard(c, c.res, false); return; }
+    case 'quickchances': S.settings = S.settings || {}; S.settings.quickChances = !S.settings.quickChances; render(); return;
     case 'chskip': if (U.chance) { U.chance.stage = U.chance.flash ? 'swipe' : 'decide'; drawChance(); } return;
     case 'chshoot': U.chance.stage = 'swipe'; drawChance(); return;
     case 'chquick': { const [gx, gh] = arg.split(':').map(Number); fireShot({ gx, gh, power: .8, curve: 0, tap: true }); return; }
@@ -3541,7 +3767,7 @@ function act(a, arg) {
     case 'chstrike': if (U.chance && U.chance.stage === 'ring') chanceResolve('shoot'); return;
     case 'chpass': chanceResolve('pass'); return;
     case 'chauto': chanceResolve('auto'); return;
-    case 'cdone': { const fl = U.chance && U.chance.flash, res = U.chance && U.chance.res && (U.chance.res.goal ? 'goal' : 'miss'); U.chance = null; ov.innerHTML = ''; if (fl) { U.flash = 1; U.flashRes = res; render(); return; } continueMatch(); return; }
+    case 'cdone': { if (U.chance) U.chance.closing = true; const fl = U.chance && U.chance.flash, res = U.chance && U.chance.res && (U.chance.res.goal ? 'goal' : 'miss'); U.chance = null; ov.innerHTML = ''; if (fl) { U.flash = 1; U.flashRes = res; render(); return; } continueMatch(); return; }
     case 'continue': S.tips = S.tips || {}; S.tips.result = true; U.result = null; U.tab = 'hub'; render(); window.scrollTo(0, 0); return;
     case 'lvl': TL.levelUp(arg); if (S.coach.level >= 3) setTimeout(() => award('level3'), 300); U.modal = S.coach.pendingLevel > 0 ? { type: 'level' } : null; toast(TL.STAT_LABELS[arg] + ' improved', 'good'); render(); return;
     case 'slot': { const i = +arg; if (U.sel && U.sel.slot != null) { if (U.sel.slot !== i) { const t = S.lineup[i]; S.lineup[i] = S.lineup[U.sel.slot]; S.lineup[U.sel.slot] = t; S._tutSwapped = true; } U.sel = null; } else if (U.sel && U.sel.bench) { S.lineup[i] = U.sel.bench; U.sel = null; S._tutSwapped = true; } else U.sel = { slot: i }; render(); return; }
@@ -3653,6 +3879,8 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('mrow')) { e.preventDefault(); act(e.target.dataset.act, e.target.dataset.arg); Store.save(); return; }
   if (e.key === 'Enter' && e.target && e.target.id === 'noteinp') { act('noteadd'); Store.save(); return; }
+  if (U.chance && U.chance.stage === 'anim' && (e.code === 'Space' || e.key === 'Escape')) { e.preventDefault(); U.chance.skip = true; return; }
+  if (U.chance && U.chance.stage === 'result' && U.chance.fired && e.key === 'Escape') { e.preventDefault(); act('cdone'); return; }
   if (U.chance && U.chance.stage === 'ring' && (e.code === 'Space' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) chanceResolve('shoot'); return; }
   if (e.key === 'Escape' && U.modal && U.modal.type === 'confirmnew') act('closemodal');
 });

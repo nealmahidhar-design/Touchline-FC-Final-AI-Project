@@ -355,7 +355,9 @@ Every mechanic is an **adapter** that outputs the same `ShotInput`:
 | Charge | web, keyboard + mouse | mouse aims a square reticle; hold `Space` to charge, release to shoot; `Shift` finesse, `C` chip, `F` power | settings |
 | Timed finishing | web, Charge scheme only | adds a ring after release; a second `Space` press sets `grade` instead of the power band | settings, **off by default** |
 
-The timing ring is **never required** and never appears on touch. A second tap after a swipe is awkward, so mobile grades come from the swipe alone. On the swipe scheme, finesse is inferred from bow, a chip is a short flick that ends in a hook, and a power shot is a long-press before the swipe.
+The timing ring is **never required** and never appears on touch. A second tap after a swipe is awkward, so mobile grades come from the swipe alone.
+
+**The swipe is one fluid motion.** The ball leaves the moment the finger lifts, at the swipe's speed: power is weighted toward the speed at release, and flight time shortens as power rises. The trail is smoothed from every pointer sample and fades after release. A bowed swipe is a finesse shot and a short flick (under 55 units) is a chip. There is no hold-then-swipe gesture, because a pause breaks the motion. **Power shots exist only on the Charge scheme.**
 
 **Tutorial (first match, three scripted chances, swipe only):**
 
@@ -391,7 +393,7 @@ The ring closes over 350ms after release. A press within ±40ms is **PERFECT**, 
 | Normal | — | — | all-rounder | `GOAL!` / `IN THE CORNER!` |
 | Finesse | bowed swipe / `Shift` | `curve` ±0.35, power capped at 0.98 | far corner, `|bend|>.1` gets +0.15 | `WHAT A CURLER!` |
 | Chip | flick + hook / `C` | `gh` 0.85–1.0, power ×0.6 | +0.35 to `s` if the keeper has committed (`lean ≠ 0`) | `DINKED IT!` |
-| Power | long-press first / `F` | power floor 0.9 | grade term ×1.5 | `ROCKET!` |
+| Power | Charge scheme only (`F`) | power floor 0.9 | grade term ×1.5 | `ROCKET!` |
 
 ### 8.6 Resolution: the capped dice roll stays
 
@@ -480,6 +482,14 @@ Readouts measure the **aim** on a 7.32 × 2.44 m goal, where 1.0 `gx` = 366 cm a
 | TOP BINS | `|fx|>.72 && fh>.62` | 150ms | 1× | 3px | 50 | achievement ping |
 | **WORLDIE** | on frame, top, `s≥.75`, PERFECT or no grade | 200ms | 1× | 4px | 60 | **`--secondary` wipe + tactics replay** |
 
+### 8.7b The keeper
+
+- **Figure:** a jointed flat-vector keeper, about 1.9 m tall at the goal's scale. He has a head, the opponent's second kit colour as his shirt, shorts, legs, boots, gloves, and arms hinged at the shoulders.
+- **Before the shot:** he sways on his toes. When the swipe starts he sets: knees bend and hands come up.
+- **Reaction:** his reaction delay depends on his rating (about 6–26% of the flight), and he reaches full stretch as the ball arrives.
+- **Dive:** on a save he goes for the ball. The dive is solved like a hinge at the feet: a set step of up to 14 units, a body tilt toward the ball, a lift for high shots, and the arms aimed at the ball. On a goal or miss he goes where he read it (`kdive`).
+- **Landing:** after a jump he comes back onto his feet, and after a dive he lands on his side.
+
 ### 8.8 The shot card
 
 ```
@@ -491,6 +501,10 @@ xG      0.38 → 0.61 ▲      RESULT  TOP BINS!
 ```
 
 `PERFECT` renders as an O2 tag (`--good`). The xG line shows the sim's `base`, then the `p` that was actually rolled. The full card shows for the first 3 chances of a session, then a **compact one-line card** (`TOP BINS! · PERFECT · xG 0.38→0.61`). Tap the compact card to expand it.
+
+### 8.8b Decision time
+
+Every match decision gets about 60% more time than v2: chances 13 s, defending 8 s, shouts and late-game calls 10 s, injuries and discipline 8 s, tactical reads 7 s, set pieces 10 s, half-time 20 s. **The match clock pauses while a decision is open**, so thinking time no longer comes out of the three-minute budget. Matches with many decisions run a little past three minutes of real time, but play itself stays at three.
 
 ### 8.9 Longer loops
 
@@ -928,8 +942,8 @@ A CI grep fails the build on any match of: `border-radius:(?!0)`, `gradient\(`, 
 - [x] `applyPalette` on career start and on club change; nation color on `--nation`.
 - [x] Tokens per §15.1. Remove `data-tier` color blocks (~lines 236–239, 304–307, 720–723) and add tier marks.
 - [x] Fonts per §4. Sweep radius, gradients and blurred shadows (§15.2). Pitch, tokens and rings become SVG. *(Match pitches are SVG on a flat field. Opponent tokens still use kit shirts; ink-outline tokens and threat rings come with scouting, step 5.)*
-- [ ] Motion: remove flash frames and invert frames; add pulse and wipe; apply flash limits; tap-to-skip; Quick chances.
-- [ ] Shot: swipe adapter emits `ShotInput` with `grade` from the power band. Add `g`, `OFF_FRAME_P`, `res.xg`, `res.deflected`, the 8.6b presentation and `DEFLECTED IN!`. Charge scheme and timing ring go behind settings. Swipe-only tutorial. Compact shot card. Remove any streak stat bonus.
+- [x] Motion: remove flash frames and invert frames; add pulse and wipe; apply flash limits; tap-to-skip; Quick chances.
+- [x] Shot: swipe adapter emits `ShotInput` with `grade` from the power band. Add `g`, `OFF_FRAME_P`, `res.xg`, `res.deflected`, the 8.6b presentation and `DEFLECTED IN!`. Charge scheme and timing ring go behind settings. Swipe-only tutorial. Compact shot card. Remove any streak stat bonus. *(Done except the Charge scheme and optional timing ring, which are deferred; both are off by default.)*
 - [ ] Scouting: three ratings per scout, a scouting allocation bar, report generation per §9.3, styles on AI clubs, countermeasures into `strength()` / `chanceBase()`, and a Pre-match screen.
 - [ ] Calendar: replace `WEEKS` with the JSON calendar, Advance / Sim to next event, a Calendar screen, Colombia's two-tournament format with cuadrangulares, and per-nation promotion and relegation. Starter ground traits (§11.3) take effect here too: most are tied to months.
 - [x] Money: `fmtM` / `fmtW` use `S.currency.symbol`.
