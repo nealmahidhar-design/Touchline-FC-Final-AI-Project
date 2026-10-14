@@ -502,7 +502,7 @@ Readouts measure the **aim** on a 7.32 × 2.44 m goal, where 1.0 `gx` = 366 cm a
 
 ### 8.7c Ball flight and after contact
 
-- **The ball is always in the middle.** Every chance is taken from the centre of the pitch (`lane` 0), at a distance of close, box or edge. The camera angle still changes for every chance, and the odds use the same centred position the player sees.
+- **The ball is always in the middle.** Every chance is taken from the centre of the pitch (`lane` 0), at a distance of close, box or edge. Every camera sits straight behind the ball on the shooter's line, so the ball is always at the horizontal centre of the shot screen and the swipe starts from the middle. Variety comes from five heights and distances (striker, ground level, high broadcast, over the shoulder, drone), never from orbiting to the side. The odds use the same centred position the player sees.
 - **Flight:** the ball flies in world space from the spot to the outcome's end point, projected each frame. Its size comes from perspective, and a ground shadow fades with height.
   - Arc is gravity: the hump is `g·T²/8`, with `T` = distance ÷ strike speed (11–37 m/s by power). Soft shots loop and drives stay flat. A chip peaks at 2.4 m.
   - Curve bulges the path out and bends it back in.

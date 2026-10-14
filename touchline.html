@@ -3760,12 +3760,12 @@ function shotCard(c, r, compact) {
 // ---------- camera: every big moment is filmed from a different angle ----------
 // World in metres: goal line on z = 0, goal 7.32 × 2.44 m centred on x = 0, the pitch runs toward −z.
 // The camera stands behind the shooter looking at goal; presets vary height, distance and side.
-const CAMS = [   // az = orbit around the goal in degrees off the shooter's line (side chosen per chance); back/h in metres
-  { id: 'striker', az: 0, back: 4, h: 1.7 },      // behind the striker
-  { id: 'low', az: 0, back: 2.5, h: .4 },         // ground level
-  { id: 'high', az: 0, back: 10, h: 6.5 },        // high broadcast
-  { id: 'angle', az: 14, back: 8, h: 2.4 },       // three-quarter angle
-  { id: 'wing', az: 22, back: 12, h: 4 },         // wide from the wing: the goal's depth and side netting show
+const CAMS = [   // every camera sits on the shooter's line, straight behind the ball, so the ball is always bottom-centre; variety comes from height and distance (metres)
+  { id: 'striker', back: 4, h: 1.7 },      // behind the striker
+  { id: 'low', back: 2.5, h: .4 },         // ground level
+  { id: 'high', back: 10, h: 6.5 },        // high broadcast
+  { id: 'close', back: 1.8, h: 1.2 },      // over the shoulder
+  { id: 'drone', back: 14, h: 11 },        // steep from above: the goal's depth shows
 ];
 const GW = 3.66, GH = 2.44;
 const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
@@ -3775,17 +3775,16 @@ function makeCam(c) {
   let i = Math.floor(Math.random() * CAMS.length);
   if (i === U.lastCam) i = (i + 1 + Math.floor(Math.random() * (CAMS.length - 1))) % CAMS.length;   // never the same angle twice running
   U.lastCam = i;
-  const v = CAMS[i], az = v.az * (Math.random() < .5 ? -1 : 1) * Math.PI / 180;
-  const ball = [sx, .11, -d], away = v3.norm([sx, 0, -d]), dir = [away[0] * Math.cos(az) - away[2] * Math.sin(az), 0, away[0] * Math.sin(az) + away[2] * Math.cos(az)], R0 = Math.hypot(sx, d) + v.back;
-  const C = [dir[0] * R0, v.h, dir[2] * R0];   // orbit the goal: each preset sees it from a new angle
-  const f = v3.norm(v3.sub([sx * .5, .7, -d * .45], C)),   // look between ball and goal so both sit in shot
+  const v = CAMS[i];
+  const ball = [sx, .11, -d], C = [sx, v.h, -(d + v.back)];   // straight behind the ball
+  const f = v3.norm(v3.sub([sx, .7, -d * .45], C)),   // look down the shooter's line: ball and goal centre share screen x
     r = v3.norm(v3.cross([0, 1, 0], f)), u = v3.cross(f, r);   // right-handed: world +x is screen right
   const raw = (X, Y, Z) => { const q = v3.sub([X, Y, Z], C), z = v3.dot(q, f); return [v3.dot(q, r) / z, v3.dot(q, u) / z, z]; };
   // fit the goal and the ball into the 320 × 220 frame
   const pts = [raw(-GW, 0, 0), raw(GW, 0, 0), raw(-GW, GH, 0), raw(GW, GH, 0), raw(ball[0], ball[1], ball[2])], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const gw = Math.abs(pts[1][0] - pts[0][0]), W = c.dist === 'close' ? 270 : c.dist === 'edge' ? 190 : 230;
   const F = Math.min(W / gw, 172 / (Math.max(...ys) - Math.min(...ys)), 290 / (Math.max(...xs) - Math.min(...xs)));
-  const ox = 160 - F * (Math.min(...xs) + Math.max(...xs)) / 2, oy = 16 + F * Math.max(...ys);
+  const ox = 160 - F * raw(ball[0], ball[1], ball[2])[0], oy = 16 + F * Math.max(...ys);   // the ball sits at the horizontal centre of every shot
   const p = (X, Y, Z = 0) => { const q = raw(X, Y, Z); return { x: ox + F * q[0], y: oy - F * q[1], z: q[2], ok: q[2] > .3 }; };
   const g = (gx, gh, z = 0) => p(gx * GW, gh * GH, z);   // a point on the goal face from normalised gx (−1..1), gh (0..1)
   const bp = p(ball[0], ball[1], ball[2]);
