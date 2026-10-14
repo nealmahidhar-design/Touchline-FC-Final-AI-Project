@@ -66,6 +66,27 @@ for (const nation of Object.keys(TL.NATIONS)) TL.starters(nation).forEach((h, i)
   ok(offGoals === defl, `every off-frame goal is DEFLECTED IN! (${defl}/${offGoals})`);
   ok(badPost === 0, 'no woodwork from a central aim, got ' + badPost);
 }
+// scouting & opposition intel (DESIGN.md §9)
+{
+  TL.begin({ nation: 'norway', currency: 'EUR', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  const tierAt = share => { const a = TL.scoutAlloc(); a.youth = (100 - share) / 2; a.opp = share; a.senior = (100 - share) / 2; TL.S.report = null; return TL.scoutReport(); };
+  const lo = tierAt(0), hi = tierAt(100);
+  ok(lo.tier === 'Rumour' && hi.q > lo.q, `allocation drives report quality (${lo.tier} q${lo.q.toFixed(2)} → ${hi.tier} q${hi.q.toFixed(2)})`);
+  ok(lo.threats.length === 1 && hi.threats.length >= 2, 'better reports reveal more threats');
+  // a Dossier never lies about the formation
+  TL.S.scout.stars = 5; let wrong = 0;
+  for (let i = 0; i < 40; i++) { const r = tierAt(100); const opp = TL.clubById(r.oppId); if (r.tier === 'Dossier' && r.formation.shown !== opp.formation) wrong++; }
+  ok(wrong === 0, 'Dossier formation is always right');
+  const r = tierAt(60), opp = TL.clubById(r.oppId);
+  const right = Object.keys(TL.COUNTERS).find(id => TL.COUNTERS[id].beats !== 'threat' && TL.COUNTERS[id].beats.includes(opp.style[0]));
+  if (right) ok(TL.counterHit(right, opp, null) === 1, 'counter beats the primary style');
+  ok(TL.counterHit('mark', opp, null) === 1, 'double-mark always applies');
+  TL.S.pmCounters = ['mark', right || 'deep', 'over', 'rest'];
+  const m = TL.startMatch();
+  ok(m && m.counters.length === TL.maxCounters(), 'match takes at most maxCounters countermeasures: ' + (m && m.counters.join(',')));
+  ok(m.marked.length === 1 && m.threats.length >= 1, 'double-marked star and revealed threats carried into the match');
+  console.log(`  report: ${r.tier} · ${opp.name} plays ${opp.formation} (${TL.STYLES[opp.style[0]].name} / ${TL.STYLES[opp.style[1]].name}) · shown ${r.formation.shown} @${Math.round(r.formation.conf * 100)}% · threats ${r.threats.map(t => t.n).join(', ')}`);
+}
 console.log(fail ? `${fail} FAILURES` : 'ALL CHECKS PASSED');
 if (fail) process.exitCode = 1;
 // abroad: a well-known manager gets foreign offers; take one and check the new league

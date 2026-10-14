@@ -834,6 +834,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .pstrip i.z-perfect{border-top:3px solid var(--good)}
 .pstrip i.z-perfect.on{background:var(--good);border-color:var(--good)}
 .pstrip i.at{outline:2px solid var(--ink);outline-offset:1px}
+/* ===== scouting department + pre-match (DESIGN.md §9, §12.3) ===== */
+.allocbar{display:flex;height:34px;border:2px solid var(--black);margin:4px 0 8px}
+.allocbar div{display:flex;align-items:center;justify-content:center;font:800 11px/1 var(--font-mono);overflow:hidden;white-space:nowrap;padding:0 4px}
+.allocrow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--seam)}
+.allocrow .num{font-weight:800}
+.qtag{display:inline-block;font:800 11px/1 var(--font-mono);padding:4px 7px;border:1px solid var(--ink-3);color:var(--ink)}
+.stepper2{display:flex;gap:4px}.stepper2 button{width:34px;height:34px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:800 16px/1 var(--font-mono)}
+.stepper2 button:disabled{opacity:.35}
+.pmhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--seam);padding:14px 16px}
+.pmtier{background:var(--secondary);color:var(--on-secondary);font:800 12px/1 var(--font-mono);padding:8px 10px;border:2px solid var(--black)}
+.pmrow{display:grid;grid-template-columns:96px auto auto 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--seam);font-size:14px}
+.pmrow .muted{font-size:13px}
+.conf{font:800 11px/1 var(--font-mono);padding:3px 6px;border:1px solid var(--ink-3)}
+.conf.c1{border-color:var(--ink)}.conf.c2{border:2px solid var(--primary)}.conf.c3{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.pmrow.thr{grid-template-columns:28px auto auto 1fr}
+.trank{width:22px;height:22px;display:inline-grid;place-items:center;font:800 12px/1 var(--font-mono);color:#000;border:2px solid #000}
+.pmboard{display:block;width:100%;height:auto}
+.cmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.cmchip{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px;border:1px solid var(--seam);background:var(--surface-2);color:var(--ink)}
+.cmchip b{font:800 13px/1.2 var(--font-sans)}.cmchip span{font:600 12px/1.3 var(--font-sans);color:var(--ink-2)}
+.cmchip.on{background:var(--primary);color:var(--on-primary);border-color:var(--black);box-shadow:3px 3px 0 var(--secondary)}.cmchip.on span{color:var(--on-primary);opacity:.8}
+.cmchip:disabled{opacity:.4}
+.pmfoot{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.pmready{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;margin:0 0 10px;padding:10px 12px;background:var(--black);color:var(--ink);border:1px solid var(--seam)}
+.pmready b{font:800 12px/1 var(--font-mono);color:var(--secondary)}.pmready span{font:600 13px/1.3 var(--font-sans)}
+@media (max-width:560px){.pmrow{grid-template-columns:80px 1fr auto}.pmrow .muted{grid-column:1 / -1}}
 /* selection is always the club primary (DESIGN.md §2.3) */
 .optcard.on,.pencard.on{background:var(--surface-2);border-color:var(--primary);box-shadow:inset 6px 0 0 var(--primary),0 0 0 1px var(--primary)}
 .nb.on,.chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
@@ -1008,7 +1034,7 @@ const TL = (() => {
     return c;
   }
   function stars(club, lineup) {
-    const lu = lineup || club._lu || autoLineup(club, '4-4-2');
+    const lu = lineup || club._lu || autoLineup(club, club.formation || '4-4-2');
     const o = teamOvr(club, lu);
     return clamp(Math.round(((o - 38) / 8) * 2) / 2, .5, 5);
   }
@@ -1088,7 +1114,35 @@ const TL = (() => {
     const ch = CHEM[chemistry(club, lineup, formation)] || 0;
     return { A: A + ch, M: M + ch, D: D + ch };
   }
-  function aiStrength(club) { if (!club._lu) club._lu = autoLineup(club, '4-4-2'); return strength(club, club._lu, '4-4-2', null); }
+  const STYLES = {
+    b2b: { name: 'Box-to-box', press: 1, width: 1, tempo: 2, tell: 'midfield runners' },
+    wide: { name: 'Go out wide', press: 1, width: 2, tempo: 1, tell: 'crosses, full-backs high' },
+    middle: { name: 'Through the middle', press: 1, width: 0, tempo: 1, tell: 'narrow, quick combinations' },
+    long: { name: 'Long ball', press: 0, width: 1, tempo: 2, tell: 'target forward, second balls' },
+    press: { name: 'High press', press: 2, width: 1, tempo: 1, tell: 'pressing your build-up' },
+    lowblock: { name: 'Low block', press: 0, width: 0, tempo: 0, tell: 'deep and compact' },
+    counter: { name: 'Counter-attack', press: 0, width: 1, tempo: 2, tell: 'sits, then breaks fast' },
+    possession: { name: 'Possession', press: 1, width: 1, tempo: 0, tell: 'slow and patient' },
+  };
+  const AI_FORMS = ['4-4-2', '4-4-2', '4-3-3', '4-2-3-1', '3-5-2'];
+  const strHash = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+  // stable per club (from its name), so old saves get identities too
+  function ensureAI(club) {
+    if (club.style && club.formation) return club;
+    const h = strHash(club.name), keys = Object.keys(STYLES), a = keys[h % keys.length];
+    let b = keys[(h >>> 8) % keys.length]; if (b === a) b = keys[(keys.indexOf(a) + 3) % keys.length];
+    club.style = [a, b]; club.formation = AI_FORMS[(h >>> 16) % AI_FORMS.length]; club._lu = null;
+    return club;
+  }
+  function styleNow(club, m) {   // Plan B: a side losing after the hour switches to its second style
+    if (m && club.id !== S.clubId) { const us = m.userHome ? 0 : 1, them = 1 - us; if (m.phase >= 20 && m.score[them] < m.score[us]) return club.style[1]; }
+    return club.style[0];
+  }
+  function aiStrength(club, m) {
+    ensureAI(club);
+    if (!club._lu || club._luForm !== club.formation) { club._lu = autoLineup(club, club.formation); club._luForm = club.formation; }
+    return strength(club, club._lu, club.formation, STYLES[styleNow(club, m)]);
+  }
   function teamOvr(club, lineup) { const ps = lineup.map(id => club.players.find(x => x.id === id)).filter(Boolean); return Math.round(ps.reduce((s, p) => s + ovr(p), 0) / Math.max(1, ps.length)); }
   const sum = o => o.A + o.M + o.D;
 
@@ -1232,8 +1286,8 @@ const TL = (() => {
   const PHASES = 30;
   function newMatch(homeId, awayId) {
     const userHome = homeId === S.clubId;
-    const opp = clubById(userHome ? awayId : homeId);
-    opp._lu = autoLineup(opp, '4-4-2');
+    const opp = ensureAI(clubById(userHome ? awayId : homeId));
+    opp._lu = autoLineup(opp, opp.formation); opp._luForm = opp.formation;
     const pv = preview(opp.id, null, null, null, userHome);
     const r = rnd() + (pv.expCh - 1.5) * .25;
     const n = r < .5 ? 1 : r < .86 ? 2 : 3;
@@ -1257,10 +1311,67 @@ const TL = (() => {
     (m.mods || []).forEach(md => { if (m.phase < md.until) { u.A += md.A || 0; u.M += md.M || 0; u.D += md.D || 0; } });
     const tb = S.coach.stats.tactics * .12; u.A += tb; u.D += tb;
     if (S.tactics.press === 2 && m.phase / PHASES > .6) { u.M -= 1.2; u.D -= 1; }
-    const o = aiStrength(opp);
+    const o = aiStrength(opp, m);
+    applyCounters(m, opp, u, o);
     const home = m.userHome ? u : o, away = m.userHome ? o : u;
     home.A += 1.2; home.M += 1; home.D += 1.2;
     return [home, away];
+  }
+  // ---------- countermeasures (DESIGN.md §9.5): right = an edge, wrong = a small cost ----------
+  const COUNTERS = {
+    mark: { label: 'Double-mark their star', beats: 'threat', right: { oA: -1 }, wrong: { M: -.5 }, note: 'Their best player gets fewer chances' },
+    inside: { label: 'Show them inside', beats: ['wide'], right: { oA: -1.5 }, wrong: { D: -.5 }, note: 'Beats teams that go wide' },
+    middle: { label: 'Pack the middle', beats: ['b2b', 'middle'], right: { oM: -1.5 }, wrong: { A: -.5 }, note: 'Beats box-to-box and central play' },
+    deep: { label: 'Drop deeper', beats: ['long', 'counter'], right: { oA: -1.5 }, wrong: { A: -.5 }, note: 'Beats long balls and counters' },
+    pressup: { label: 'Press their build-up', beats: ['possession', 'lowblock'], right: { M: 1.5 }, wrong: { D: -.5 }, note: 'Beats possession and low blocks' },
+    over: { label: 'Play over the press', beats: ['press'], right: { A: 1.5 }, wrong: { M: -.5 }, note: 'Beats a high press' },
+    patient: { label: 'Be patient', beats: ['lowblock'], right: { A: 1 }, wrong: { A: -.5 }, note: 'Beats a low block' },
+    rest: { label: 'Rest defence', beats: ['counter'], right: { oA: -1.2 }, wrong: { A: -.5 }, note: 'Beats counter-attacks' },
+  };
+  const maxCounters = () => S.coach.stats.tactics >= 6 ? 3 : 2;
+  function counterHit(id, opp, m) {
+    const cm = COUNTERS[id]; if (!cm) return 0; if (cm.beats === 'threat') return 1;
+    const now = styleNow(opp, m); return cm.beats.includes(now) ? 1 : cm.beats.includes(opp.style[1]) ? .5 : 0;
+  }
+  function applyCounters(m, opp, u, o) {
+    const k = tactScale();
+    (m.counters || []).forEach(id => {
+      const hit = counterHit(id, opp, m), eff = hit ? COUNTERS[id].right : COUNTERS[id].wrong, mul = (hit || 1) * k;
+      for (const [key, v] of Object.entries(eff)) { if (key[0] === 'o') o[key.slice(1)] += v * mul; else u[key] += v * mul; }
+    });
+  }
+  // ---------- scouting: three functions, one allocation bar (DESIGN.md §9.1–9.3) ----------
+  const SCOUT_RATINGS = { local: [2, 4, 2], youth: [4, 2, 2], bargain: [2, 2, 4] };   // youth eye, opposition analysis, senior network
+  function scoutRatings(sc) { const b = SCOUT_RATINGS[sc.id] || [2, 2, 2], up = .25 * ((sc.stars || 1) - 1); return b.map(v => Math.min(5, v + up)); }
+  function scoutAlloc() { return S.scoutAlloc || (S.scoutAlloc = { youth: 30, opp: 40, senior: 30 }); }
+  function setScoutAlloc(fn, delta) {   // move 5% into one function, taken from the largest of the others
+    const a = scoutAlloc(), keys = ['youth', 'opp', 'senior'];
+    const give = keys.filter(k => k !== fn).sort((x, y) => (delta > 0 ? a[y] - a[x] : a[x] - a[y]))[0];
+    const d = delta > 0 ? Math.min(delta, a[give]) : -Math.min(-delta, a[fn]);
+    a[fn] += d; a[give] -= d; S.report = null; return a;
+  }
+  function scoutQ(fn) {   // Q = rating/5 × share^0.6, several scouts combine with diminishing returns
+    const share = scoutAlloc()[fn] / 100, idx = { youth: 0, opp: 1, senior: 2 }[fn];
+    return 1 - [S.scout, S.scout2].filter(Boolean).reduce((acc, sc) => acc * (1 - Math.min(1, scoutRatings(sc)[idx] / 5 * Math.pow(share, .6))), 1);
+  }
+  const REPORT_TIERS = [[.75, 'Dossier'], [.5, 'Detailed'], [.25, 'Basic'], [0, 'Rumour']];
+  // the pre-match report on the next opponent; every item carries a confidence and is wrong that often
+  function scoutReport() {
+    const fx = weekFixture(); if (!fx) return null;
+    const oppId = fx[0] === S.clubId ? fx[1] : fx[0];
+    if (S.report && S.report.week === S.week && S.report.oppId === oppId && S.report.season === S.season) return S.report;
+    const opp = ensureAI(clubById(oppId)); aiStrength(opp);
+    const q = scoutQ('opp'), tier = REPORT_TIERS.find(t => q >= t[0])[1], keys = Object.keys(STYLES);
+    const guess = (truth, options, conf) => rnd() < conf ? truth : pick(options.filter(o => o !== truth));
+    const fConf = tier === 'Dossier' ? 1 : tier === 'Detailed' ? .95 : tier === 'Basic' ? .85 : .6;
+    const sConf = clamp(Math.round((.6 + .38 * q) * 100) / 100, .6, .98);
+    const r = { week: S.week, season: S.season, oppId, q, tier, formation: { shown: guess(opp.formation, Object.keys(FORMATIONS), fConf), conf: fConf } };
+    r.styles = tier === 'Rumour' ? [] : (tier === 'Basic' ? [0] : [0, 1]).map(i => ({ key: tier === 'Dossier' ? opp.style[i] : guess(opp.style[i], keys, sConf), conf: tier === 'Dossier' ? 1 : sConf }));
+    const xi = opp._lu.map(id => opp.players.find(pl => pl.id === id)).filter(Boolean).filter(pl => pl.pos !== 'GK').sort((x, y) => ovr(y) - ovr(x));
+    r.threats = xi.slice(0, tier === 'Rumour' ? 1 : tier === 'Basic' ? 2 : 3).map((pl, i) => ({ id: pl.id, rank: i + 1, n: pl.n, pos: pl.pos, ovr: ovr(pl), foot: tier === 'Dossier' ? pl.foot : null }));
+    if (tier === 'Detailed' || tier === 'Dossier') { const sp = xi.slice().sort((x, y) => y.a[1] - x.a[1])[0]; r.setPiece = sp ? sp.n : null; }
+    if (tier === 'Dossier') r.planB = opp.style[1];
+    S.report = r; return r;
   }
   function tactScale() { return clamp(.6 + (S.coach.stats.tactics - 4) / 16 * .8, .6, 1.4); }
   function addMod(m, d, phases, label) { const k = tactScale(); const md = { A: (d.A || 0) * k, M: (d.M || 0) * k, D: (d.D || 0) * k, until: phases ? m.phase + phases : 999, label }; m.mods.push(md); return md; }
@@ -1269,11 +1380,12 @@ const TL = (() => {
   function sideInfo(m, s) {
     const us = m.userHome ? 0 : 1;
     if (s === us) return { club: userClub(), ids: m.lineup, slots: FORMATIONS[S.formation] };
-    const c = clubById(m.userHome ? m.awayId : m.homeId); return { club: c, ids: c._lu, slots: FORMATIONS['4-4-2'] };
+    const c = ensureAI(clubById(m.userHome ? m.awayId : m.homeId)); return { club: c, ids: c._lu, slots: FORMATIONS[c.formation] };
   }
   function weightedScorer(info, excludeId) {
     const cands = info.ids.map((id, i) => ({ p: info.club.players.find(x => x.id === id), pos: info.slots[i] })).filter(c => c.p && c.pos !== 'GK' && c.p.id !== excludeId);
-    const wt = c => (c.pos === 'FWD' ? 3 : c.pos === 'MID' ? 1.4 : .3) * (c.p.a[0] / 60);
+    const marked = S.match && S.match.marked || [];
+    const wt = c => (c.pos === 'FWD' ? 3 : c.pos === 'MID' ? 1.4 : .3) * (c.p.a[0] / 60) * (marked.includes(c.p.id) ? .65 : 1);
     const tot = cands.reduce((s, c) => s + wt(c), 0); let r = rnd() * tot;
     for (const c of cands) { r -= wt(c); if (r <= 0) return c.p; }
     return cands[0] && cands[0].p;
@@ -1600,16 +1712,18 @@ const TL = (() => {
     if (job.type === 'player') { S.known = S.known || {}; S.known[job.pid] = true; sc.xp++; levelScout(sc); S.reportReady = job.pid; return []; }
     const T = TIER[S.league.tier];
     const found = [];
-    const n = 2 + (sc.stars >= 3 ? 1 : 0) + (sc.stars >= 5 ? 1 : 0);
+    const n = 2 + (sc.stars >= 3 ? 1 : 0) + (sc.stars >= 5 ? 1 : 0) + (Math.max(scoutQ('youth'), scoutQ('senior')) > .6 ? 1 : 0);
     const focus = ATTR.indexOf(job.focus);
     const homePen = S.nation, region = job.region || homePen, abroad = region !== homePen;
     S.nation = region;
     for (let i = 0; i < n; i++) {
       const pos = job.pos === 'ANY' ? pick(['DEF', 'MID', 'FWD', 'MID', 'DEF', 'GK']) : job.pos;
-      const age = job.age === 'U21' ? ri(17, 20) : job.age === 'U25' ? ri(19, 24) : ri(19, 31);
-      const quality = T.base + 2 + sc.stars * 1.6 + rf(-3, 3) + (sc.youth && age < 22 ? 0 : 0);
+      const Qy = scoutQ('youth'), Qs = scoutQ('senior'), lean = rnd();   // youth time finds younger talent, senior time finds proven players
+      const age = job.age === 'U21' ? ri(17, 20) : job.age === 'U25' ? ri(19, 24) : lean < Qy * .7 ? ri(17, 20) : lean > 1 - Qs * .7 ? ri(27, 33) : ri(19, 31);
+      const quality = T.base + 2 + sc.stars * 1.6 + rf(-3, 3) + (age >= 27 ? Qs * 4 : 0);
       const p = genPlayer(quality, pos, sc.youth ? Math.min(age, ri(17, 21)) : age, focus >= 0 ? focus : null);
       if (sc.youth) p.pot = clamp(p.pot + ri(3, 8), ovr(p), 94);
+      if (age <= 20) p.pot = clamp(p.pot + Math.round(Qy * ri(2, 7)), ovr(p), 94);
       const r = rnd();
       if (r < sc.free) { p.club = 'free'; p.con = 0; }
       else { const fc = pick(clubPool(S.nation, rnd() < .7 ? S.league.tier : Math.min(3, S.league.tier + 1))); p.club = 'scouted'; p.from = fc.name; p.fromKit = [fc.c1, fc.c2]; p.askF = sc.cheap * rf(.9, 1.15) * (abroad ? 1.15 : 1); }
@@ -1809,7 +1923,13 @@ const TL = (() => {
 
   // ---------- weekly flow ----------
   function weekFixture(w) { const r = S.league.fixtures[(w || S.week) - 1]; return r ? r.find(([h, a]) => h === S.clubId || a === S.clubId) : null; }
-  function startMatch() { const fx = weekFixture(); if (!fx) return null; fillLineup(); S.match = newMatch(fx[0], fx[1]); return S.match; }
+  function startMatch() {
+    const fx = weekFixture(); if (!fx) return null; fillLineup(); S.match = newMatch(fx[0], fx[1]);
+    const rep = scoutReport(), counters = (S.pmCounters || []).filter(id => COUNTERS[id]).slice(0, maxCounters());
+    S.match.counters = counters; S.match.threats = rep ? rep.threats.map(t => t.id) : [];
+    S.match.marked = counters.includes('mark') && rep && rep.threats[0] ? [rep.threats[0].id] : [];
+    S.pmCounters = []; return S.match;
+  }
   function expectedPts(m) {
     const me = sum(strength(userClub(), S.lineup, S.formation, S.tactics)) / 3;
     const op = sum(aiStrength(clubById(m.userHome ? m.awayId : m.homeId))) / 3 - (m.userHome ? 1 : -1);
@@ -2024,7 +2144,7 @@ const TL = (() => {
 
   return {
     get S() { return S; }, set S(v) { S = v; },
-    get WEEKS() { return weeks(); }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, paletteFor, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
+    get WEEKS() { return weeks(); }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, paletteFor, STYLES, COUNTERS, maxCounters, counterHit, scoutReport, scoutQ, scoutRatings, scoutAlloc, setScoutAlloc, ensureAI, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
     standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
@@ -2581,7 +2701,7 @@ function teamPos(lay, home, shiftX, by, attack) {
 }
 function simScene(m, p, home, away) {
   const D = U.speed === 2 ? .5 : .95;
-  const myLay = TL.LAYOUT[S.formation], opLay = TL.LAYOUT['4-4-2'];
+  const myLay = TL.LAYOUT[S.formation], opLay = TL.LAYOUT[TL.ensureAI(TL.clubById(m.userHome ? m.awayId : m.homeId)).formation] || TL.LAYOUT['4-4-2'];
   const uc0 = uc(), opp = TL.clubById(m.userHome ? m.awayId : m.homeId);
   const hIds = m.userHome ? m.lineup : opp._lu || [], aIds = m.userHome ? (opp._lu || []) : m.lineup;
   const hLay = m.userHome ? myLay : opLay, aLay = m.userHome ? opLay : myLay;
@@ -2619,7 +2739,7 @@ function simScene(m, p, home, away) {
   }
   if (keeperTo != null) { const kgk = mk.find(q => q.gk && q.club === (atkHome ? aClub : hClub)); if (kgk) kgk.y = keeperTo; }
   const prev = U.mkPrev || {}, next = {};
-  const marks = mk.map(q => { next[q.k] = [q.x, q.y]; const pv = prev[q.k] || [q.x, q.y]; const hot = q.id && label[q.id]; return `<g class="mk${hot ? ' hot' : ''}" data-k="${q.k}" data-x="${q.x.toFixed(1)}" data-y="${q.y.toFixed(1)}" style="transform:translate(${pv[0].toFixed(1)}px,${pv[1].toFixed(1)}px)">${hot ? '<circle r="13" fill="none" style="stroke:var(--primary)" stroke-width="2"/>' : ''}${shirtMk(q.club.kit, q.club.kit2, q.pl ? q.pl.kit : '', q.gk, q.club.id === S.clubId)}${hot ? (() => { const t = String(label[q.id]).toUpperCase(), w = t.length * 5.6 + 8; return `<rect x="${(-w / 2).toFixed(1)}" y="-26" width="${w.toFixed(1)}" height="11" style="fill:var(--black)"/><text y="-17.6" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="8" letter-spacing=".05em" style="fill:var(--ink)">${esc(t)}</text>`; })() : ''}</g>`; }).join('');
+  const marks = mk.map(q => { next[q.k] = [q.x, q.y]; const pv = prev[q.k] || [q.x, q.y]; const hot = q.id && label[q.id]; return `<g class="mk${hot ? ' hot' : ''}" data-k="${q.k}" data-x="${q.x.toFixed(1)}" data-y="${q.y.toFixed(1)}" style="transform:translate(${pv[0].toFixed(1)}px,${pv[1].toFixed(1)}px)">${(() => { const ti = q.club.id !== S.clubId && m.threats ? m.threats.indexOf(q.id) : -1; return ti >= 0 ? `<circle r="14" fill="none" style="stroke:var(--threat-${ti + 1})" stroke-width="3"/><circle r="15.6" fill="none" stroke="#000" stroke-width=".8"/>` : ''; })()}${hot ? '<circle r="13" fill="none" style="stroke:var(--primary)" stroke-width="2"/>' : ''}${shirtMk(q.club.kit, q.club.kit2, q.pl ? q.pl.kit : '', q.gk, q.club.id === S.clubId)}${hot ? (() => { const t = String(label[q.id]).toUpperCase(), w = t.length * 5.6 + 8; return `<rect x="${(-w / 2).toFixed(1)}" y="-26" width="${w.toFixed(1)}" height="11" style="fill:var(--black)"/><text y="-17.6" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="8" letter-spacing=".05em" style="fill:var(--ink)">${esc(t)}</text>`; })() : ''}</g>`; }).join('');
   U.mkNext = next;
   // the live ball keeps moving between events (ballLoop); a new event hands it this path
   if (p && path && p.n !== U.ballEvtN) { U.ballEvtN = p.n; U.ballEvt = { path: path.map(q => [q[0], q[1] + 4]), D, kind: p.kind, atkHome }; }
@@ -2759,6 +2879,32 @@ function quickAccess() {
   const ic = { squad: 'squad', scout: 'scout', market: 'market', office: 'office', career: 'todo' };
   return `<div class="qa">${items.map(([tab, l, col, st], i) => `<button data-act="tab" data-arg="${tab}"><span class="ico" style="background:${col}">${i === 4 ? '<b style="font:800 13px/1 Archivo">#</b>' : i === 5 ? '⭐' : icon(ic[tab], 18)}</span><b>${l}</b><small>${esc(st)}</small></button>`).join('')}</div>`;
 }
+const confTag = c => `<span class="conf c${c >= .9 ? 3 : c >= .75 ? 2 : c >= .5 ? 1 : 0}">${Math.round(c * 100)}%</span>`;
+function pmBoard(opp, r) {
+  const lay = TL.LAYOUT[r.formation.shown] || TL.LAYOUT['4-4-2'], pal = TL.paletteFor(uc()), lu = opp._lu || [];
+  const rank = {}; r.threats.forEach((t, i) => { rank[t.id] = i; });
+  const marks = lay.map(([lx, ly], i) => {
+    const x = 12 + lx * 2.96, y = 16 + ly * 1.6, id = lu[i], pl = id && opp.players.find(q => q.id === id), t = id != null ? rank[id] : undefined;
+    return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">${t != null ? `<circle r="14" fill="none" style="stroke:${pal.threats[t].hex}" stroke-width="3.5"/><circle r="16" fill="none" stroke="#000" stroke-width="1"/><rect x="9" y="-18" width="10" height="10" style="fill:${pal.threats[t].hex}" stroke="#000"/><text x="14" y="-10.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="8" fill="#000">${t + 1}</text>` : ''}${shirtMk(opp.kit, opp.kit2, pl ? pl.kit : '', i === 0, false)}</g>`;
+  }).join('');
+  return `<svg class="pmboard" viewBox="0 0 320 190" aria-label="Their likely shape: ${esc(r.formation.shown)}"><rect width="320" height="190" style="fill:var(--pitch)"/><g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"><rect x="4" y="4" width="312" height="182"/><rect x="100" y="4" width="120" height="34"/><rect x="132" y="4" width="56" height="12"/><line x1="4" y1="186" x2="316" y2="186"/><path d="M130 186 A30 30 0 0 1 190 186"/></g>${marks}</svg>`;
+}
+function prematchView() {
+  const fx = TL.weekFixture(); if (!fx) { U.prematch = false; return hubView(); }
+  const opp = TL.ensureAI(TL.clubById(fx[0] === S.clubId ? fx[1] : fx[0])), r = TL.scoutReport(), pal = TL.paletteFor(uc());
+  const styles = r.styles.length ? r.styles.map((st, i) => `<div class="pmrow"><span class="label">${i ? 'Second style' : 'Style'}</span><b>${esc(TL.STYLES[st.key].name)}</b>${confTag(st.conf)}<span class="muted">${esc(TL.STYLES[st.key].tell)}</span></div>`).join('')
+    : `<div class="pmrow"><span class="label">Style</span><b>?</b><span class="muted">Not enough scouting time to read how they play. Give your scouts more opposition time.</span></div>`;
+  const threats = r.threats.map((t, i) => `<div class="pmrow thr"><span class="trank" style="background:${pal.threats[i].hex}">${t.rank}</span><b>${esc(t.n)}</b><span class="num">${t.pos} · ${t.ovr}</span>${t.foot ? `<span class="muted">${t.foot}-footed</span>` : '<span></span>'}</div>`).join('');
+  const sel = S.pmCounters || (S.pmCounters = []), max = TL.maxCounters();
+  const cms = Object.entries(TL.COUNTERS).map(([id, cm]) => { const on = sel.includes(id); return `<button class="cmchip${on ? ' on' : ''}" data-act="pmcounter" data-arg="${id}" aria-pressed="${on}" ${!on && sel.length >= max ? 'disabled' : ''}><b>${esc(cm.label)}</b><span>${esc(cm.note)}</span></button>`; }).join('');
+  return `<div class="stack prematch" style="max-width:1100px;margin-top:8px">
+    <div class="pmhead"><div><div class="label">Pre-match · ${esc(TL.tierName())} · Matchday ${S.week}</div><div class="display" style="font-size:30px">vs ${esc(opp.name)}</div></div><span class="pmtier">REPORT · ${r.tier.toUpperCase()} <span class="num">Q ${r.q.toFixed(2)}</span></span></div>
+    <div class="split"><div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>Their shape</h2><span><b class="num">${esc(r.formation.shown)}</b> ${confTag(r.formation.conf)}</span></div>${pmBoard(opp, r)}</section></div>
+    <div class="stack"><section class="card"><div class="sec-h" style="margin-top:0"><h2>How they play</h2></div>${styles}${r.planB ? `<div class="pmrow"><span class="label">Plan B</span><b>${esc(TL.STYLES[r.planB].name)}</b><span class="muted">if they're losing after an hour</span></div>` : ''}${r.setPiece ? `<div class="pmrow"><span class="label">Set pieces</span><b>${esc(r.setPiece)}</b><span class="muted">takes their corners and free kicks</span></div>` : ''}</section>
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Threats</h2><span class="muted" style="font-size:12px">${r.threats.length} of 3 identified</span></div>${threats}</section>
+    <section class="card"><div class="sec-h" style="margin-top:0"><h2>Countermeasures</h2><span class="num">${sel.length}/${max}</span></div><div class="cmgrid">${cms}</div><p class="hint" style="margin:8px 0 0">Right against their style: an edge. Wrong: a small cost. The confidence % tells you the risk.</p></section></div></div>
+    <div class="pmfoot"><button class="btn" data-act="pmback">Back</button><button class="btn primary big" data-act="pmkick">Kick off</button></div></div>`;
+}
 function hubView() {
   if (S.scout2New && !U.modal) { U.modal = { type: 'scout2' }; setTimeout(() => SFX.rare('Legendary'), 150); }
   const th = weekTheme(), fx = TL.weekFixture(), me = uc();
@@ -2770,7 +2916,7 @@ function hubView() {
     hero = `<section class="bcast" aria-label="Next match"><div class="top4"><span class="live"><i></i>Next up</span><span>${esc(TL.tierName())} · Week ${S.week}</span></div>
       <div class="teams"><div class="tm2">${crest(me, 66)}<span>${esc(me.name)}</span><small>${TL.ord(TL.position())} · ${starsSvg(TL.stars(me, S.lineup), 10)}</small></div><div class="vs2">VS</div><div class="tm2">${crest(opp, 66)}<span>${esc(opp.name)}</span><small>${TL.ord(TL.position(opp.id))} · ${starsSvg(TL.stars(opp), 10)}</small></div></div>
       <div class="lower"><span class="a">${home ? 'HOME' : 'AWAY'}</span><span class="b">${esc((home ? me : opp).name)} ground</span>${derby ? '<span class="c">DERBY</span>' : ''}</div>
-      <div class="body"><div class="modepick" role="group" aria-label="How to play this match">${[['watch', 'Watch'], ['moments', 'Big moments'], ['quick', 'Quick sim']].map(([k, l]) => `<button class="${md === k ? 'on' : ''}" data-act="mmode" data-arg="${k}" aria-pressed="${md === k}">${l}</button>`).join('')}</div>
+      <div class="body">${(() => { const r = TL.scoutReport(); return r ? `<button class="pmready" data-act="pmopen"><span class="label">Scouting report</span><b>${r.tier.toUpperCase()}</b><span>${r.threats.length} ${r.threats.length === 1 ? 'threat' : 'threats'} identified · ${r.styles.length ? esc(TL.STYLES[r.styles[0].key].name) : 'style unknown'}</span><span aria-hidden="true">›</span></button>` : ''; })()}<div class="modepick" role="group" aria-label="How to play this match">${[['watch', 'Watch'], ['moments', 'Big moments'], ['quick', 'Quick sim']].map(([k, l]) => `<button class="${md === k ? 'on' : ''}" data-act="mmode" data-arg="${k}" aria-pressed="${md === k}">${l}</button>`).join('')}</div>
       <div class="modehint">${{ watch: 'Watch it unfold. Your big chances pop up. Full XP.', moments: 'Skip to the big moments. 75% XP.', quick: 'Instant result, no chances. 35% XP.' }[md]}</div>
       ${md !== 'quick' ? `<div class="deftoggle">Play their chances too <button class="${S.defMoments ? 'on' : ''}" data-act="defmode" aria-pressed="${!!S.defMoments}">${S.defMoments ? 'On' : 'Off'}</button></div>` : ''}
       <button class="btn primary big pulsebtn" data-act="kickoff">${md === 'quick' ? 'Get the result' : 'Kick off'} <span class="pill">${md === 'watch' ? '~1 min' : md === 'moments' ? '~20 sec' : 'instant'}</span></button></div></section>`;
@@ -2801,6 +2947,7 @@ function render() {
   if ((S.seasonOver || S.sacked || S.end) && !U.result) { app.innerHTML = header() + `<main>${seasonView()}</main>`; ov.innerHTML = ''; renderTut(); return; }
   let body;
   if (U.result || S.match) body = matchView();
+  else if (U.prematch) body = prematchView();
   else body = { hub: hubView, squad: squadView, scout: scoutView, market: marketView, office: officeView, career: careerView, todo: todoView }[U.tab]();
   const strip = !(U.result || S.match) && U.tab !== 'career' ? statusStrip() : '';
   app.innerHTML = header() + strip + `<main>${body}</main>` + (S.match && !S.match.done ? '' : `<nav class="tabbar" aria-label="Main"><div class="in">${navButtons()}</div></nav>`);
@@ -2977,6 +3124,16 @@ function playerProfile(p, extra) {
 function ownPlayerView(p) { return `<button class="back" data-act="closep">${icon('back', 18)} Squad</button><div style="margin-top:8px;max-width:620px">${playerProfile(p)}</div>`; }
 
 // ---------- scout ----------
+// ---------- scouting department: allocation bar + quality per function (DESIGN.md §9.2) ----------
+const SFN = [['youth', 'Youth', 'young talent, 15–20'], ['opp', 'Opposition', 'pre-match reports'], ['senior', 'Senior', 'proven players, 27–33']];
+const tierOf = q => q >= .75 ? 'Dossier' : q >= .5 ? 'Detailed' : q >= .25 ? 'Basic' : 'Rumour';
+function scoutDeptPanel() {
+  const a = TL.scoutAlloc(), segs = { youth: ['var(--primary)', 'var(--on-primary)'], opp: ['var(--secondary)', 'var(--on-secondary)'], senior: ['var(--surface-2)', 'var(--ink)'] };
+  const bar = `<div class="allocbar" role="img" aria-label="Scouting time: youth ${a.youth}%, opposition ${a.opp}%, senior ${a.senior}%">${SFN.map(([k, l]) => a[k] ? `<div style="flex:${a[k]};background:${segs[k][0]};color:${segs[k][1]}">${l.toUpperCase()} ${a[k]}%</div>` : '').join('')}</div>`;
+  const rows = SFN.map(([k, l, d]) => { const q = TL.scoutQ(k); return `<div class="allocrow"><div><b>${l}</b><span class="muted"> · ${d}</span></div><span class="num">${a[k]}%</span><span class="qtag">${k === 'opp' ? tierOf(q).toUpperCase() : 'Q ' + q.toFixed(2)}</span><div class="stepper2"><button data-act="alloc" data-arg="${k}:-5" aria-label="Less time on ${l}" ${a[k] <= 0 ? 'disabled' : ''}>−</button><button data-act="alloc" data-arg="${k}:5" aria-label="More time on ${l}" ${a[k] >= 100 ? 'disabled' : ''}>+</button></div></div>`; }).join('');
+  const ratings = [S.scout, S.scout2].filter(Boolean).map(sc => { const r = TL.scoutRatings(sc); return `<span class="qtag">${esc(sc.name.split(' ')[0].replace(/"/g, ''))} · Y${r[0]} O${r[1]} S${r[2]}</span>`; }).join(' ');
+  return `<section class="card deptcard"><div class="sec-h" style="margin-top:0"><h2>Scouting department</h2><span>${ratings}</span></div>${bar}${rows}<p class="hint" style="margin:8px 0 0">Opposition time sharpens the pre-match report on your next opponent. Youth and senior time shape who your scouts find on trips.</p></section>`;
+}
 function scoutView() {
   const sel = U.player && TL.anyPlayer(U.player);
   if (sel && sel.club !== S.clubId) return `<button class="back" data-act="closep">${icon('back', 18)} Scout</button><div style="margin-top:8px;max-width:620px">${bidPanel(sel)}</div>`;
@@ -2995,7 +3152,7 @@ function scoutView() {
   const list = pros.map(p => { const isNew = p.foundSeason === S.season && p.foundWeek >= S.week - 1; const [k1, k2] = TL.sellerKit(p); return `<button class="row" data-act="openp" data-arg="${p.id}">${kit(k1, k2, p.kit, 40)}<div class="main"><div class="t">${esc(p.n)}${isNew ? '<span class="newtag">NEW</span>' : ''}</div><div class="s">${p.pos} · ${p.age} · ${esc(TL.clubLabel(p))} · ${esc(p.brief || '')}</div></div><div style="text-align:center"><div class="ovr">${ovr(p)}</div>${potLabel(p)}</div><div class="price">${p.club === 'free' ? 'FREE' : fmtM(TL.askingPrice(p))}</div></button>`; }).join('');
   const rp = S.reportReady && TL.anyPlayer(S.reportReady);
   const slotUI = S.scout2 ? `<div class="slottabs">${[S.scout, S.scout2].map((s, i) => `<button class="${slot === i ? 'on' : ''}" data-act="slot2" data-arg="${i}">${avatar(SCOUT_LOOK[s.id] || SCOUT_LOOK.local, 32)}<span>${esc(s.name.split(' ')[0])}<br>${starsSvg(s.stars, 10)} <span style="font-weight:600">${s.job ? '· away' : '· free'}</span></span></button>`).join('')}</div>` : `<div class="card" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-style:dashed"><span style="font-size:24px" aria-hidden="true">🔒</span><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Second scout</b><div class="hint" style="margin:2px 0 0">Unlocks at coach rating ${TL.SCOUT2_REP} (Rising coach) · you're ${TL.coachRating()}. Two scouts, two countries at once.</div></div></div>`;
-  return `${screenH('Scout', 'scout', 'var(--teal)')}<div class="split" style="margin-top:10px"><div class="stack">${slotUI}${rp ? `<button class="row card stripe" style="--sc:var(--lime)" data-act="openp" data-arg="${rp.id}">${avatar(pLook(rp, TL.sellerKit(rp)[0]), 44)}<div class="main"><div class="t">Report in: ${esc(fullName(rp))}</div><div class="s">OVR ${ovr(rp)} · POT ${rp.pot} · tap to see everything</div></div><span class="newtag">NEW</span></button>` : ''}${assistant(sc.job ? (`On the road. I'll be back with names soon.`) : `Tell me what we need, boss. I'll find it.`, true, 'scout')}${'' && assistant(sc.job ? `${esc(sc.name.split(' ')[0])} is out watching games. Nothing to do here until the report lands.` : `Tell ${esc(sc.name.split(' ')[0])} what we need and they'll go find it.`, true)}
+  return `${screenH('Scout', 'scout', 'var(--teal)')}${scoutDeptPanel()}<div class="split" style="margin-top:10px"><div class="stack">${slotUI}${rp ? `<button class="row card stripe" style="--sc:var(--lime)" data-act="openp" data-arg="${rp.id}">${avatar(pLook(rp, TL.sellerKit(rp)[0]), 44)}<div class="main"><div class="t">Report in: ${esc(fullName(rp))}</div><div class="s">OVR ${ovr(rp)} · POT ${rp.pot} · tap to see everything</div></div><span class="newtag">NEW</span></button>` : ''}${assistant(sc.job ? (`On the road. I'll be back with names soon.`) : `Tell me what we need, boss. I'll find it.`, true, 'scout')}${'' && assistant(sc.job ? `${esc(sc.name.split(' ')[0])} is out watching games. Nothing to do here until the report lands.` : `Tell ${esc(sc.name.split(' ')[0])} what we need and they'll go find it.`, true)}
     <section class="card scoutcard stripe" style="--sc:var(--teal)">${avatar(SCOUT_LOOK[sc.id], 64)}<div style="flex:1"><b style="font-size:17px">${esc(sc.name)}</b><div style="margin:4px 0">${starsSvg(sc.stars, 16)}</div><div class="muted" style="font-size:13px">${esc(sc.note)}</div>${sc.stars < 5 ? `<div class="prog" style="margin-top:8px;height:8px"><i style="width:${Math.min(100, (sc.xp - (need[sc.stars - 1] || 0)) / (need[sc.stars] - (need[sc.stars - 1] || 0)) * 100)}%;background:var(--gold)"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${need[sc.stars] - sc.xp} more ${need[sc.stars] - sc.xp === 1 ? 'report' : 'reports'} to ${sc.stars + 1} stars</div>` : ''}</div></section>
     <section class="card"><div class="sec-h" style="margin-top:0"><h2>${job ? 'On the road' : 'New brief'}</h2></div>${form}</section>
     <section class="card stripe" style="--sc:var(--gold)"><div class="sec-h" style="margin-top:0"><h2>Better scout, better finds</h2></div>
@@ -3847,7 +4004,7 @@ function act(a, arg) {
     case 'scoutok': TL.pickScout(U.scoutPick || 'local'); TL.chooseClub(0); S.onb = null; S.tut = 0; S.tips = {}; U.tab = 'hub'; toast('Welcome to ' + uc().name, 'good'); render(); window.scrollTo(0, 0); return;
     case 'welcomed': S.welcomed = true; render(); return;
     case 'tab': SFX.tap(); U.tab = arg; U.player = null; U.sel = null; if (arg === 'scout' && newFinds().length && !(typeof S.tut === 'number' && S.tut < TUT.length)) { const f = newFinds(); f.forEach(p => { if (TL.rarity(p) === 'Legendary' && !p.tag) p.tag = 'The next ' + S.stars[Math.floor(Math.random() * S.stars.length)].nick; }); U.modal = { type: 'reveal', ids: f.map(p => p.id), flipped: [] }; } render(); window.scrollTo(0, 0); return;
-    case 'kickoff': { U.ball = null; U.ballEvt = null; U.ballEvtN = null; U.userPaused = false; U.lastPlayN = 0; U.mkPrev = null; SFX.whistle(); S.welcomed = true; if (typeof S.tut === 'number' && S.tut < TUT.length) S.tut = TUT.length; const md = S.matchMode || 'watch'; if (!S.match && md === 'quick' && !U.derbyOk) { const fx = TL.weekFixture(); if (fx && S.league.rival === (fx[0] === S.clubId ? fx[1] : fx[0])) { U.modal = { type: 'derbyq' }; ov.innerHTML = modalSheet(); return; } } U.derbyOk = false;
+    case 'kickoff': { if (!S.match && !U.pmOk) { U.prematch = true; render(); window.scrollTo(0, 0); return; } U.pmOk = false; U.prematch = false; U.ball = null; U.ballEvt = null; U.ballEvtN = null; U.userPaused = false; U.lastPlayN = 0; U.mkPrev = null; SFX.whistle(); S.welcomed = true; if (typeof S.tut === 'number' && S.tut < TUT.length) S.tut = TUT.length; const md = S.matchMode || 'watch'; if (!S.match && md === 'quick' && !U.derbyOk) { const fx = TL.weekFixture(); if (fx && S.league.rival === (fx[0] === S.clubId ? fx[1] : fx[0])) { U.modal = { type: 'derbyq' }; ov.innerHTML = modalSheet(); return; } } U.derbyOk = false;
       if (!S.match) { TL.fillLineup(); TL.startMatch(); S.match.mode = md; S.match.xpMul = { watch: 1, moments: .75, quick: .35 }[md]; if (md !== 'quick') dirStart(S.match); } U.result = null; window.scrollTo(0, 0); if (S.match.mode === 'quick') return simToEnd(); if (S.match.mode === 'moments') { render(); setTimeout(advanceMoments, 400); return; } startTimer(); render(); return; }
     case 'mmode': S.matchMode = arg; SFX.tap(); render(); return;
     case 'defmode': S.defMoments = !S.defMoments; render(); return;
@@ -3866,6 +4023,11 @@ function act(a, arg) {
     case 'shottutskip': S.shotTut = SHOT_TIPS.length; Store.save(); { const t = document.querySelector('.tuthint'); if (t) t.remove(); } return;
     case 'cardexpand': { const c = U.chance, slot = document.getElementById('cardslot'); if (c && c.res && slot) slot.innerHTML = shotCard(c, c.res, false); return; }
     case 'quickchances': S.settings = S.settings || {}; S.settings.quickChances = !S.settings.quickChances; render(); return;
+    case 'pmopen': U.prematch = true; render(); window.scrollTo(0, 0); return;
+    case 'pmback': U.prematch = false; render(); return;
+    case 'pmkick': U.pmOk = true; act('kickoff'); return;
+    case 'pmcounter': { const sel = S.pmCounters || (S.pmCounters = []), i = sel.indexOf(arg); if (i >= 0) sel.splice(i, 1); else if (sel.length < TL.maxCounters()) sel.push(arg); render(); return; }
+    case 'alloc': { const [k, d] = arg.split(':'); TL.setScoutAlloc(k, +d); render(); return; }
     case 'chskip': if (U.chance) { U.chance.stage = U.chance.flash ? 'swipe' : 'decide'; drawChance(); } return;
     case 'chshoot': U.chance.stage = 'swipe'; drawChance(); return;
     case 'chback': U.chance.stage = 'decide'; drawChance(); return;

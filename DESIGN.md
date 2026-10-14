@@ -600,6 +600,15 @@ Before kickoff you choose **up to 2 countermeasures** (3 once the coach's `tacti
 
 Effects scale by the existing `tactScale()` (coach tactics stat). This creates the loop: **better scouting → more accurate reports → countermeasures that land**. Picking a counter for a style the report got wrong is the risk, and the confidence % tells you how big it is. Countermeasure effects feed into `strength()` and, for chance quality, into `chanceBase()` (§8.6a).
 
+### 9.5b As built (v3.1 implementation notes)
+
+- **AI identity:** every AI club gets a formation (4-4-2 weighted, 4-3-3, 4-2-3-1, 3-5-2) and a primary and secondary style, derived from a hash of its name. Old saves get identities too. The style feeds `strength()` through the press/width/tempo table.
+- **Plan B is real:** a side losing after the hour switches to its secondary style.
+- **Allocation control:** the allocation bar uses −/+ steppers (5% each, taken from the largest other share) instead of draggable handles. They're simpler to operate by keyboard and screen reader.
+- **"Be patient"** gives your attack +1 rather than +0.05 chance quality, so every countermeasure works through the same A/M/D path.
+- **Double-marking** also cuts the marked star's share of his side's goals by 35%.
+- **Still pending:** scout slots remain unlocked by reputation (the existing `scout2` rule), not by tier.
+
 ### 9.6 Where it lives in the UI
 
 - **Scouting screen** (§12.4): the allocation bar, scout cards (three ratings each), and three tabs: Youth, Opposition, Senior.
@@ -944,7 +953,7 @@ A CI grep fails the build on any match of: `border-radius:(?!0)`, `gradient\(`, 
 - [x] Fonts per §4. Sweep radius, gradients and blurred shadows (§15.2). Pitch, tokens and rings become SVG. *(Match pitches are SVG on a flat field. Opponent tokens still use kit shirts; ink-outline tokens and threat rings come with scouting, step 5.)*
 - [x] Motion: remove flash frames and invert frames; add pulse and wipe; apply flash limits; tap-to-skip; Quick chances.
 - [x] Shot: swipe adapter emits `ShotInput` with `grade` from the power band. Add `g`, `OFF_FRAME_P`, `res.xg`, `res.deflected`, the 8.6b presentation and `DEFLECTED IN!`. Charge scheme and timing ring go behind settings. Swipe-only tutorial. Compact shot card. Remove any streak stat bonus. *(Done except the Charge scheme and optional timing ring, which are deferred; both are off by default.)*
-- [ ] Scouting: three ratings per scout, a scouting allocation bar, report generation per §9.3, styles on AI clubs, countermeasures into `strength()` / `chanceBase()`, and a Pre-match screen.
+- [x] Scouting: three ratings per scout, a scouting allocation bar, report generation per §9.3, styles on AI clubs, countermeasures into `strength()` / `chanceBase()`, and a Pre-match screen. *(See §9.5b for the as-built notes.)*
 - [ ] Calendar: replace `WEEKS` with the JSON calendar, Advance / Sim to next event, a Calendar screen, Colombia's two-tournament format with cuadrangulares, and per-nation promotion and relegation. Starter ground traits (§11.3) take effect here too: most are tied to months.
 - [x] Money: `fmtM` / `fmtW` use `S.currency.symbol`.
 - [x] Korean name order and `M.J. KIM` shirt names.
