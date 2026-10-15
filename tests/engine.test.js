@@ -136,6 +136,32 @@ for (const nation of ['norway', 'colombia', 'korea']) {
   }
   ok(bad === 0, `camera handedness: ${n - bad}/${n} views have left-left and up-up`);
 }
+// transfer talks: counters come down toward you but never below their real floor; insults hold; patience ends talks
+{
+  TL.begin({ nation: 'norway', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  const S = TL.S; S.budget = 50;
+  const others = S.league.clubs.filter(c => c.id !== S.clubId).flatMap(c => c.players);
+  let below = 0, held = 0, moved = 0, ended = 0, rangeOk = 0, ranged = 0;
+  others.slice(0, 40).forEach(p => {
+    S.negotiations = {}; const n = TL.negotiation(p), ask0 = n.ask;
+    const r1 = TL.submitBid(p, n.walk * .5, {}, null);           // insulting
+    if (r1.kind === 'insult' && n.ask === ask0) held++;
+    const r2 = TL.submitBid(p, n.walk * .9, {}, null);            // close
+    if (r2.kind === 'counter' && (n.ask < ask0 || (ask0 < .05 && n.ask <= ask0))) moved++;   // tiny fees round to the nearest thousand
+    if (n.ask < n.walk) below++;
+    const r3 = TL.submitBid(p, n.walk * .8, {}, null);            // third strike
+    if (r3.kind === 'walk' && n.stage === 'dead') ended++;
+    S.known = S.known || {}; S.known[p.id] = true; const rg = TL.valueRange(p);
+    if (rg) { ranged++; if (rg[0] <= TL.value(p) * 1.001 && rg[1] >= TL.value(p) * .999) rangeOk++; }
+  });
+  ok(held === 40, `an insult moves nothing (${held}/40)`);
+  ok(moved === 40, `a close offer brings a counter (${moved}/40)`);
+  ok(below === 0, 'a counter never drops below their real floor');
+  ok(ended === 40, `three misses end talks (${ended}/40)`);
+  ok(ranged === 40 && rangeOk >= 36, `scout range brackets the true value (${rangeOk}/${ranged})`);
+  S.negotiations = {}; const p = others[0], n = TL.negotiation(p);
+  const r = TL.submitBid(p, n.ask, {}, null); ok(r.ok && n.stage === 'terms', 'paying their price always agrees the fee');
+}
 console.log(fail ? `${fail} FAILURES` : 'ALL CHECKS PASSED');
 if (fail) process.exitCode = 1;
 // abroad: a well-known manager gets foreign offers; take one and check the new league

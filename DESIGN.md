@@ -45,6 +45,40 @@ Short, declarative, a touch dry. It sounds like a kit-man's notebook, not a hype
 - No `linear-gradient` / `radial-gradient` / `repeating-*-gradient` anywhere, no blurred `box-shadow`, no `border-radius`, no glassmorphism, no pill buttons.
 - No stock "AI dashboard" look: no rounded tiles, soft shadows or pastel icons.
 
+### The coach's view (v4: this overrides older screen notes)
+
+Touchline is played from the coach's chair. Every screen answers one question: **what does the coach decide here?** Anything that doesn't feed a decision is cut. Transfer-fee negotiation is the heart of the game, and everything else feeds it: scouting sets what you know a player is worth, the calendar sets the deadline, and the budget sets the limit.
+
+**Four tabs:**
+
+| Tab | What the coach does there |
+|---|---|
+| **Desk** (home) | *Your calls*: every decision waiting on you, most pressing first, each with its stakes, deadline and one button. Live negotiations and bids for your players come first. Beside it: the next match (opponent, scout report, mode, kick off) and four club numbers (league, budget, wage room, window). |
+| **Transfers** | *Talks* (buying and selling), *Targets* (shortlist, scout picks, prospects), *Find players*, and *Scouting* (briefs and the allocation bar). |
+| **Squad** | The team sheet: matchup with the next opponent, formation, pitch, bench, tactics, training, and one plain list of every player with a Sell button. |
+| **Club** | *Money & contracts*, *Calendar*, *Career & table* (board, coach skills, league table, history). |
+
+**The negotiation table** (buying and selling share one layout):
+- **Header:** player, who you're dealing with, their patience (pips), and the window or expiry.
+- **The numbers:** a number line with their ask, your offer and your scout's value range, plus your budget when it's in play. A key-value list beside it: they want, your scout says, your budget, other clubs.
+- **The talks:** a log of every offer and counter. Below it sit the offer stepper, the deal structure (10% sell-on, goal bonus, include a player) and the actions: **Walk away · Pay their price · Offer X**. An "Ask his agent" link reveals roughly what gets it done, once per deal.
+- **Rules:**
+  - Each club has a hidden floor.
+  - An offer below 72% of the floor is an insult: it costs a turn and they hold their price.
+  - A closer offer brings a counter that comes down toward you, never below the floor, and never up.
+  - Three misses end talks for the window.
+  - Paying their price always agrees the fee.
+  - Some players have a rival club in for them. Each week the price rises about 4%, and there's a 12% chance the rival signs him first.
+- **What scouting buys you:** the value range narrows as your best scout improves (±21% at 1★ down to ±6%), and you can read their live reaction to an offer only once he's scouted.
+- **After the fee:** contract talks with the agent on the same table, about wages and length, with his patience.
+
+**Visual rules for v4:**
+- One accent: the club primary, used only for the main action, your team and the selected tab.
+- Panels are flat with 1px seams. No coloured stripes, no colour per section, no hard shadows.
+- Headings are sentence case in Archivo. Numbers are in mono.
+- No cartoon faces in lists, and no rarity tags or confetti on deals.
+- Achievements are recorded quietly in Career, with no pop-ups. The guided tour is off until it's rewritten for this layout.
+
 ---
 
 ## 2 · Color system
@@ -796,6 +830,8 @@ The view layer reads `NATIONS` and `S` only, with no club, town or color strings
 ---
 
 ## 12 · Screens & breakpoints *(new)*
+
+> The screen map below predates the coach's view (§1). The four-tab structure there wins where they disagree; breakpoints and layout rules still apply.
 
 ### 12.1 Breakpoints
 
