@@ -55,7 +55,7 @@ Touchline is played from the coach's chair. Every screen answers one question: *
 |---|---|
 | **Desk** (home) | *Your calls*: every decision waiting on you, most pressing first, each with its stakes, deadline and one button. Live negotiations and bids for your players come first. Beside it: the next match (opponent, scout report, mode, kick off) and four club numbers (league, budget, wage room, window). |
 | **Transfers** | *Talks* (buying and selling), *Shortlist* (one-tap ☆ on every player row), *Scouting* (your scouts, the brief, reports; time split, training and hiring folded away), *Youth* (youth reports and your under-20s), *Find players*, *History* (every deal, rated). |
-| **Squad** | The team sheet: matchup with the next opponent, formation, pitch, bench, tactics, training, and one plain list of every player with a Sell button. |
+| **Squad** | Three sub-tabs. *Team sheet*: formation, pitch and bench. *Players*: grouped by position, with faces, fitness and a one-tap **Start / Bench**. *Tactics & training*: tactics, training and the matchup with the next opponent. |
 | **Club** | *Money & contracts*, *Calendar*, *Career & table* (board, coach skills, league table, history). |
 
 **The negotiation table** (buying and selling share one layout):
@@ -82,6 +82,8 @@ Touchline is played from the coach's chair. Every screen answers one question: *
 - **League position:** champions get 80%, 2nd 50%, 3rd 40%, then sliding down to 3% at the bottom.
 - **Bonuses:** promotion adds 40%, and each tournament won (Colombia, Mexico) adds 30%.
 - **Where it goes:** it's added to next season's transfer budget if you stay. If you leave or are sacked, it stays with the club. The season-end screen shows the breakdown.
+
+**Scout fund:** you can move 10% of the transfer budget into the scout fund, and take back what you moved in. The club's own scouting grant stays in the fund.
 
 **Visual rules for v4:**
 - One accent: the club primary, used only for the main action, your team and the selected tab.
