@@ -211,6 +211,21 @@ for (const nation of ['norway', 'colombia', 'korea']) {
     ok(found.length > 0 && found.every(p => p.club === 'free' || clubs.has(p.from)), `${region}: finds come from ${region} clubs (${found.length})`);
   }
 }
+// growth: players improve on their own every week, young ones fastest, never past potential, not after 30
+{
+  TL.begin({ nation: 'norway', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  const S = TL.S, uc = TL.userClub(), ovr = p => TL.ovr(p);
+  const mk = (age) => { const p = JSON.parse(JSON.stringify(uc.players[0])); p.id = 9000 + age * 10 + Math.floor(Math.random() * 9); p.age = age; p.a = [40, 40, 40, 40, 40]; p.pot = 80; p.g = 0; return p; };
+  const young = Array.from({ length: 6 }, () => mk(19)), mid = Array.from({ length: 6 }, () => mk(26)), old = Array.from({ length: 6 }, () => mk(32));
+  const all = young.concat(mid, old); uc.players.push(...all); const start = new Map(all.map(p => [p.id, ovr(p)]));
+  S.board.conf = 100; let wk = 0;
+  while (!S.seasonOver && wk++ < 80) { S.board.conf = Math.max(S.board.conf, 60); if (TL.weekFixture()) playMatch(); else TL.advanceWeek(); }
+  const gain = ps => ps.reduce((a, p) => a + ovr(p) - start.get(p.id), 0) / ps.length;
+  ok(gain(young) > gain(mid) && gain(mid) > 0 && gain(old) === 0, `growth by age: 19→+${gain(young).toFixed(1)}, 26→+${gain(mid).toFixed(1)}, 32→+${gain(old).toFixed(1)}`);
+  ok(all.every(p => ovr(p) <= p.pot), 'nobody grows past potential');
+  ok((S.growth || []).length > 0 && S.growth.every(g => g.pid != null && g.to > 0), 'growth is logged');
+  console.log(`  growth  19yo +${gain(young).toFixed(1)} · 26yo +${gain(mid).toFixed(1)} · 32yo +${gain(old).toFixed(1)} over a season`);
+}
 // worldwide jobs: take a job in every job-offer country and play its whole season
 {
   const world = Object.keys(TL.NATIONS).filter(k => !(TL.NATIONS[k].starters || []).length);

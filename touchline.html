@@ -991,6 +991,7 @@ details.panel > summary{cursor:pointer;list-style:none;margin:0}details.panel > 
 .pf-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pf-acts .btn{height:44px;font-size:14px;padding:0 14px}
 .pf-grow{margin-top:14px}.growbar2{position:relative;height:10px;background:var(--surface-2);border:1px solid var(--seam)}.growbar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}.growbar2 u{position:absolute;top:0;bottom:0;background:var(--good);opacity:.5;text-decoration:none}
 .selbar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--primary);padding:10px 12px;flex-wrap:wrap}.selbar b{font:700 15px/1.2 var(--font-sans)}
+.upmark{color:var(--good);font-size:12px;vertical-align:1px}
 </style></head>
 <body><div id="app" class="app"><div class="loading">Loading Touchline…</div></div><div id="ov"></div><div id="tut"></div><div id="ach"></div><div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <script>// ===== Touchline engine v2 (pure logic, no DOM) =====
@@ -1920,6 +1921,8 @@ const TL = (() => {
     if (e.md) { S.league.fixtures[e.md - 1].forEach(([h, a]) => { const [x, y] = quickSim(h, a); record(h, a, x, y); }); S.week++; }
     else if (e.phase === 'po') poFixtures(e).forEach(([h, a]) => { const [x, y] = quickSim(h, a); poRecord(e, h, a, x, y); });
     else uc.players.forEach(p => { p.fit = clamp(p.fit + (e.phase === 'break' ? 15 : 10), 0, 100); if (p.inj) p.inj--; });
+    if (!e.md) uc.players.forEach(p => develop(p, false, true));   // a week of training with no match
+    else uc.players.forEach(p => develop(p, false));
     if (e.friendly) out.friendly = friendly();
     out.events = advanceCal(); return out;
   }
@@ -2343,20 +2346,24 @@ const TL = (() => {
     if (ga - gf >= 3) return 'A hard day: ' + sc + ' defeat to ' + opp;
     return opp + ' edge it ' + ga + '–' + gf;
   }
-  function develop(p, played) {
-    if (p.age <= 24 && p.pot > ovr(p)) {
-      const tf = S.training === 'balanced' ? 1 : .9;
-      p.g += (p.pot - ovr(p)) * .022 * (played ? 1.3 : .7) * (1 + S.coach.stats.youth * .05) * tf * (p.pers === 'Professional' ? 1.2 : p.pers === 'Dreamer' && p.age <= 22 ? 1.12 : 1);
-      while (p.g >= 1) {
-        p.g -= 1;
-        const focusIdx = { shooting: 0, technical: 1, defending: 2, iq: 3, passing: 4 }[S.training];
-        let i;
-        if (focusIdx != null && rnd() < .6) i = focusIdx;
-        else { const w = W[p.pos]; const r = rnd(); let acc = 0; i = 0; for (let k = 0; k < 5; k++) { acc += w[k]; if (r <= acc) { i = k; break; } } }
-        p.a[i] = Math.min(97, p.a[i] + 2);
-      }
+  // players grow on their own every week until they reach their potential: fastest when young, faster with minutes
+  const AGE_GROW = a => a <= 21 ? 1 : a <= 24 ? .75 : a <= 27 ? .4 : a <= 30 ? .15 : 0;
+  function develop(p, played, rest) {
+    if (p.pot <= ovr(p) || !AGE_GROW(p.age)) return;
+    const tf = S.training === 'balanced' ? 1 : .9;
+    p.g = (p.g || 0) + (p.pot - ovr(p)) * .022 * AGE_GROW(p.age) * (played ? 1.3 : rest ? .8 : .7) * (1 + S.coach.stats.youth * .05) * tf * (p.pers === 'Professional' ? 1.2 : p.pers === 'Dreamer' && p.age <= 22 ? 1.12 : 1);
+    while (p.g >= 1 && ovr(p) < p.pot) {
+      p.g -= 1;
+      const focusIdx = { shooting: 0, technical: 1, defending: 2, iq: 3, passing: 4 }[S.training];
+      let i;
+      if (focusIdx != null && rnd() < .6) i = focusIdx;
+      else { const w = W[p.pos]; const r = rnd(); let acc = 0; i = 0; for (let k = 0; k < 5; k++) { acc += w[k]; if (r <= acc) { i = k; break; } } }
+      if (p.a[i] >= 97) continue;
+      p.a[i] = Math.min(97, p.a[i] + 2); p.upAt = S.calIdx || 0;
+      S.growthN = (S.growthN || 0) + 1; (S.growth = S.growth || []).unshift({ k: S.growthN, pid: p.id, n: p.n, i, to: p.a[i], ovr: ovr(p), s: S.season, c: S.calIdx || 0 }); S.growth.length = Math.min(S.growth.length, 80);
     }
   }
+
   function xpNeed() { return 150 + (S.coach.level - 1) * 60; }
   function gainXp(n) { S.coach.bank = (S.coach.bank || 0) + n; S.coach.txp = (S.coach.txp || 0) + n; }
   const SCOUT2_REP = 35;
@@ -2521,7 +2528,7 @@ const TL = (() => {
     get S() { return S; }, set S(v) { S = v; },
     get WEEKS() { return weeks(); }, MONTHS, calNow, calLabel, advanceWeek, simToNext, tournTable, zoneRules, zoneWord, conditions, get CAL() { ensureCal(); return S.cal; }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, paletteFor, STYLES, COUNTERS, maxCounters, counterHit, scoutReport, scoutQ, scoutRatings, scoutAlloc, setScoutAlloc, ensureAI, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
-    standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, valueRange, rateBuy, rateSale, rateRenewal, termsMood, offerTerms,
+    standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, AGE_GROW, askingPrice, negotiation, bidMood, agentHint, submitBid, valueRange, rateBuy, rateSale, rateRenewal, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
     seasonEnd, sackedMidSeason, nextSeason, liveShout, queueSub, teamTalk, resolveStop, resolveDanger, stopDefault, chanceBase, shotCapped, LATE, tactScale, coachSkillCost, trainCoach, nextTitle, SCOUT2_REP, xpNeed, trainDiscount, tripCost, continentOf, tripReach, topUpScoutFund, scoutFundBack, fundBackAmt, resolveDefend, shotSwipe, unlockScout2, shotOutcome2, regionOpen, spendMorale, spendBoard, chemScore, trainCost, trainPlayer, scoutUpgradeCost, upgradeScoutXP, scoutMarket, hireScout, isKnown, scoutPlayer, counterOffer, preview, chanceInfo, shotOutcome, shotWindow, ZONES, gainXp, rarity, levelUp, coachRating, fillLineup, clubLabel, sellerKit, fmtM, fmtW, ord, repTitle, clamp, rnd, quickSim, aiStrength, newClub,
   };
@@ -3333,9 +3340,14 @@ function tournCard() {   // Colombia: the current tournament's table decides the
   const rows = TL.tournTable(t).map((r, i) => `<tr class="${r.c.id === S.clubId ? 'me ' : ''}${i < 8 ? 'promo' : ''}"><td class="num">${i + 1}</td><td class="club">${esc(r.c.short)}</td><td class="num">${r.p}</td><td class="num">${r.gd > 0 ? '+' : ''}${r.gd}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('');
   return `<section class="card"><div class="sec-h" style="margin-top:0"><h2>${esc(name)}</h2><span class="muted" style="font-size:12px">top 8 → cuadrangulares</span></div><table class="tbl"><tbody>${rows}</tbody></table></section>`;
 }
+function growthSince(k) {   // "Iversen Technical 60, Berg Passing 54" for everything that improved since marker k
+  const by = {}; (S.growth || []).filter(g => g.k > k).forEach(g => { const p = TL.playerById(g.pid); if (!p || p.club !== S.clubId) return; (by[g.pid] = by[g.pid] || { n: g.n, ups: [] }).ups.push(TL.ATTR[g.i] + ' ' + g.to); });
+  return Object.values(by).map(x => `${x.n} ${x.ups.reverse().join(', ')}`);
+}
 function weekToasts(log) {   // say what happened in the weeks just played, in one toast
   const fr = log.map(r => r.friendly).filter(Boolean).map(f => `${f.gf}–${f.ga} v ${f.code}`), ev = [].concat(...log.map(r => r.events || [])).map(e => e.t);
-  const msg = [fr.length ? 'Friendlies: ' + fr.join(', ') : '', ...ev].filter(Boolean);
+  const grown = growthSince(U.gkWeek == null ? (S.growthN || 0) : U.gkWeek); U.gkWeek = S.growthN || 0;
+  const msg = [fr.length ? 'Friendlies: ' + fr.join(', ') : '', ...ev, grown.length ? 'Improved: ' + grown.slice(0, 2).join(' · ') + (grown.length > 2 ? ` +${grown.length - 2} more` : '') : ''].filter(Boolean);
   if (S.titleWon) { msg.unshift(S.titleWon + ' champions!'); award('champion'); S.titleWon = null; }
   toast(msg.length ? msg.slice(0, 3).join(' · ') : TL.calLabel(), msg.length ? 'good' : '');
 }
@@ -3674,7 +3686,7 @@ function squadView() {
   const PCOL = { GK: 'var(--amber)', DEF: 'var(--sky)', MID: 'var(--lime)', FWD: 'var(--pink)' }, PNAME = { GK: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', FWD: 'Forwards' };
   const groups = U.sqSort == null ? order.map(pos => { const ps = c.players.filter(p => p.pos === pos).sort((a, b) => ovr(b) - ovr(a)); return `<div class="poshead"><i style="background:${PCOL[pos]}"></i>${PNAME[pos]} · ${ps.length}</div><div class="sqgrid">${ps.map(sqCard).join('')}</div>`; }).join('') : `<div class="sqgrid" style="margin-top:10px">${c.players.slice().sort(U.sqSort === -1 ? ((a, b) => ovr(b) - ovr(a)) : ((a, b) => b.a[U.sqSort] - a.a[U.sqSort])).map(sqCard).join('')}</div>`;
   const full = U.fullSquad ? `${sortChips}${groups}<button class="morebtn" style="margin-top:10px" data-act="fullsquad">Hide full squad</button>` : `<button class="morebtn" data-act="fullsquad">Meet all ${c.players.length} players</button>`;
-  const prow = p => { const xi = inXI.has(p.id); return `<li class="prow${xi ? ' inxi' : ''}"><button class="pr-main" data-act="ownp" data-arg="${p.id}">${avatar(pLook(p, c.kit), 40)}<span class="pr-txt"><b>${esc(fullName(p))}${xi ? ' <span class="xi">XI</span>' : ''}${p.inj ? ' <span class="down">✚ injured</span>' : ''}${p.listed ? ' <span class="muted">· listed</span>' : ''}</b><small>${p.age} · morale ${Math.round(p.mor)} · ${p.loan ? 'on loan' : p.con + (p.con === 1 ? ' year left' : ' years left')} · ${fmtW(p.wage)}/wk</small><span class="fitbar" role="meter" aria-label="Fitness ${p.fit}%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.fit}"><i style="width:${p.fit}%"></i></span></span></button><span class="pr-ovr"><b class="num">${ovr(p)}</b><small>/ ${p.pot}</small></span>${p.inj ? '<span></span>' : `<button class="btn${xi ? '' : ' primary'}" data-act="${xi ? 'dropp' : 'startp'}" data-arg="${p.id}">${xi ? 'Bench' : 'Start'}</button>`}</li>`; };
+  const prow = p => { const xi = inXI.has(p.id); return `<li class="prow${xi ? ' inxi' : ''}"><button class="pr-main" data-act="ownp" data-arg="${p.id}">${avatar(pLook(p, c.kit), 40)}<span class="pr-txt"><b>${esc(fullName(p))}${xi ? ' <span class="xi">XI</span>' : ''}${p.upAt != null && (S.calIdx || 0) - p.upAt <= 2 ? ' <span class="upmark" aria-label="improved recently">▲</span>' : ''}${p.inj ? ' <span class="down">✚ injured</span>' : ''}${p.listed ? ' <span class="muted">· listed</span>' : ''}</b><small>${p.age} · morale ${Math.round(p.mor)} · ${p.loan ? 'on loan' : p.con + (p.con === 1 ? ' year left' : ' years left')} · ${fmtW(p.wage)}/wk</small><span class="fitbar" role="meter" aria-label="Fitness ${p.fit}%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.fit}"><i style="width:${p.fit}%"></i></span></span></button><span class="pr-ovr"><b class="num">${ovr(p)}</b><small>/ ${p.pot}</small></span>${p.inj ? '<span></span>' : `<button class="btn${xi ? '' : ' primary'}" data-act="${xi ? 'dropp' : 'startp'}" data-arg="${p.id}">${xi ? 'Bench' : 'Start'}</button>`}</li>`; };
   const rows = order.map(pos => { const ps = c.players.filter(p => p.pos === pos).sort((a, b) => inXI.has(b.id) - inXI.has(a.id) || ovr(b) - ovr(a)); return `<li class="poshead2">${PNAME[pos]} <span class="num">${ps.filter(p => inXI.has(p.id)).length}/${slots.filter(x => x === pos).length} starting</span></li>${ps.map(prow).join('')}`; }).join('');
   const sqt = ['sheet', 'players', 'tactics'].includes(U.sqtab) ? U.sqtab : 'sheet';
   const sub = `<div class="segtabs" role="tablist">${[['sheet', 'Team sheet'], ['players', 'Players'], ['tactics', 'Tactics & training']].map(([k, l]) => `<button role="tab" class="${sqt === k ? 'on' : ''}" data-act="sqtab" data-arg="${k}" aria-selected="${sqt === k}">${l}</button>`).join('')}</div>`;
@@ -3704,7 +3716,9 @@ function playerProfile(p, extra) {   // everything about a player on one calm sc
   const acts = own && !p.loan ? `<div class="pf-acts">${p.inj ? '' : `<button class="btn${xi ? '' : ' primary'}" data-act="${xi ? 'dropp' : 'startp'}" data-arg="${p.id}">${xi ? 'Move to bench' : 'Put in the XI'}</button>`}<button class="btn" data-act="pfrenew" data-arg="${p.id}">Renew contract</button><button class="btn" data-act="list" data-arg="${p.id}">${p.listed ? 'Take off the list' : 'List for sale'}</button></div>` : '';
   const kv = (l, v, num) => `<dt>${l}</dt><dd${num ? ' class="num"' : ''}>${v}</dd>`;
   const facts = `<dl class="kv">${k ? kv('Value', fmtM(TL.value(p)), 1) : ''}${own ? kv('Wage', fmtW(p.wage) + '/wk', 1) + kv('Contract', p.loan ? 'On loan' : p.con + (p.con === 1 ? ' year left' : ' years left')) + kv('Fitness', p.fit + '%', 1) + kv('Morale', moraleWord(p.mor) + ' · ' + Math.round(p.mor), 0) + kv('This season', (p.apps || 0) + ' apps · ' + (p.goals || 0) + ' goals') : ''}${kv('From', esc(homeOf(p)))}${kv('Foot', footOf(p))}${k ? kv('Best at', TL.ATTR[best] + ' ' + p.a[best]) + kv('Weakest', TL.ATTR[worst] + ' ' + p.a[worst]) : ''}</dl>`;
-  const grow = k ? `<div class="pf-grow"><div class="p-h"><h2>Growth</h2><span class="label">${gap > 0 ? '+' + gap + ' to reach ' + p.pot : 'maxed out'}</span></div><div class="growbar2" role="img" aria-label="Now ${ovr(p)}, potential ${p.pot}"><i style="width:${ovr(p)}%"></i><u style="left:${ovr(p)}%;width:${Math.max(0, gap)}%"></u></div><p class="muted" style="margin:6px 0 0;font-size:13px">${gap > 0 ? (p.age <= 23 ? 'Young: he grows with games and training. XP gets him there faster.' : 'Older players grow slowly. XP is the quickest way.') : "He's as good as he'll get."}</p></div>` : '';
+  const grow = k ? `<div class="pf-grow"><div class="p-h"><h2>Growth</h2><span class="label">${gap > 0 ? '+' + gap + ' to reach ' + p.pot : 'maxed out'}</span></div><div class="growbar2" role="img" aria-label="Now ${ovr(p)}, potential ${p.pot}"><i style="width:${ovr(p)}%"></i><u style="left:${ovr(p)}%;width:${Math.max(0, gap)}%"></u></div><p class="muted" style="margin:6px 0 0;font-size:13px">${gap > 0 ? (p.age <= 21 ? 'Young: he improves every week, faster when he plays. XP speeds it up.' : p.age <= 27 ? 'Still improving week by week, faster when he plays. XP speeds it up.' : p.age <= 30 ? 'Improving slowly now. XP is the quickest way.' : "At his age he won't improve on his own. XP still works.") : "He's as good as he'll get."}</p>${grownTxt}</div>` : '';
+  const recent = (S.growth || []).filter(g => g.pid === p.id).slice(0, 4);
+  const grownTxt = recent.length ? `<p class="muted" style="margin:6px 0 0;font-size:13px"><b style="color:var(--good)">▲ Recent growth:</b> ${recent.map(g => TL.ATTR[g.i] + ' ' + g.to + (g.s === S.season ? '' : ' (season ' + g.s + ')')).join(' · ')}</p>` : '';
   const persona = `<p class="line-note"><b>${persOf(p)}.</b> ${PERS_TXT[persOf(p)]} ${PERS_FX[persOf(p)]}</p>`;
   const attrs = k ? bars(p, p.brief ? p.brief.split(' · ')[1] : null) : `<div class="fogbox">Ratings, potential, price and wages are hidden until you scout him.<br><button class="btn primary" style="margin-top:10px" data-act="scoutp" data-arg="${p.id}" ${S.scout.job ? 'disabled' : ''}>${S.scout.job ? 'Scout is busy' : S.scout.stars >= 3 ? 'Scout him now' : 'Scout him · 1 week'}</button></div>`;
   let train = '';
@@ -3861,7 +3875,7 @@ function resultView() {
   return `<div class="stack" style="margin-top:8px;max-width:720px">
     <div class="result-hero" style="position:relative;overflow:hidden">${conf}<div class="label" style="color:var(--lime)">Full time · ${word}</div><div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0">${crest(TL.clubById(r.homeId) || {}, 52)}<div class="display sc">${r.score[0]} – ${r.score[1]}</div>${crest(TL.clubById(r.awayId) || {}, 52)}</div><div style="font:800 15px/1.3 Archivo,sans-serif">${esc(r.homeName)} v ${esc(r.awayName)}</div>
     <div style="margin-top:10px;font:600 13px/1.5 Archivo,sans-serif;color:rgba(255,255,255,.85)">${goals.map(g => `${g.min}' ${esc(g.side === us ? g.txt.split(' · ')[0] : (r.userHome ? r.awayShort : r.homeShort))}`).join(' · ') || 'No goals'}</div></div>
-    ${potm}
+    ${potm}${(() => { const g = growthSince(U.gkMatch == null ? Infinity : U.gkMatch); return g.length ? `<p class="line-note"><b>Development:</b> ${esc(g.join(' · '))}.</p>` : ''; })()}
     ${r.tp ? `<section class="tp"><div style="flex:1"><div class="label">Turning point</div><b style="font:800 16px/1.3 Archivo">${esc(r.tp.label)} at ${r.tp.min}'</b><div class="hint" style="margin:3px 0 0">${r.tp.imp ? esc(fxTxt({ A: Math.round(r.tp.imp.A * 10) / 10, M: Math.round(r.tp.imp.M * 10) / 10, D: Math.round(r.tp.imp.D * 10) / 10 })) : ''}${r.tp.led ? ' · led to a goal' : ''}${r.tp.auto ? ' · the default kicked in, your call next time' : ''}</div></div></section>` : ''}
     ${r.plays && r.plays.length ? `<section class="card keymoments"><div class="sec-h" style="margin-top:0"><h2>${r.quick ? 'How it happened' : 'Key moments'}</h2></div>${r.plays.map(p => { const club = p.side === 0 ? TL.clubById(r.homeId) : TL.clubById(r.awayId); const { t, icon } = playText(p, null, TL.clubById(r.homeId), TL.clubById(r.awayId)); return `<div class="ln2" style="border-left:4px solid ${club ? club.kit : '#999'};padding-left:8px"><span class="mn">${p.min}'</span><span>${esc(t)}</span></div>`; }).join('')}</section>` : ''}
     <div class="deltas"><div class="tile c ${lr.dConf > 0 ? 'c-win' : lr.dConf < 0 ? 'c-loss' : ''}"><div class="display">${sign(lr.dConf)}%</div><div class="label">Board</div></div><div class="tile c ${lr.dRep > 0 ? 'c-win' : lr.dRep < 0 ? 'c-loss' : ''}"><div class="display">${sign(lr.dRep)}</div><div class="label">Coach rating</div></div><div class="tile c ${lr.pos < lr.prevPos ? 'c-win' : lr.pos > lr.prevPos ? 'c-loss' : ''}"><div class="display">${TL.ord(lr.pos)}</div><div class="label">${lr.pos < lr.prevPos ? 'Up' : lr.pos > lr.prevPos ? 'Down' : 'Position'}</div></div></div>
@@ -4622,7 +4636,7 @@ function act(a, arg) {
     case 'scoutok': TL.pickScout(U.scoutPick || 'local'); TL.chooseClub(0); S.onb = null; S.tut = 0; S.tips = {}; U.tab = 'hub'; toast('Welcome to ' + uc().name, 'good'); render(); window.scrollTo(0, 0); return;
     case 'welcomed': S.welcomed = true; render(); return;
     case 'tab': SFX.tap(); U.tab = arg; routeTab(); U.player = null; U.sel = null; U.sale = null; if (arg === 'scout' && newFinds().length && !(typeof S.tut === 'number' && S.tut < TUT.length)) { const f = newFinds(); f.forEach(p => { if (TL.rarity(p) === 'Legendary' && !p.tag) p.tag = 'The next ' + S.stars[Math.floor(Math.random() * S.stars.length)].nick; }); U.modal = { type: 'reveal', ids: f.map(p => p.id), flipped: [] }; } render(); window.scrollTo(0, 0); return;
-    case 'kickoff': { if (!S.match && !U.pmOk) { U.prematch = true; render(); window.scrollTo(0, 0); return; } U.pmOk = false; U.prematch = false; U.ball = null; U.ballEvt = null; U.ballEvtN = null; U.userPaused = false; U.lastPlayN = 0; U.mkPrev = null; SFX.whistle(); S.welcomed = true; if (typeof S.tut === 'number' && S.tut < TUT.length) S.tut = TUT.length; const md = S.matchMode || 'watch'; if (!S.match && md === 'quick' && !U.derbyOk) { const fx = TL.weekFixture(); if (fx && S.league.rival === (fx[0] === S.clubId ? fx[1] : fx[0])) { U.modal = { type: 'derbyq' }; ov.innerHTML = modalSheet(); return; } } U.derbyOk = false;
+    case 'kickoff': { U.gkMatch = S.growthN || 0; U.gkWeek = S.growthN || 0; if (!S.match && !U.pmOk) { U.prematch = true; render(); window.scrollTo(0, 0); return; } U.pmOk = false; U.prematch = false; U.ball = null; U.ballEvt = null; U.ballEvtN = null; U.userPaused = false; U.lastPlayN = 0; U.mkPrev = null; SFX.whistle(); S.welcomed = true; if (typeof S.tut === 'number' && S.tut < TUT.length) S.tut = TUT.length; const md = S.matchMode || 'watch'; if (!S.match && md === 'quick' && !U.derbyOk) { const fx = TL.weekFixture(); if (fx && S.league.rival === (fx[0] === S.clubId ? fx[1] : fx[0])) { U.modal = { type: 'derbyq' }; ov.innerHTML = modalSheet(); return; } } U.derbyOk = false;
       if (!S.match) { TL.fillLineup(); TL.startMatch(); S.match.mode = md; S.match.xpMul = { watch: 1, moments: .75, quick: .35 }[md]; if (md !== 'quick') dirStart(S.match); } U.result = null; window.scrollTo(0, 0); if (S.match.mode === 'quick') return simToEnd(); if (S.match.mode === 'moments') { render(); setTimeout(advanceMoments, 400); return; } startTimer(); render(); return; }
     case 'mmode': S.matchMode = arg; SFX.tap(); render(); return;
     case 'defmode': S.defMoments = !S.defMoments; render(); return;
