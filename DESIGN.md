@@ -777,7 +777,7 @@ Careers start in Norway, Colombia or Korea, the only countries with hand-built h
   - Nigeria runs October to June, and Australia October to May.
   - The USA and Australia have no real promotion; Touchline gives them a pyramid.
 - **Offers:** from coach rating 10, one foreign club may call each summer. From 35, a second one may call too, always from different countries.
-- **Scouting:** scouts can travel to any country (from 3★), picked from a dropdown.
+- **Scouting:** any scout can travel to any of the 16 countries from day one, picked from a dropdown grouped by continent. Distance sets the price: your own continent costs 5% of the tier's budget and adds one week; another continent costs 8% and adds two weeks (one with a 3★+ scout). Players found abroad come from that country's clubs and name pools, slightly better and a little pricier.
 - **Regenerating:** `tools/gen_world.py` with `tools/world_towns.py` rebuilds these countries without touching the hand-built three.
 
 ### 11.1 Onboarding flow

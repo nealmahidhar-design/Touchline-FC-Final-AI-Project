@@ -197,6 +197,20 @@ for (const nation of ['norway', 'colombia', 'korea']) {
   const r = TL.scoutFundBack(); ok(r.ok && Math.abs(S.budget - b0) < 1e-6 && Math.abs(S.scoutFund - f0) < 1e-6, 'taking it back restores both');
   ok(!TL.scoutFundBack().ok, 'the grant itself stays in the fund');
 }
+// scouting abroad: every country is open from day one; distance sets cost and time; finds come from that country
+{
+  TL.begin({ nation: 'norway', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  const S = TL.S; S.scout.stars = 1;
+  ok(TL.tripReach('norway') === 0 && TL.tripReach('england') === 1 && TL.tripReach('japan') === 2, 'trip reach: home, same continent, further');
+  ok(TL.scoutWeeks('england', 0) < TL.scoutWeeks('brazil', 0) && TL.tripCost('england') < TL.tripCost('brazil'), 'further trips take longer and cost more');
+  for (const region of ['spain', 'japan', 'argentina']) {
+    S.scoutFund = 99; S.scout.job = null; S.prospects = [];
+    ok(TL.sendScout({ pos: 'ANY', focus: 'Technical', age: 'ANY', region }, 0), `a 1-star scout can go to ${region}`);
+    let g = 0; while (S.scout.job && g++ < 10) { if (TL.weekFixture()) { TL.S.board.conf = 100; playMatch(); } else TL.advanceWeek(); }
+    const clubs = new Set(TL.NATIONS[region].clubs.map(c => c.name)), found = (S.prospects || []).filter(p => p.region);
+    ok(found.length > 0 && found.every(p => p.club === 'free' || clubs.has(p.from)), `${region}: finds come from ${region} clubs (${found.length})`);
+  }
+}
 // worldwide jobs: take a job in every job-offer country and play its whole season
 {
   const world = Object.keys(TL.NATIONS).filter(k => !(TL.NATIONS[k].starters || []).length);

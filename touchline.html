@@ -1962,8 +1962,12 @@ const TL = (() => {
 
   // ---------- scouting ----------
   const scoutAt = slot => slot === 1 ? S.scout2 : S.scout;
-  function scoutWeeks(region, slot) { const sc = scoutAt(slot) || S.scout; return (sc.stars >= 2 ? 1 : 2) + (region && region !== S.nation ? 1 : 0); }
-  function tripCost(region) { const ge = userClub() && userClub().ground && userClub().ground.effect; return region && region !== S.nation ? roundMoney(TIER[S.league.tier].budget * .05 * (ge && ge.ownTravelCost || 1)) : 0; }
+  // scouting trips go anywhere; distance sets the cost and the time
+  const CONTINENT = { norway: 'Europe', england: 'Europe', spain: 'Europe', germany: 'Europe', italy: 'Europe', france: 'Europe', netherlands: 'Europe', korea: 'Asia', japan: 'Asia', colombia: 'South America', brazil: 'South America', argentina: 'South America', usa: 'North America', mexico: 'North America', nigeria: 'Africa', australia: 'Oceania' };
+  const continentOf = id => CONTINENT[id] || 'Other';
+  const tripReach = region => !region || region === S.nation ? 0 : continentOf(region) === continentOf(S.nation) ? 1 : 2;   // 0 home, 1 same continent, 2 further
+  function scoutWeeks(region, slot) { const sc = scoutAt(slot) || S.scout, r = tripReach(region); return (sc.stars >= 2 ? 1 : 2) + (r === 2 && sc.stars >= 3 ? 1 : r); }
+  function tripCost(region) { const ge = userClub() && userClub().ground && userClub().ground.effect, r = tripReach(region); return r ? roundMoney(TIER[S.league.tier].budget * (r === 1 ? .05 : .08) * (ge && ge.ownTravelCost || 1)) : 0; }
   function topUpScoutFund() { const amt = roundMoney(S.budget * .1); if (amt <= 0) return { ok: false, msg: 'No transfer budget to move' }; S.budget = roundMoney(S.budget - amt); S.scoutFund = roundMoney((S.scoutFund || 0) + amt); S.fundIn = roundMoney((S.fundIn || 0) + amt); S.fundStep = amt; return { ok: true, msg: '+' + fmtM(amt) + ' to the scout fund' }; }
   // take back what you moved in: only money you topped up, never the club's own scouting grant
   function scoutFundBack() {
@@ -1973,7 +1977,7 @@ const TL = (() => {
     return { ok: true, amt, msg: fmtM(amt) + ' moved back to the transfer budget' };
   }
   const fundBackAmt = () => roundMoney(Math.min(S.fundIn || 0, S.scoutFund || 0, S.fundStep || Infinity));
-  function regionOpen(region, slot) { const sc = scoutAt(slot) || S.scout; return !region || region === S.nation || sc.stars >= 3; }
+  function regionOpen() { return true; }   // every country is open; distance is the price
   function unlockScout2() { if (S.scout2 || S.coach.rep < SCOUT2_REP) return false; const b = SCOUTS[(S.scout.id === 'bargain' ? 0 : 2)]; S.scout2 = { ...b, name: 'Marta Quintana', stars: 3, xp: 5, job: null }; S.scout2New = true; return true; }
   function sendScout(brief, slot) {
     const sc = scoutAt(slot); if (!sc || sc.job) return false;
@@ -2519,7 +2523,7 @@ const TL = (() => {
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
     standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, valueRange, rateBuy, rateSale, rateRenewal, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
-    seasonEnd, sackedMidSeason, nextSeason, liveShout, queueSub, teamTalk, resolveStop, resolveDanger, stopDefault, chanceBase, shotCapped, LATE, tactScale, coachSkillCost, trainCoach, nextTitle, SCOUT2_REP, xpNeed, trainDiscount, tripCost, topUpScoutFund, scoutFundBack, fundBackAmt, resolveDefend, shotSwipe, unlockScout2, shotOutcome2, regionOpen, spendMorale, spendBoard, chemScore, trainCost, trainPlayer, scoutUpgradeCost, upgradeScoutXP, scoutMarket, hireScout, isKnown, scoutPlayer, counterOffer, preview, chanceInfo, shotOutcome, shotWindow, ZONES, gainXp, rarity, levelUp, coachRating, fillLineup, clubLabel, sellerKit, fmtM, fmtW, ord, repTitle, clamp, rnd, quickSim, aiStrength, newClub,
+    seasonEnd, sackedMidSeason, nextSeason, liveShout, queueSub, teamTalk, resolveStop, resolveDanger, stopDefault, chanceBase, shotCapped, LATE, tactScale, coachSkillCost, trainCoach, nextTitle, SCOUT2_REP, xpNeed, trainDiscount, tripCost, continentOf, tripReach, topUpScoutFund, scoutFundBack, fundBackAmt, resolveDefend, shotSwipe, unlockScout2, shotOutcome2, regionOpen, spendMorale, spendBoard, chemScore, trainCost, trainPlayer, scoutUpgradeCost, upgradeScoutXP, scoutMarket, hireScout, isKnown, scoutPlayer, counterOffer, preview, chanceInfo, shotOutcome, shotWindow, ZONES, gainXp, rarity, levelUp, coachRating, fillLineup, clubLabel, sellerKit, fmtM, fmtW, ord, repTitle, clamp, rnd, quickSim, aiStrength, newClub,
   };
 })();
 
@@ -3734,7 +3738,7 @@ function scoutView() {
     : `<div class="stack"><div><div class="label" style="margin-bottom:6px">Position</div>${chips('pos', [['ANY', 'Any'], ['GK', 'GK'], ['DEF', 'DEF'], ['MID', 'MID'], ['FWD', 'FWD']])}</div>
       <div><div class="label" style="margin-bottom:6px">Looking for</div>${chips('focus', TL.ATTR.map(a => [a, a]))}</div>
       <div><div class="label" style="margin-bottom:6px">Age</div>${chips('age', [['ANY', 'Any'], ['U21', 'Under 21'], ['U25', 'Under 25']])}</div>
-      <div><label class="label" for="regionsel" style="display:block;margin-bottom:6px">Region</label><select id="regionsel" class="search">${Object.values(TL.NATIONS).map(P => { const reg = b.region || S.nation, open = TL.regionOpen(P.id, slot); return `<option value="${P.id}"${reg === P.id ? ' selected' : ''}${open ? '' : ' disabled'}>${esc(P.name)}${P.id === S.nation ? ' · home' : open ? ' · trip ' + fmtM(TL.tripCost(P.id)) : ' · locked'}</option>`; }).join('')}</select>${sc.stars < 3 ? '<div class="hint">Trips abroad unlock at 3 stars. They take a week longer and find slightly better players.</div>' : '<div class="hint">Abroad: one week longer, slightly better players, slightly pricier.</div>'}</div>
+      <div><label class="label" for="regionsel" style="display:block;margin-bottom:6px">Region</label><select id="regionsel" class="search">${['Europe', 'Asia', 'South America', 'North America', 'Africa', 'Oceania'].map(ct => { const ns = Object.values(TL.NATIONS).filter(P => TL.continentOf(P.id) === ct).sort((a, b) => (b.id === S.nation) - (a.id === S.nation) || a.name.localeCompare(b.name)); return ns.length ? `<optgroup label="${ct}">${ns.map(P => { const reg = b.region || S.nation; return `<option value="${P.id}"${reg === P.id ? ' selected' : ''}>${esc(P.name)}${P.id === S.nation ? ' · home' : ' · ' + fmtM(TL.tripCost(P.id)) + ' · ' + TL.scoutWeeks(P.id, slot) + ' wks'}</option>`; }).join('')}</optgroup>` : ''; }).join('')}</select><div class="hint">Scouts can go anywhere. Trips in your own continent take a week longer, further afield two (one with a 3★ scout). Players found abroad come in slightly better and a little pricier.</div></div>
       <button class="btn primary big" data-act="sendscout">Send ${esc(sc.name.split(' ')[0])}${TL.tripCost(b.region || S.nation) ? ' · ' + fmtM(TL.tripCost(b.region || S.nation)) : ''} · back in ${TL.scoutWeeks(b.region || S.nation, slot)} ${TL.scoutWeeks(b.region || S.nation, slot) === 1 ? 'week' : 'weeks'}</button></div>`;
   const pros = (S.prospects || []).filter(p => p.club !== S.clubId);
   const cards = pros.slice(0, U.allPros ? 18 : 4).map(p => { const isNew = p.foundSeason === S.season && p.foundWeek >= S.week - 1; const rr = TL.rarity(p); return personCard(p, rr + (p.club === 'free' ? ' · Free' : ''), RCOL[rr], `<div class="price2">${p.club === 'free' ? 'Free agent' : fmtM(TL.askingPrice(p))} ${potLabel(p)}</div>`, 'openp'); }).join('');
