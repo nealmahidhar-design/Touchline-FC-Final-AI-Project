@@ -1948,7 +1948,15 @@ const TL = (() => {
   const scoutAt = slot => slot === 1 ? S.scout2 : S.scout;
   function scoutWeeks(region, slot) { const sc = scoutAt(slot) || S.scout; return (sc.stars >= 2 ? 1 : 2) + (region && region !== S.nation ? 1 : 0); }
   function tripCost(region) { const ge = userClub() && userClub().ground && userClub().ground.effect; return region && region !== S.nation ? roundMoney(TIER[S.league.tier].budget * .05 * (ge && ge.ownTravelCost || 1)) : 0; }
-  function topUpScoutFund() { const amt = roundMoney(S.budget * .1); if (amt <= 0) return { ok: false, msg: 'No transfer budget to move' }; S.budget = roundMoney(S.budget - amt); S.scoutFund = roundMoney((S.scoutFund || 0) + amt); return { ok: true, msg: '+' + fmtM(amt) + ' to the scout fund' }; }
+  function topUpScoutFund() { const amt = roundMoney(S.budget * .1); if (amt <= 0) return { ok: false, msg: 'No transfer budget to move' }; S.budget = roundMoney(S.budget - amt); S.scoutFund = roundMoney((S.scoutFund || 0) + amt); S.fundIn = roundMoney((S.fundIn || 0) + amt); S.fundStep = amt; return { ok: true, msg: '+' + fmtM(amt) + ' to the scout fund' }; }
+  // take back what you moved in: only money you topped up, never the club's own scouting grant
+  function scoutFundBack() {
+    const amt = roundMoney(Math.min(S.fundIn || 0, S.scoutFund || 0, S.fundStep || Infinity));
+    if (amt <= 0) return { ok: false, msg: 'Nothing you moved in is left to take back' };
+    S.scoutFund = roundMoney(S.scoutFund - amt); S.fundIn = roundMoney(Math.max(0, (S.fundIn || 0) - amt)); S.budget = roundMoney(S.budget + amt);
+    return { ok: true, amt, msg: fmtM(amt) + ' moved back to the transfer budget' };
+  }
+  const fundBackAmt = () => roundMoney(Math.min(S.fundIn || 0, S.scoutFund || 0, S.fundStep || Infinity));
   function regionOpen(region, slot) { const sc = scoutAt(slot) || S.scout; return !region || region === S.nation || sc.stars >= 3; }
   function unlockScout2() { if (S.scout2 || S.coach.rep < SCOUT2_REP) return false; const b = SCOUTS[(S.scout.id === 'bargain' ? 0 : 2)]; S.scout2 = { ...b, name: 'Marta Quintana', stars: 3, xp: 5, job: null }; S.scout2New = true; return true; }
   function sendScout(brief, slot) {
@@ -2495,7 +2503,7 @@ const TL = (() => {
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
     standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, valueRange, rateBuy, rateSale, rateRenewal, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
-    seasonEnd, sackedMidSeason, nextSeason, liveShout, queueSub, teamTalk, resolveStop, resolveDanger, stopDefault, chanceBase, shotCapped, LATE, tactScale, coachSkillCost, trainCoach, nextTitle, SCOUT2_REP, xpNeed, trainDiscount, tripCost, topUpScoutFund, resolveDefend, shotSwipe, unlockScout2, shotOutcome2, regionOpen, spendMorale, spendBoard, chemScore, trainCost, trainPlayer, scoutUpgradeCost, upgradeScoutXP, scoutMarket, hireScout, isKnown, scoutPlayer, counterOffer, preview, chanceInfo, shotOutcome, shotWindow, ZONES, gainXp, rarity, levelUp, coachRating, fillLineup, clubLabel, sellerKit, fmtM, fmtW, ord, repTitle, clamp, rnd, quickSim, aiStrength, newClub,
+    seasonEnd, sackedMidSeason, nextSeason, liveShout, queueSub, teamTalk, resolveStop, resolveDanger, stopDefault, chanceBase, shotCapped, LATE, tactScale, coachSkillCost, trainCoach, nextTitle, SCOUT2_REP, xpNeed, trainDiscount, tripCost, topUpScoutFund, scoutFundBack, fundBackAmt, resolveDefend, shotSwipe, unlockScout2, shotOutcome2, regionOpen, spendMorale, spendBoard, chemScore, trainCost, trainPlayer, scoutUpgradeCost, upgradeScoutXP, scoutMarket, hireScout, isKnown, scoutPlayer, counterOffer, preview, chanceInfo, shotOutcome, shotWindow, ZONES, gainXp, rarity, levelUp, coachRating, fillLineup, clubLabel, sellerKit, fmtM, fmtW, ord, repTitle, clamp, rnd, quickSim, aiStrength, newClub,
   };
 })();
 
@@ -3808,7 +3816,7 @@ function moneyView() {
   return `${screenH('Office', 'office', 'var(--pink)')}<div class="grid2" style="margin-top:10px"><div class="stack">
     <section class="card stack stripe" style="--sc:var(--gold)"><div class="sec-h" style="margin:0"><h2>Money hub</h2><span class="label">Season ${S.season}</span></div>
       <div class="moneyhub"><div class="tile c c-teal"><div class="display">${fmtM(S.budget)}</div><div class="label">Transfer budget</div><div class="sub">Buy players</div></div><div class="tile c c-pink"><div class="display">${fmtW(TL.wageRoom())}</div><div class="label">Wage room/wk</div><div class="sub">Pay players</div></div><div class="tile c c-gold"><div class="display">${fmtM(S.scoutFund || 0)}</div><div class="label">Scout fund</div><div class="sub">Hire scouts, trips abroad</div></div></div>
-      <div class="moodline" style="gap:10px"><span class="hint" style="margin:0">Scout fund running low? Move 10% of your transfer budget into it.</span><button class="minibtn" data-act="topup" ${S.budget <= 0 ? 'disabled' : ''} style="background:var(--gold);border-color:var(--black);color:var(--black);white-space:nowrap">+ ${fmtM(Math.round(S.budget * 100) / 1000)}</button></div></section>
+      <div class="moodline" style="gap:10px"><span class="hint" style="margin:0">Move 10% of your transfer budget into the scout fund, or take back what you put in${TL.fundBackAmt() > 0 ? ' (' + fmtM(S.fundIn) + ' so far)' : ''}.</span><span style="display:flex;gap:6px"><button class="minibtn" data-act="fundback" ${TL.fundBackAmt() > 0 ? '' : 'disabled'} aria-label="Move ${fmtM(TL.fundBackAmt())} back to the transfer budget" style="white-space:nowrap">− ${fmtM(TL.fundBackAmt())}</button><button class="minibtn" data-act="topup" ${S.budget <= 0 ? 'disabled' : ''} aria-label="Move ${fmtM(Math.round(S.budget * 100) / 1000)} into the scout fund" style="white-space:nowrap">+ ${fmtM(Math.round(S.budget * 100) / 1000)}</button></span></div></section>
     <section class="card stack"><div class="moodline"><span class="label">Wage bill</span><b>${fmtW(bill)} of ${fmtW(cap)}/wk</b></div><div class="wagebar"><i class="${bill > cap ? 'over' : ''}" style="width:${pct}%"></i></div>${moneySplit()}</section>
     ${ledger ? `<section><div class="sec-h"><h2>Transfer history</h2></div><div class="list">${ledger}</div></section>` : ''}
   </div><div class="stack">
@@ -4667,6 +4675,7 @@ function act(a, arg) {
     case 'noteadd': { const el = document.getElementById('noteinp'), v = el && el.value.trim(); if (!v) return; S.notes = (S.notes || []).concat({ id: 'n' + Date.now(), t: v }); render(); return; }
     case 'notetog': { const n = (S.notes || []).find(x => x.id === arg); if (n) n.done = !n.done; render(); return; }
     case 'notedel': S.notes = (S.notes || []).filter(x => x.id !== arg); render(); return;
+    case 'fundback': { const r = TL.scoutFundBack(); toast(r.msg, r.ok ? 'good' : 'bad'); render(); return; }
     case 'topup': { const r = TL.topUpScoutFund(); toast(r.msg, r.ok ? 'good' : 'bad'); if (r.ok) SFX.cash(); render(); return; }
     case 'pers': U.modal = { type: 'pers' }; ov.innerHTML = persSheet(); return;
     case 'slot2': U.scoutSlot = +arg; render(); return;

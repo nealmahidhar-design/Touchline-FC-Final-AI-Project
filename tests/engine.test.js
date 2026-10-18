@@ -188,6 +188,15 @@ for (const nation of ['norway', 'colombia', 'korea']) {
   S.end = top; S.end.sacked = false; S.end.offers = []; const before = top.prize.total; TL.nextSeason(null);
   ok(S.lastPrize === before && S.budget > before, 'staying adds the prize to next season\'s budget');
 }
+// scout fund: money you move in can come back out, the club's own grant can't
+{
+  TL.begin({ nation: 'norway', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  const S = TL.S, b0 = S.budget, f0 = S.scoutFund;
+  ok(!TL.scoutFundBack().ok, 'nothing to take back before a top-up');
+  TL.topUpScoutFund(); const moved = S.fundIn; ok(moved > 0 && S.scoutFund > f0, 'top-up moves money in');
+  const r = TL.scoutFundBack(); ok(r.ok && Math.abs(S.budget - b0) < 1e-6 && Math.abs(S.scoutFund - f0) < 1e-6, 'taking it back restores both');
+  ok(!TL.scoutFundBack().ok, 'the grant itself stays in the fund');
+}
 // worldwide jobs: take a job in every job-offer country and play its whole season
 {
   const world = Object.keys(TL.NATIONS).filter(k => !(TL.NATIONS[k].starters || []).length);
