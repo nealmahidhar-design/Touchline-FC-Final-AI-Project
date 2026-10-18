@@ -54,7 +54,7 @@ Touchline is played from the coach's chair. Every screen answers one question: *
 | Tab | What the coach does there |
 |---|---|
 | **Desk** (home) | *Your calls*: every decision waiting on you, most pressing first, each with its stakes, deadline and one button. Live negotiations and bids for your players come first. Beside it: the next match (opponent, scout report, mode, kick off) and four club numbers (league, budget, wage room, window). |
-| **Transfers** | *Talks* (buying and selling), *Targets* (shortlist, scout picks, prospects), *Find players*, and *Scouting* (briefs and the allocation bar). |
+| **Transfers** | *Talks* (buying and selling), *Shortlist* (one-tap ☆ on every player row), *Scouting* (your scouts, the brief, reports; time split, training and hiring folded away), *Youth* (youth reports and your under-20s), *Find players*, *History* (every deal, rated). |
 | **Squad** | The team sheet: matchup with the next opponent, formation, pitch, bench, tactics, training, and one plain list of every player with a Sell button. |
 | **Club** | *Money & contracts*, *Calendar*, *Career & table* (board, coach skills, league table, history). |
 
@@ -71,6 +71,17 @@ Touchline is played from the coach's chair. Every screen answers one question: *
   - Some players have a rival club in for them. Each week the price rises about 4%, and there's a 12% chance the rival signs him first.
 - **What scouting buys you:** the value range narrows as your best scout improves (±21% at 1★ down to ±6%), and you can read their live reaction to an offer only once he's scouted.
 - **After the fee:** contract talks with the agent on the same table, about wages and length, with his patience.
+
+**Deal ratings:** every signing, sale and renewal is graded A–F when it completes. The summary shows the grade and the reasons, and History keeps them.
+- **Signings:** 60% fee against his value, 40% wages against the going rate, plus up to +0.2 for room to grow (full credit at 21 or under).
+- **Sales:** the fee against his value. You lose 0.1 if he was in your XI, and the profit or loss on what you paid is noted.
+- **Renewals:** wages against the going rate. Three-plus years for a player 31 or older costs 0.15. Tying down a rising player 23 or under gains 0.1.
+- **Grade bands:** A ≥ 0.8, B ≥ 0.6, C ≥ 0.4, D ≥ 0.2, F below that.
+
+**Prize money:** at season end your league finish pays out of that tier's budget.
+- **League position:** champions get 80%, 2nd 50%, 3rd 40%, then sliding down to 3% at the bottom.
+- **Bonuses:** promotion adds 40%, and each tournament won (Colombia, Mexico) adds 30%.
+- **Where it goes:** it's added to next season's transfer budget if you stay. If you leave or are sacked, it stays with the club. The season-end screen shows the breakdown.
 
 **Visual rules for v4:**
 - One accent: the club primary, used only for the main action, your team and the selected tab.
@@ -751,6 +762,21 @@ Effects scale by the existing `tactScale()` (coach tactics stat). This creates t
 ---
 
 ## 11 · The world
+
+### 11.0 Worldwide jobs
+
+Careers start in Norway, Colombia or Korea, the only countries with hand-built hometowns. Thirteen more countries can be reached only through job offers: England, Spain, Germany, Italy, France, Netherlands, Brazil, Argentina, USA, Mexico, Japan, Nigeria and Australia.
+- **Clubs:** each has 64 real towns in four tiers of 16, from small towns up to big cities. Club names come from a local feature (Whitby Jet, Colgados de Cuenca, Takayama Yatai) and were checked against real club names and nicknames.
+- **Calendars:**
+  - The European leagues and Japan (since 2026) run August to May.
+  - Brazil runs April to December, after the state championships.
+  - Argentina runs February to December, and the USA March to October.
+  - Mexico plays Apertura and Clausura. Real Liga MX uses a knockout liguilla; Touchline uses the group format.
+  - Nigeria runs October to June, and Australia October to May.
+  - The USA and Australia have no real promotion; Touchline gives them a pyramid.
+- **Offers:** from coach rating 10, one foreign club may call each summer. From 35, a second one may call too, always from different countries.
+- **Scouting:** scouts can travel to any country (from 3★), picked from a dropdown.
+- **Regenerating:** `tools/gen_world.py` with `tools/world_towns.py` rebuilds these countries without touching the hand-built three.
 
 ### 11.1 Onboarding flow
 

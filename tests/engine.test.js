@@ -162,6 +162,32 @@ for (const nation of ['norway', 'colombia', 'korea']) {
   S.negotiations = {}; const p = others[0], n = TL.negotiation(p);
   const r = TL.submitBid(p, n.ask, {}, null); ok(r.ok && n.stage === 'terms', 'paying their price always agrees the fee');
 }
+// deal ratings: cheap buys rate well, overpaying rates badly, every deal lands in the history with its rating
+{
+  TL.begin({ nation: 'norway', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  const S = TL.S, p = S.league.clubs.find(c => c.id !== S.clubId).players[0], v = TL.value(p), fair = Math.max(60, Math.round(v * 1e6 * .006 / 10) * 10);
+  const steal = TL.rateBuy(p, v * .6, fair * .8), rob = TL.rateBuy(p, v * 1.6, fair * 1.5);
+  ok(steal.g === 'A' && 'DF'.includes(rob.g), `buy ratings: steal ${steal.g}, overpay ${rob.g}`);
+  ok(steal.notes.some(n => /under his value/.test(n)) && rob.notes.some(n => /over his value/.test(n)), 'buy notes say why');
+  ok(TL.rateSale(p, v * 1.4).g === 'A' && 'DF'.includes(TL.rateSale(p, v * .7).g), 'sale ratings follow the fee against value');
+  const old = { ...p, age: 33 }; ok(TL.rateRenewal(old, 60, 4).score < TL.rateRenewal(old, 60, 1).score, 'a long deal for an old player rates worse');
+  S.budget = 50; S.negotiations = {}; const n = TL.negotiation(p); TL.submitBid(p, n.ask, {}, null); n.wFloor = 1; TL.offerTerms(p, Math.max(n.demand, 60), 2);
+  const l = S.ledger[0]; ok(l && l.t === 'in' && l.pid === p.id && l.rating && l.from, 'a signing is recorded with its rating and selling club');
+  const mine = TL.userClub().players.find(x => x.id !== p.id); S.offers = [{ id: 'o1', hist: [], pid: mine.id, from: S.league.clubs[1].name, fee: TL.value(mine), open: TL.value(mine), max: TL.value(mine) * 1.2, patience: 3, expires: S.week + 2 }];
+  TL.respondOffer('o1', true); ok(S.ledger[0].t === 'out' && S.ledger[0].rating, 'a sale is recorded with its rating');
+  const r = TL.userClub().players[2]; S.wageCap = 1e9; const rr = TL.renew(r.id, TL.renewCost(r), 2); ok(rr.ok && S.ledger[0].t === 'renew' && S.ledger[0].rating, 'a renewal is recorded with its rating');
+}
+// prize money: finishing higher pays more, champions most, and staying puts it in next season's budget
+{
+  TL.begin({ nation: 'norway', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  const S = TL.S, tbl = S.league.table, me = S.clubId, others = S.league.clubs.filter(c => c.id !== me);
+  others.forEach((c, i) => { tbl[c.id].pts = 40 - i; }); tbl[me].pts = 99; S.week = TL.WEEKS + 1; S.seasonOver = true; S.board.target = 16;
+  const top = TL.seasonEnd(); ok(top.champion && top.prize.lines[0].label === 'League champions', 'champions are paid as champions');
+  S.history.pop(); tbl[me].pts = -5; S.end = null; const bottom = TL.seasonEnd();
+  ok(top.prize.total > bottom.prize.total * 5 && bottom.prize.total > 0, `prize scales with position (${top.prize.total} v ${bottom.prize.total})`);
+  S.end = top; S.end.sacked = false; S.end.offers = []; const before = top.prize.total; TL.nextSeason(null);
+  ok(S.lastPrize === before && S.budget > before, 'staying adds the prize to next season\'s budget');
+}
 // worldwide jobs: take a job in every job-offer country and play its whole season
 {
   const world = Object.keys(TL.NATIONS).filter(k => !(TL.NATIONS[k].starters || []).length);

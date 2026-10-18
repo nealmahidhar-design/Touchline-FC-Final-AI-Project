@@ -964,6 +964,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .pitchwrap{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
 .xi{font:700 10px/1 var(--font-mono);border:1px solid var(--primary);color:var(--ink);padding:1px 4px;vertical-align:2px}
 .toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}@media (min-width:960px){.toast{bottom:24px!important}}
+
+.trow.ts{grid-template-columns:minmax(0,1fr) 44px auto}
+.trow.hist{grid-template-columns:minmax(0,1fr) 44px}.trow.hist .t-main{cursor:default;display:grid;gap:3px;min-width:0}.trow .why{color:var(--ink-2);font:500 12px/1.4 var(--font-sans);background:none;padding:0}
+@media (min-width:640px){.trow.ts{grid-template-columns:minmax(0,1fr) repeat(2,minmax(84px,auto)) 44px auto}.trow.hist{grid-template-columns:minmax(0,1fr) repeat(2,minmax(84px,auto)) 44px}}
+.starbtn{width:44px;height:40px;background:none;border:1px solid var(--seam);color:var(--ink-2);font:400 20px/1 var(--font-sans)}.starbtn.on{color:var(--primary);border-color:var(--primary)}
+.grade{display:inline-grid;place-items:center;width:36px;height:36px;font:800 18px/1 var(--font-mono);border:2px solid currentColor}
+.grade.g-A{color:var(--good)}.grade.g-B{color:var(--good)}.grade.g-C{color:var(--ink)}.grade.g-D{color:var(--threat-1)}.grade.g-F{color:var(--threat-1)}.grade.g-none{color:var(--ink-3);border-style:dashed}
+.grade.g-A{background:var(--good);color:var(--on-good);border-color:var(--good)}
+.verdictbox{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;background:var(--surface-2);border:1px solid var(--seam);padding:12px}.verdictbox .grade{width:48px;height:48px;font-size:26px}
+.verdictbox b{font:800 16px/1.3 var(--font-sans)}.verdictbox ul{margin:6px 0 0;padding-left:18px;font:500 13px/1.5 var(--font-sans);color:var(--ink-2)}
+details.panel > summary{cursor:pointer;list-style:none;margin:0}details.panel > summary::-webkit-details-marker{display:none}details.panel > summary h2::after{content:" +";color:var(--ink-2)}details.panel[open] > summary h2::after{content:" −"}
 </style></head>
 <body><div id="app" class="app"><div class="loading">Loading Touchline…</div></div><div id="ov"></div><div id="tut"></div><div id="ach"></div><div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <script>// ===== Touchline engine v2 (pure logic, no DOM) =====
@@ -2101,7 +2112,7 @@ const TL = (() => {
     return { ok: false, msg: 'Wages rejected · he wants more' };
   }
   function completeSigning(p, wage, years) {
-    const n = negotiation(p), uc = userClub();
+    const n = negotiation(p), uc = userClub(), fromName = clubLabel(p), rating = rateBuy(p, (n.fee || 0) + (n.swap && playerById(n.swap) ? value(playerById(n.swap)) * .8 : 0), wage);
     const from = clubById(p.club);
     if (from) { from.players = from.players.filter(x => x.id !== p.id); from._lu = null; }
     if (p.club === 'free') S.freeAgents = (S.freeAgents || []).filter(x => x.id !== p.id);
@@ -2115,7 +2126,7 @@ const TL = (() => {
     S.market = S.market.filter(e => e.pid !== p.id);
     S.shortlist = S.shortlist.filter(id => id !== p.id);
     n.stage = 'done'; n.doneWeek = S.week;
-    S.ledger = S.ledger || []; S.ledger.unshift({ s: S.season, w: S.week, t: 'in', n: p.n, fee: n.fee || 0, wage });
+    S.ledger = S.ledger || []; S.ledger.unshift({ s: S.season, w: S.week, t: 'in', n: p.n, pid: p.id, pos: p.pos, age: p.age, fee: n.fee || 0, wage, years, from: fromName, nation: S.nation, rating });
     fillLineup();
   }
   function fillLineup() {
@@ -2150,11 +2161,12 @@ const TL = (() => {
     if (!accept) return 'Offer declined';
     const uc = userClub(), p = playerById(o.pid);
     if (!p || p.club !== uc.id) return 'Player is no longer at the club';
+    const rating = rateSale(p, o.fee);
     uc.players = uc.players.filter(x => x.id !== p.id);
     const to = S.league.clubs.find(c => c.name === o.from);
     if (to) { p.club = to.id; p.listed = false; to.players.push(p); to._lu = null; }
     S.budget = roundMoney(S.budget + o.fee);
-    S.ledger = S.ledger || []; S.ledger.unshift({ s: S.season, w: S.week, t: 'out', n: p.n, fee: o.fee, to: o.from });
+    S.ledger = S.ledger || []; S.ledger.unshift({ s: S.season, w: S.week, t: 'out', n: p.n, pid: p.id, pos: p.pos, age: p.age, fee: o.fee, paid: p.paid || 0, wage: p.wage, to: o.from, nation: S.nation, rating });
     fillLineup();
     return p.n + ' sold for ' + fmtM(o.fee);
   }
@@ -2171,14 +2183,45 @@ const TL = (() => {
     o.hist.push({ you: ask, them: o.fee });
     return { ok: false, kind: 'counter', fee: o.fee, msg: o.from + ' come back with ' + fmtM(o.fee) };
   }
+  // deal ratings: every signing, sale and renewal gets a grade and the reasons behind it
+  const GRADE_WORD = { A: 'Excellent deal', B: 'Good deal', C: 'Fair deal', D: 'Poor deal', F: 'Bad deal' };
+  const gradeOf = sc => sc >= .8 ? 'A' : sc >= .6 ? 'B' : sc >= .4 ? 'C' : sc >= .2 ? 'D' : 'F';
+  const pctTxt = r => Math.round(Math.abs(r - 1) * 100) + '%';
+  function wageNote(r) { return r < .95 ? `Wages ${pctTxt(r)} under the going rate` : r > 1.05 ? `Wages ${pctTxt(r)} over the going rate` : 'Wages at the going rate'; }
+  function rateBuy(p, fee, wage) {
+    const v = value(p), fair = wageFor(p), fr = v > 0 ? fee / v : 0, wr = wage / fair, notes = [];
+    const feeS = fee <= 0 ? 1 : clamp((1.35 - fr) / .7, 0, 1), wageS = clamp((1.4 - wr) / .8, 0, 1), up = clamp((p.pot - ovr(p)) / 40 * (p.age <= 21 ? 1 : .5), 0, .2);   // young players with room to grow are worth a premium
+    notes.push(fee <= 0 ? 'No fee' : fr < .97 ? `Paid ${pctTxt(fr)} under his value (${fmtM(v)})` : fr > 1.03 ? `Paid ${pctTxt(fr)} over his value (${fmtM(v)})` : `Paid his value (${fmtM(v)})`);
+    notes.push(wageNote(wr));
+    if (up >= .08) notes.push(`Room to grow: ${ovr(p)} now, ${p.pot} potential`);
+    const sc = clamp(.6 * feeS + .4 * wageS + up, 0, 1), g = gradeOf(sc);
+    return { g, word: GRADE_WORD[g], score: Math.round(sc * 100) / 100, notes };
+  }
+  function rateSale(p, fee) {
+    const v = value(p), r = v > 0 ? fee / v : 1, notes = [];
+    let sc = clamp((r - .75) / .6, 0, 1);
+    notes.push(r > 1.03 ? `Sold for ${pctTxt(r)} over his value (${fmtM(v)})` : r < .97 ? `Sold for ${pctTxt(r)} under his value (${fmtM(v)})` : `Sold for his value (${fmtM(v)})`);
+    if (p.paid) notes.push(fee >= p.paid ? `Profit of ${fmtM(roundMoney(fee - p.paid))} on what you paid` : `Loss of ${fmtM(roundMoney(p.paid - fee))} on what you paid`);
+    const xi = (S.lineup || []).includes(p.id); if (xi) { sc = clamp(sc - .1, 0, 1); notes.push('He was in your XI: you need a replacement'); }
+    const g = gradeOf(sc); return { g, word: GRADE_WORD[g], score: Math.round(sc * 100) / 100, notes };
+  }
+  function rateRenewal(p, wage, years) {
+    const wr = wage / wageFor(p), notes = [wageNote(wr)];
+    let sc = clamp((1.4 - wr) / .8, 0, 1);
+    if (p.age >= 31 && years >= 3) { sc -= .15; notes.push(`${years} years is long for a ${p.age}-year-old`); }
+    if (p.age <= 23 && p.pot - ovr(p) >= 8 && years >= 3) { sc += .1; notes.push('Tied down a rising player'); }
+    sc = clamp(sc, 0, 1); const g = gradeOf(sc); return { g, word: GRADE_WORD[g], score: Math.round(sc * 100) / 100, notes };
+  }
   function renewCost(p) { return Math.max(60, Math.round(Math.max(p.wage, wageFor(p)) * 1.1 / 10) * 10); }
   function renew(pid, wage, years) {
     const p = playerById(pid); if (!p) return { ok: false, msg: 'Player has left' };
     const want = renewCost(p);
     if (wage - p.wage > wageRoom()) return { ok: false, msg: 'Not enough wage room' };
     if (wage < want * (p.mor >= 65 ? .9 : 1)) return { ok: false, msg: p.n + ' wants closer to ' + fmtW(want) };
+    const rating = rateRenewal(p, wage, years), was = p.wage;
     p.wage = wage; p.con = years; p.mor = clamp(p.mor + 8, 0, 100);
-    return { ok: true, msg: p.n + ' signs for ' + years + (years === 1 ? ' year' : ' years') };
+    S.ledger = S.ledger || []; S.ledger.unshift({ s: S.season, w: S.week, t: 'renew', n: p.n, pid: p.id, pos: p.pos, age: p.age, fee: 0, wage, was, years, nation: S.nation, rating });
+    return { ok: true, rating, msg: p.n + ' signs for ' + years + (years === 1 ? ' year' : ' years') };
   }
   function release(pid) {
     const uc = userClub(), p = playerById(pid); if (!p) return 'Player has left';
@@ -2362,7 +2405,7 @@ const TL = (() => {
     const sacked = !met;
     (S.board.goals || []).forEach(g => { if (g.season) { g.done = true; g.met = met; } });
     S.history.push({ season: S.season, nation: S.nation, club: userClub().name, tier: tierName(tier), pos, outcome: champion ? 'champions' : outcome, sacked, pts: S.league.table[S.clubId].pts });
-    S.end = { pos, outcome, champion, playoff, met, sacked, repD, offers: genOffers(sacked, outcome) };
+    S.end = { pos, outcome, champion, playoff, met, sacked, repD, prize: prizeMoney(pos, tier, outcome), offers: genOffers(sacked, outcome) };
     return S.end;
   }
   function sackedMidSeason() {
@@ -2397,6 +2440,15 @@ const TL = (() => {
     if (sacked && !offers.length) { const t = Math.max(0, cur - 1); const info = pick(clubPool(S.nation, t)); offers.push({ ...info, tier: t, q: -3, target: 'Stay out of the bottom three', budget: TIER[t].budget }); }
     return offers;
   }
+  // prize money: where you finish pays, winning pays most; it lands in next season's budget if you stay
+  function prizeMoney(pos, tier, outcome) {
+    const N = leagueN(), B = TIER[tier].budget, lines = [];
+    const share = pos === 1 ? .8 : pos === 2 ? .5 : pos === 3 ? .4 : Math.max(.03, .3 * (N - pos) / Math.max(1, N - 4));
+    lines.push({ label: pos === 1 ? 'League champions' : `Finished ${ord(pos)} of ${N}`, amt: roundMoney(B * share) });
+    if (outcome === 'promoted') lines.push({ label: 'Promotion bonus', amt: roundMoney(B * .4) });
+    (S.titles || []).filter(t => t.season === S.season && t.mine).forEach(t => lines.push({ label: `${t.name} winners`, amt: roundMoney(B * .3) }));
+    return { lines, total: roundMoney(lines.reduce((a, l) => a + l.amt, 0)) };
+  }
   function nextSeason(offerIdx) {
     const end = S.end;
     let uc = userClub();
@@ -2420,8 +2472,10 @@ const TL = (() => {
     uc._lu = null;
     S.clubId = uc.id;
     S.league = buildLeague(tier, uc);
+    const prize = offerIdx == null && end.prize && !end.sacked ? end.prize.total : 0;
     S.season++; S.end = null; S.sacked = false; S.lineup = [];
     startSeasonCommon(false);
+    if (prize) { S.budget = roundMoney(S.budget + prize); S.lastPrize = prize; } else S.lastPrize = 0;
   }
 
   // ---------- helpers ----------
@@ -2439,7 +2493,7 @@ const TL = (() => {
     get S() { return S; }, set S(v) { S = v; },
     get WEEKS() { return weeks(); }, MONTHS, calNow, calLabel, advanceWeek, simToNext, tournTable, zoneRules, zoneWord, conditions, get CAL() { ensureCal(); return S.cal; }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, paletteFor, STYLES, COUNTERS, maxCounters, counterHit, scoutReport, scoutQ, scoutRatings, scoutAlloc, setScoutAlloc, ensureAI, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
-    standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, valueRange, termsMood, offerTerms,
+    standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, askingPrice, negotiation, bidMood, agentHint, submitBid, valueRange, rateBuy, rateSale, rateRenewal, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
     seasonEnd, sackedMidSeason, nextSeason, liveShout, queueSub, teamTalk, resolveStop, resolveDanger, stopDefault, chanceBase, shotCapped, LATE, tactScale, coachSkillCost, trainCoach, nextTitle, SCOUT2_REP, xpNeed, trainDiscount, tripCost, topUpScoutFund, resolveDefend, shotSwipe, unlockScout2, shotOutcome2, regionOpen, spendMorale, spendBoard, chemScore, trainCost, trainPlayer, scoutUpgradeCost, upgradeScoutXP, scoutMarket, hireScout, isKnown, scoutPlayer, counterOffer, preview, chanceInfo, shotOutcome, shotWindow, ZONES, gainXp, rarity, levelUp, coachRating, fillLineup, clubLabel, sellerKit, fmtM, fmtW, ord, repTitle, clamp, rnd, quickSim, aiStrength, newClub,
   };
@@ -2731,12 +2785,14 @@ function revealSheet() {
   <div class="revealgrid">${ps.map((p, i) => { const r = TL.rarity(p), f = md.flipped.includes(i); return `<button class="rcard r-${r}${f ? ' flip' : ''}" data-act="flip" data-arg="${i}" aria-label="${f ? esc(fullName(p)) + ', ' + r : 'Hidden card ' + (i + 1)}"><div class="inner"><div class="face2 back2">?</div><div class="face2 front2"><span class="rbadge">${r}</span>${avatar(pLook(p, TL.sellerKit(p)[0]), 64)}<b style="font:800 14px/1.2 Archivo,sans-serif">${esc(fullName(p))}</b><span style="font:600 12px/1.3 Archivo,sans-serif;color:var(--muted)">${p.pos} · ${p.age} · ${ovr(p)} → ${p.pot}</span>${p.tag ? `<span style="font:800 11px/1.2 Archivo,sans-serif;color:var(--rc)">${esc(p.tag)}</span>` : ''}</div></div></button>`; }).join('')}</div>
   <button class="btn primary big" data-act="revealdone" ${all ? '' : 'disabled'}>${all ? 'Add to prospects' : 'Flip them all'}</button></div></div>`;
 }
-function signedSheet() {   // a deal summary, not a loot drop
-  const p = TL.playerById(U.modal.pid); if (!p) return '';
-  const l = (S.ledger || []).find(x => x.t === 'in' && x.n === p.n) || {};
-  return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sgh"><div class="sheet stack"><span class="label">Deal done</span><h2 class="h-screen" id="sgh">${esc(fullName(p))} joins</h2>
-    <dl class="kv"><dt>Fee</dt><dd class="num">${l.fee ? fmtM(l.fee) : 'None'}</dd><dt>Wages</dt><dd class="num">${fmtW(p.wage)}/wk</dd><dt>Contract</dt><dd class="num">${p.con} ${p.con === 1 ? 'year' : 'years'}</dd><dt>Budget left</dt><dd class="num">${fmtM(S.budget)}</dd><dt>Wage room left</dt><dd class="num">${fmtW(TL.wageRoom())}/wk</dd></dl>
-    <p class="line-note">${p.pos}, ${p.age}. ${ovr(p)} now, could reach ${p.pot}. Put him in the XI from Squad.</p>
+function signedSheet() {   // the deal summary: what you did and how good a deal it was
+  const l = (S.ledger || [])[0]; if (!l) return '';
+  const p = TL.anyPlayer(l.pid) || {}, r = l.rating;
+  const head = l.t === 'in' ? `${esc(l.n)} joins` : l.t === 'out' ? `${esc(l.n)} leaves for ${esc(l.to)}` : `${esc(l.n)} stays`;
+  return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sgh"><div class="sheet stack"><span class="label">${l.t === 'in' ? 'Deal done' : l.t === 'out' ? 'Sold' : 'Contract signed'}</span><h2 class="h-screen" id="sgh">${head}</h2>
+    ${r ? `<div class="verdictbox">${dealGrade(r)}<div><b>${esc(r.word)}</b><ul>${r.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div></div>` : ''}
+    <dl class="kv">${l.t !== 'renew' ? `<dt>Fee</dt><dd class="num">${l.fee ? fmtM(l.fee) : 'None'}</dd>` : ''}${l.wage ? `<dt>Wages</dt><dd class="num">${fmtW(l.wage)}/wk</dd>` : ''}${l.years ? `<dt>Contract</dt><dd class="num">${l.years} ${l.years === 1 ? 'year' : 'years'}</dd>` : ''}<dt>Budget now</dt><dd class="num">${fmtM(S.budget)}</dd><dt>Wage room now</dt><dd class="num">${fmtW(TL.wageRoom())}/wk</dd></dl>
+    ${l.t === 'in' ? `<p class="line-note">${p.pos || ''}, ${p.age || ''}. Put him in the XI from Squad.</p>` : ''}
     <button class="btn primary" data-act="closemodal">Done</button></div></div>`;
 }
 function starLine() {
@@ -3306,15 +3362,18 @@ function targetRow(p) {
   const kn = known(p), price = p.club === 'free' ? 'Free' : p.club === 'loan' ? 'Loan' : fmtM(TL.askingPrice(p));
   const busy = !!(S.scout.job && (!S.scout2 || S.scout2.job));
   const cta = kn || p.club === 'free' || p.club === 'loan' ? `<button class="btn" data-act="openp" data-arg="${p.id}">Talk</button>` : `<button class="btn" data-act="scoutp" data-arg="${p.id}" ${busy ? 'disabled' : ''}>Scout</button>`;
-  return tRow(p, `${p.pos} · ${p.age} · ${TL.clubLabel(p)}${kn ? ' · ' + ovr(p) + ' now, ' + p.pot + ' potential' : ''}`, [[kn ? rangeTxt(p) : '?', 'scout value'], [kn ? price : '?', 'asking']], cta);
+  const on = S.shortlist.includes(p.id), star = `<button class="starbtn${on ? ' on' : ''}" data-act="star" data-arg="${p.id}" aria-pressed="${on}" aria-label="${on ? 'Remove ' + esc(fullName(p)) + ' from' : 'Add ' + esc(fullName(p)) + ' to'} your shortlist">${on ? '★' : '☆'}</button>`;
+  return tRow(p, `${p.pos} · ${p.age} · ${TL.clubLabel(p)}${kn ? ' · ' + ovr(p) + ' now, ' + p.pot + ' potential' : ''}`, [[kn ? rangeTxt(p) : '?', 'scout value'], [kn ? price : '?', 'asking']], star + cta).replace('<li class="trow">', '<li class="trow ts">');
 }
 function transfersView() {
   if (U.sale) { const o = (S.offers || []).find(x => x.id === U.sale); if (o) return saleTable(o); U.sale = null; }
   const sel = U.player && TL.anyPlayer(U.player);
   if (sel && sel.club !== S.clubId) return U.fullProf ? `<button class="back" data-act="fullprof" data-arg="">‹ Back to the talks</button><div style="margin-top:8px">${playerProfile(sel)}</div>` : negotiationTable(sel);
   const talks = buyTalks(), offers = S.offers || [], listed = uc().players.filter(p => p.listed && !offers.some(o => o.pid === p.id));
-  const tab = U.mtab && ['talks', 'targets', 'search', 'scouting'].includes(U.mtab) ? U.mtab : (talks.length || offers.length ? 'talks' : 'targets');
-  const tabs = [['talks', 'Talks', talks.filter(t => t.n.stage !== 'lost').length + offers.length], ['targets', 'Targets', null], ['search', 'Find players', null], ['scouting', 'Scouting', null]];
+  if (U.mtab === 'targets') U.mtab = 'shortlist';
+  const tab = U.mtab && ['talks', 'shortlist', 'scouting', 'youth', 'search', 'history'].includes(U.mtab) ? U.mtab : (talks.length || offers.length ? 'talks' : 'shortlist');
+  const shortN = S.shortlist.filter(id => { const p = TL.anyPlayer(id); return p && p.club !== S.clubId; }).length, youthN = (S.prospects || []).filter(p => p.youthReport && p.club !== S.clubId).length, repN = (S.prospects || []).filter(p => !p.youthReport && p.club !== S.clubId).length;
+  const tabs = [['talks', 'Talks', talks.filter(t => t.n.stage !== 'lost').length + offers.length], ['shortlist', 'Shortlist', shortN], ['scouting', 'Scouting', repN], ['youth', 'Youth', youthN], ['search', 'Find players', null], ['history', 'History', (S.ledger || []).length]];
   let body = '';
   if (tab === 'talks') {
     const buy = talks.map(({ p, n }) => n.stage === 'lost' ? tRow(p, `Signed elsewhere: ${n.rival} got there first`, [], '') : tRow(p, `${n.stage === 'terms' ? 'Fee agreed · wages next' : 'Buying from ' + TL.clubLabel(p)}${n.rival && n.stage === 'bid' ? ' · ' + n.rival + ' interested' : ''}`, n.stage === 'terms' ? [[n.fee ? fmtM(n.fee) : 'Free', 'fee'], [fmtW(n.demand) + '/wk', 'he wants']] : [[fmtM(n.hist[n.hist.length - 1].you), 'your offer'], [fmtM(n.ask), 'they want']], `<button class="btn primary" data-act="openp" data-arg="${p.id}">${n.stage === 'terms' ? 'Wages' : 'Your move'}</button>`)).join('');
@@ -3322,13 +3381,11 @@ function transfersView() {
     const wait = listed.map(p => tRow(p, 'Listed for sale · waiting for bids', [[fmtM(TL.value(p)), 'value']], `<button class="btn" data-act="list" data-arg="${p.id}">Unlist</button>`)).join('');
     body = `<section class="panel"><div class="p-h"><h2>Buying</h2></div><ul class="tlist">${buy || '<li class="trow empty">No talks open. Pick a target and make an offer.</li>'}</ul></section>
       <section class="panel"><div class="p-h"><h2>Selling</h2></div><ul class="tlist">${sell + wait || '<li class="trow empty">No bids. List a player in Squad or Club to invite offers.</li>'}</ul></section>`;
-  } else if (tab === 'targets') {
-    const seen = new Set(), list = [];
-    const push = p => { if (p && !seen.has(p.id) && p.club !== S.clubId) { seen.add(p.id); list.push(p); } };
-    S.shortlist.forEach(id => push(TL.anyPlayer(id)));
-    pickedForYou().forEach(e => push(e.p));
-    (S.prospects || []).forEach(push);
-    body = `<section class="panel"><div class="p-h"><h2>Targets</h2><span class="label">shortlist, scout picks, prospects</span></div><ul class="tlist">${list.slice(0, 24).map(targetRow).join('') || '<li class="trow empty">No targets yet. Brief your scout or search for players.</li>'}</ul></section>`;
+  } else if (tab === 'shortlist') {
+    const list = S.shortlist.map(id => TL.anyPlayer(id)).filter(p => p && p.club !== S.clubId);
+    body = `<section class="panel"><div class="p-h"><h2>Shortlist</h2><span class="label">tap ☆ on any player to add him</span></div><ul class="tlist">${list.map(targetRow).join('') || '<li class="trow empty">Nobody shortlisted. Star players from Scouting, Youth or Find players.</li>'}</ul></section>`;
+  } else if (tab === 'youth') { body = youthView();
+  } else if (tab === 'history') { body = historyView();
   } else if (tab === 'search') {
     const f = U.mf; let rr = TL.marketRows();
     if (f.pos !== 'ALL') rr = rr.filter(e => e.p.pos === f.pos);
@@ -3341,6 +3398,27 @@ function transfersView() {
   return `<div class="screen-top"><h1 class="h-screen">Transfers</h1><span class="label">${esc(windowTxt())} · budget <b class="num">${fmtM(S.budget)}</b></span></div>
     <div class="segtabs" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" class="${tab === k ? 'on' : ''}" data-act="mtab" data-arg="${k}" aria-selected="${tab === k}">${l}${n ? ` <span class="num">${n}</span>` : ''}</button>`).join('')}</div><div class="stack" style="margin-top:10px">${body}</div>`;
 }
+function youthView() {
+  const yr = (S.prospects || []).filter(p => p.youthReport && p.club !== S.clubId), grads = uc().players.filter(p => p.age <= 19).sort((a, b) => b.pot - a.pot), share = TL.scoutAlloc().youth;
+  return `<div class="grid2"><section class="panel"><div class="p-h"><h2>Youth reports</h2><span class="label">${share}% of scouting time</span></div><ul class="tlist">${yr.map(targetRow).join('') || `<li class="trow empty">${share ? 'Reports arrive at the start of each month. Free agents sign for wages only.' : 'Your scouts spend no time on youth.'}</li>`}</ul>
+    <div class="neg-links"><button class="linkbtn" data-act="mtab" data-arg="scouting">Change the youth share in Scouting</button></div></section>
+    <section class="panel"><div class="p-h"><h2>Your academy</h2><span class="label">under 20 · two graduates join each summer</span></div><ul class="tlist">${grads.map(p => tRow(p, `${p.pos} · ${p.age} · ${p.loan ? 'on loan' : p.con + (p.con === 1 ? ' year left' : ' years left')}`, [[ovr(p), 'now'], [p.pot, 'potential']], `<button class="btn" data-act="ownp2" data-arg="${p.id}">Profile</button>`)).join('') || '<li class="trow empty">No players under 20 yet.</li>'}</ul></section></div>`;
+}
+const GRADE_ORDER = 'ABCDF';
+function dealGrade(r) { return r ? `<span class="grade g-${r.g}" title="${esc(r.word)}" aria-label="Rated ${r.g}: ${esc(r.word)}">${r.g}</span>` : '<span class="grade g-none" aria-label="Not rated">–</span>'; }
+function historyView() {
+  const L = S.ledger || [], f = U.hf || 'all', rows = L.filter(l => f === 'all' || l.t === f);
+  const spent = L.filter(l => l.t === 'in').reduce((a, l) => a + (l.fee || 0), 0), got = L.filter(l => l.t === 'out').reduce((a, l) => a + (l.fee || 0), 0);
+  const rated = L.filter(l => l.rating), avg = rated.length ? GRADE_ORDER[Math.round(rated.reduce((a, l) => a + GRADE_ORDER.indexOf(l.rating.g), 0) / rated.length)] : null;
+  const verb = l => l.t === 'in' ? 'Signed' : l.t === 'out' ? 'Sold' : 'Renewed';
+  const det = l => l.t === 'in' ? `from ${esc(l.from || 'unknown')}` : l.t === 'out' ? `to ${esc(l.to || 'unknown')}${l.paid ? ' · paid ' + fmtM(l.paid) : ''}` : `${l.years || '?'} ${l.years === 1 ? 'year' : 'years'}${l.was ? ' · was ' + fmtW(l.was) + '/wk' : ''}`;
+  const row = l => `<li class="trow hist"><div class="t-main"><b>${verb(l)} ${esc(l.n)}</b><small>Season ${l.s}, week ${l.w}${l.pos ? ' · ' + l.pos + ', ' + l.age : ''} · ${det(l)}${l.nation && l.nation !== S.nation ? ' · ' + esc(TL.NATIONS[l.nation].name) : ''}</small>${l.rating ? `<small class="why">${esc(l.rating.notes.join(' · '))}</small>` : ''}</div><span class="t-num"><b class="num">${l.t === 'renew' ? '–' : l.fee ? (l.t === 'out' ? '+' : '−') + fmtM(l.fee) : 'Free'}</b><small>fee</small></span><span class="t-num"><b class="num">${l.wage ? fmtW(l.wage) : '–'}</b><small>per week</small></span>${dealGrade(l.rating)}</li>`;
+  return `<section class="panel"><div class="p-h"><h2>Transfer history</h2><span class="label">every deal, rated</span></div>
+    <div class="clubline" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px"><div><span class="label">Spent</span><b class="num">${fmtM(roundM(spent))}</b></div><div><span class="label">Received</span><b class="num">${fmtM(roundM(got))}</b></div><div><span class="label">Net</span><b class="num">${got - spent >= 0 ? '+' : '−'}${fmtM(roundM(Math.abs(got - spent)))}</b></div><div><span class="label">Average deal</span><b>${avg ? avg : '–'}</b></div></div>
+    <div class="chips" role="group" aria-label="Show">${[['all', 'All'], ['in', 'Signings'], ['out', 'Sales'], ['renew', 'Renewals']].map(([k, l]) => `<button class="chip${f === k ? ' on' : ''}" data-act="hfilter" data-arg="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+    <ul class="tlist" style="margin-top:10px">${rows.map(row).join('') || '<li class="trow empty">No deals yet.</li>'}</ul></section>`;
+}
+const roundM = v => Math.round(v * 1000) / 1000;
 // where the numbers sit: their ask, your offer, your scout's range, your budget
 function numberLine(marks, range) {
   const core = marks.filter(m => m.k !== 'budget'), max = Math.max(...core.map(m => m.v), range ? range[1] : 0) * 1.3 || 1, pc = v => Math.min(100, v / max * 100).toFixed(1);
@@ -3636,14 +3714,18 @@ function scoutView() {
   const list = pros.map(p => { const isNew = p.foundSeason === S.season && p.foundWeek >= S.week - 1; const [k1, k2] = TL.sellerKit(p); return `<button class="row" data-act="openp" data-arg="${p.id}">${kit(k1, k2, p.kit, 40)}<div class="main"><div class="t">${esc(p.n)}${isNew ? '<span class="newtag">NEW</span>' : ''}</div><div class="s">${p.pos} · ${p.age} · ${esc(TL.clubLabel(p))} · ${esc(p.brief || '')}</div></div><div style="text-align:center"><div class="ovr">${ovr(p)}</div>${potLabel(p)}</div><div class="price">${p.club === 'free' ? 'FREE' : fmtM(TL.askingPrice(p))}</div></button>`; }).join('');
   const rp = S.reportReady && TL.anyPlayer(S.reportReady);
   const slotUI = S.scout2 ? `<div class="slottabs">${[S.scout, S.scout2].map((s, i) => `<button class="${slot === i ? 'on' : ''}" data-act="slot2" data-arg="${i}">${avatar(SCOUT_LOOK[s.id] || SCOUT_LOOK.local, 32)}<span>${esc(s.name.split(' ')[0])}<br>${starsSvg(s.stars, 10)} <span style="font-weight:600">${s.job ? '· away' : '· free'}</span></span></button>`).join('')}</div>` : `<div class="card" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-style:dashed"><div style="flex:1"><b style="font:800 14px/1.2 Archivo,sans-serif">Second scout</b><div class="hint" style="margin:2px 0 0">Unlocks at coach rating ${TL.SCOUT2_REP} (Rising coach) · you're ${TL.coachRating()}. Two scouts, two countries at once.</div></div></div>`;
-  return `${screenH('Scout', 'scout', 'var(--teal)')}${scoutDeptPanel()}<div class="split" style="margin-top:10px"><div class="stack">${slotUI}${rp ? `<button class="row card stripe" style="--sc:var(--lime)" data-act="openp" data-arg="${rp.id}">${avatar(pLook(rp, TL.sellerKit(rp)[0]), 44)}<div class="main"><div class="t">Report in: ${esc(fullName(rp))}</div><div class="s">OVR ${ovr(rp)} · POT ${rp.pot} · tap to see everything</div></div><span class="newtag">NEW</span></button>` : ''}${sc.job ? assistant(`${esc(sc.name.split(' ')[0])} is away scouting. Back in ${sc.job.weeksLeft} ${sc.job.weeksLeft === 1 ? 'week' : 'weeks'}.`) : ''}${'' && assistant(sc.job ? `${esc(sc.name.split(' ')[0])} is out watching games. Nothing to do here until the report lands.` : `Tell ${esc(sc.name.split(' ')[0])} what we need and they'll go find it.`, true)}
-    <section class="card scoutcard stripe" style="--sc:var(--teal)">${avatar(SCOUT_LOOK[sc.id], 64)}<div style="flex:1"><b style="font-size:17px">${esc(sc.name)}</b><div style="margin:4px 0">${starsSvg(sc.stars, 16)}</div><div class="muted" style="font-size:13px">${esc(sc.note)}</div>${sc.stars < 5 ? `<div class="prog" role="meter" aria-label="Scout experience to next star" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, (sc.xp - (need[sc.stars - 1] || 0)) / (need[sc.stars] - (need[sc.stars - 1] || 0)) * 100))}" style="margin-top:8px;height:8px"><i style="width:${Math.min(100, (sc.xp - (need[sc.stars - 1] || 0)) / (need[sc.stars] - (need[sc.stars - 1] || 0)) * 100)}%;background:var(--gold)"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${need[sc.stars] - sc.xp} more ${need[sc.stars] - sc.xp === 1 ? 'report' : 'reports'} to ${sc.stars + 1} stars</div>` : ''}</div></section>
-    <section class="card"><div class="sec-h" style="margin-top:0"><h2>${job ? 'On the road' : 'New brief'}</h2></div>${form}</section>
-    <section class="card stripe" style="--sc:var(--gold)"><div class="sec-h" style="margin-top:0"><h2>Better scout, better finds</h2></div>
+  const trainHire = `
       <div class="moodline" style="gap:10px"><div><b>Train ${esc(sc.name.split(' ')[0])}</b><div class="hint" style="margin:2px 0 0">+1 star · faster trips, more finds, better players</div></div><button class="btn" data-act="scoutxp" data-arg="${slot}" ${sc.stars >= 5 || (S.coach.bank || 0) < TL.scoutUpgradeCost(slot) ? 'disabled' : ''} style="${sc.stars < 5 && (S.coach.bank || 0) >= TL.scoutUpgradeCost(slot) ? 'background:var(--gold);border-color:var(--black);color:var(--black)' : ''}">${sc.stars >= 5 ? 'Maxed' : TL.scoutUpgradeCost(slot) + ' XP'}</button></div>
       <div class="hint">You have ${S.coach.bank || 0} XP.</div>
-      ${sc.stars < 5 && slot === 0 ? `<div class="label" style="margin:12px 0 6px">Or hire someone better</div><div class="list">${TL.scoutMarket().map((o, i) => { const lockRep = TL.S.coach.rep < o.rep, used = S.hiredSeason === S.season, poor = o.fee > (S.scoutFund || 0), can = !lockRep && !used && !poor; return `<div class="row" style="padding:10px 12px">${avatar(SCOUT_LOOK[o.id], 40)}<div class="main"><div class="t">${esc(o.name)} ${starsSvg(o.stars, 12)}</div><div class="s">${esc(o.note)}</div><div class="s" style="font-weight:800;color:${can ? 'var(--win)' : 'var(--signal)'}">${lockRep ? 'Needs coach rating ' + o.rep + ' (you: ' + TL.coachRating() + ')' : used ? 'Already hired a scout this season' : poor ? 'Scout fund short by ' + fmtM(Math.round((o.fee - (S.scoutFund || 0)) * 1000) / 1000) : 'Ready to sign'}</div></div><button class="minibtn" data-act="hire" data-arg="${i}" ${can ? '' : 'disabled'} style="${can ? 'background:var(--teal);border-color:var(--black);color:var(--black)' : ''}">${fmtM(o.fee)}</button></div>`; }).join('')}</div><div class="hint">Paid from the scout fund (${fmtM(S.scoutFund || 0)}). Good scouts want a name to work for, and you can sign one per season.</div>` : ''}</section></div>
-    <section><div class="sec-h"><h2>Prospects</h2><span class="label">${pros.length} found</span></div>${cards ? `<div class="people">${cards}</div>${pros.length > 4 ? `<button class="morebtn" style="margin-top:10px" data-act="allpros">${U.allPros ? 'Show fewer' : 'Show all ' + pros.length}</button>` : ''}` : '<div class="card empty">Send your scout out. Prospects show up here.</div>'}</section></div>`;
+      ${sc.stars < 5 && slot === 0 ? `<div class="label" style="margin:12px 0 6px">Or hire someone better</div><div class="list">${TL.scoutMarket().map((o, i) => { const lockRep = TL.S.coach.rep < o.rep, used = S.hiredSeason === S.season, poor = o.fee > (S.scoutFund || 0), can = !lockRep && !used && !poor; return `<div class="row" style="padding:10px 12px">${avatar(SCOUT_LOOK[o.id], 40)}<div class="main"><div class="t">${esc(o.name)} ${starsSvg(o.stars, 12)}</div><div class="s">${esc(o.note)}</div><div class="s" style="font-weight:800;color:${can ? 'var(--win)' : 'var(--signal)'}">${lockRep ? 'Needs coach rating ' + o.rep + ' (you: ' + TL.coachRating() + ')' : used ? 'Already hired a scout this season' : poor ? 'Scout fund short by ' + fmtM(Math.round((o.fee - (S.scoutFund || 0)) * 1000) / 1000) : 'Ready to sign'}</div></div><button class="minibtn" data-act="hire" data-arg="${i}" ${can ? '' : 'disabled'} style="${can ? 'background:var(--teal);border-color:var(--black);color:var(--black)' : ''}">${fmtM(o.fee)}</button></div>`; }).join('')}</div><div class="hint">Paid from the scout fund (${fmtM(S.scoutFund || 0)}). Good scouts want a name to work for, and you can sign one per season.</div>` : ''}`;
+  const reports = pros.filter(p => !p.youthReport);
+  const jobTxt = s2 => s2.job ? (s2.job.type === 'player' ? 'Watching ' + esc(s2.job.focus) : 'On a search') + ' · back in ' + weeksTxt(s2.job.weeksLeft) : 'Free: needs a brief';
+  const scoutRow = (s2, i) => `<li class="trow"><button class="t-main" data-act="slot2" data-arg="${i}"><b>${esc(s2.name)} ${starsSvg(s2.stars, 12)}</b><small>${jobTxt(s2)}</small></button>${i === slot ? '<span class="label">Selected</span>' : `<button class="btn" data-act="slot2" data-arg="${i}">${s2.job ? 'View' : 'Brief'}</button>`}</li>`;
+  return `${screenH('Scout', 'scout', 'var(--teal)')}<div class="grid2"><div class="stack">
+    <section class="panel"><div class="p-h"><h2>Your scouts</h2></div><ul class="tlist">${[S.scout, S.scout2].filter(Boolean).map(scoutRow).join('')}</ul>${S.scout2 ? '' : `<p class="line-note" style="margin-top:10px">A second scout unlocks at coach rating ${TL.SCOUT2_REP}. You're ${TL.coachRating()}.</p>`}</section>
+    <section class="panel"><div class="p-h"><h2>${job ? esc(sc.name.split(' ')[0]) + ' is away' : 'Brief ' + esc(sc.name.split(' ')[0])}</h2></div>${form}</section>
+    <details class="panel"><summary class="p-h"><h2>Department and staff</h2><span class="label">time split, training, hiring</span></summary><div class="stack" style="margin-top:10px">${scoutDeptPanel()}${trainHire}</div></details>
+  </div><div class="stack"><section class="panel"><div class="p-h"><h2>Reports</h2><span class="label num">${reports.length}</span></div><ul class="tlist">${reports.map(targetRow).join('') || '<li class="trow empty">No reports yet. Brief a scout and the players he finds land here.</li>'}</ul></section></div></div>`;
 }
 
 // ---------- market ----------
@@ -3790,6 +3872,7 @@ function seasonView() {
   const offers = e.offers.map((o, i) => `<div class="offer"><div style="display:flex;gap:12px;align-items:center">${crest({ ...o, short: o.code || shortOf(o.name) }, 50)}<div style="flex:1"><div class="display" style="font-size:22px">${esc(o.name)}</div><div class="muted" style="font-size:13px;font-weight:600">${o.abroad ? `<span class="abroad">${esc(TL.NATIONS[o.nation].name)}</span> ` : ''}${esc(TL.NATIONS[o.nation || S.nation].tiers[o.tier])} · ${esc(o.target)} · budget ${fmtM(o.budget)}</div></div></div><button class="btn primary" data-act="takeoffer" data-arg="${i}">Take the job</button></div>`).join('');
   const nextTier = P.tiers[TL.clamp(S.league.tier + (e.outcome === 'promoted' ? 1 : e.outcome === 'relegated' ? -1 : 0), 0, 3)];
   return `<div class="stack" style="max-width:640px;margin:8px auto 0"><div class="result-hero"><div class="label" style="color:var(--lime)">Season ${S.season}</div><div class="display sc" style="font-size:60px">${title}</div><div style="font:700 15px/1.4 Archivo,sans-serif">${esc(line)}</div></div>${verdict}
+    ${e.prize && !e.midSeason ? `<section class="panel"><div class="p-h"><h2>Prize money</h2><b class="num">+${fmtM(e.prize.total)}</b></div><dl class="kv">${e.prize.lines.map(l => `<dt>${esc(l.label)}</dt><dd class="num">+${fmtM(l.amt)}</dd>`).join('')}</dl><p class="line-note" style="margin-top:10px">${e.sacked ? 'It stays with the club.' : `Added to next season's transfer budget if you stay at ${esc(c.name)}.`}</p></section>` : ''}
     <section><div class="sec-h"><h2>Job offers</h2><span class="label">${e.offers.length}</span></div><div class="list">${offers || '<div class="card empty">No clubs have called. Keep winning and they will.</div>'}</div></section>
     ${e.sacked ? '' : `<button class="btn big ${e.offers.length ? '' : 'primary'}" data-act="stay">Stay at ${esc(c.name)} · ${esc(nextTier)}</button>`}</div>`;
 }
@@ -3836,7 +3919,7 @@ function modalSheet() {
   if (md.type === 'scout2') return scout2Sheet();
   if (md.type === 'nego') return negoSheet();
   if (md.type === 'reveal') return revealSheet();
-  if (md.type === 'signed') return signedSheet();
+  if (md.type === 'signed' || md.type === 'deal') return signedSheet();
   if (md.type === 'confirmnew') return `<div class="overlay" role="dialog" aria-modal="true"><div class="sheet stack"><h3 class="display">Start a new career?</h3><p class="muted" style="margin:0">There's one save slot. Starting again deletes ${esc(S.coach.name)}'s career for good.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-act="closemodal">Keep career</button><button class="btn danger" data-act="confirmnew">Delete and restart</button></div></div></div>`;
   return '';
 }
@@ -4575,6 +4658,7 @@ function act(a, arg) {
     case 'lsubx': U.liveSub = null; render(); return;
     case 'lsubout': U.liveSub = { out: +arg }; render(); return;
     case 'lsubin': if (m && U.liveSub) { if (TL.queueSub(m, U.liveSub.out, +arg)) toast((TL.playerById(+arg) || {}).n + ' warming up. On at the next dead ball.'); } U.liveSub = null; render(); return;
+    case 'hfilter': U.hf = arg; render(); return;
     case 'mtab': U.mtab = arg; U.player = null; U.fullProf = false; render(); return;
     case 'fullprof': U.fullProf = !!arg; render(); window.scrollTo(0, 0); return;
     case 'cskill': { const r = TL.trainCoach(arg); toast(r.ok ? TL.STAT_LABELS[arg] + ' up · coach rating +1' : r.msg, r.ok ? 'good' : 'bad'); if (r.ok) SFX.level(); render(); return; }
@@ -4629,17 +4713,17 @@ function act(a, arg) {
     case 'years': U.terms.years = +arg; render(); return;
     case 'terms': { const p = TL.anyPlayer(U.player), fee = TL.negotiation(p).fee || 0, r = TL.offerTerms(p, U.terms.wage, U.terms.years); if (r.ok) { p.paid = fee; U.player = null; U.modal = { type: 'signed', pid: p.id }; SFX.cash(); award('first_sign'); if (p.age <= 21 && p.pot >= 75) award('wonderkid'); if (p.hot) award('hotsign'); } else toast(r.msg, 'bad'); render(); return; }
     case 'walk': { const p = TL.anyPlayer(U.player); TL.negotiation(p).stage = 'dead'; toast('You walked away'); render(); return; }
-    case 'offer': { const [id, y] = arg.split(':'); const o = (S.offers || []).find(x => x.id === id), pp = o && TL.playerById(o.pid); const paid = pp ? (pp.paid || 0) : 0; const msg = TL.respondOffer(id, y === '1'); toast(msg, y === '1' ? 'good' : null); U.sale = null; U.counter = null; if (y === '1' && o && o.fee > paid && /sold/.test(msg)) { award('profit'); if (paid > 0 && o.fee >= paid * 2) award('doubleup'); } render(); return; }
+    case 'offer': { const [id, y] = arg.split(':'); const o = (S.offers || []).find(x => x.id === id), pp = o && TL.playerById(o.pid); const paid = pp ? (pp.paid || 0) : 0; const msg = TL.respondOffer(id, y === '1'); if (y === '1' && /sold/.test(msg)) { SFX.cash(); U.modal = { type: 'deal' }; } else toast(msg, y === '1' ? 'good' : null); U.sale = null; U.counter = null; if (y === '1' && o && o.fee > paid && /sold/.test(msg)) { award('profit'); if (paid > 0 && o.fee >= paid * 2) award('doubleup'); } render(); return; }
     case 'renewopen': { const p = TL.playerById(+arg); U.renew = { pid: p.id, wage: Math.round(TL.renewCost(p) * .9 / 10) * 10, years: 2 }; render(); return; }
     case 'rwage': { const r = U.renew, step = r.wage < 1000 ? 10 : r.wage < 5000 ? 50 : 250; r.wage = Math.max(50, r.wage + step * +arg); render(); return; }
     case 'ryears': U.renew.years = +arg; render(); return;
     case 'rcancel': U.renew = null; render(); return;
-    case 'rok': { const r = TL.renew(U.renew.pid, U.renew.wage, U.renew.years); toast(r.msg, r.ok ? 'good' : 'bad'); if (r.ok) U.renew = null; render(); return; }
+    case 'rok': { const r = TL.renew(U.renew.pid, U.renew.wage, U.renew.years); if (r.ok) { U.renew = null; U.modal = { type: 'deal' }; } else toast(r.msg, 'bad'); render(); return; }
     case 'list': { const p = TL.playerById(+arg); p.listed = !p.listed; toast(p.listed ? p.n + ' is up for sale' : p.n + ' taken off the market'); render(); return; }
     case 'release': { toast(TL.release(+arg)); render(); return; }
     case 'shift': toast(TL.shiftBudget(+arg)); render(); return;
     case 'takeoffer': { const off = S.end && S.end.offers[+arg]; if (off && off.abroad) setTimeout(() => award('abroad'), 500); } TL.nextSeason(+arg); U.tab = 'hub'; U.result = null; S.welcomed = true; toast('New club, new start', 'good'); render(); window.scrollTo(0, 0); return;
-    case 'stay': TL.nextSeason(null); { const h = S.history, club = uc().name; if (h.length >= 2 && h.slice(-2).every(x => x.club === club)) setTimeout(() => award('loyal'), 500); } U.tab = 'hub'; U.result = null; toast('Season ' + S.season + ' begins', 'good'); render(); window.scrollTo(0, 0); return;
+    case 'stay': TL.nextSeason(null); { const h = S.history, club = uc().name; if (h.length >= 2 && h.slice(-2).every(x => x.club === club)) setTimeout(() => award('loyal'), 500); } U.tab = 'hub'; U.result = null; toast('Season ' + S.season + ' begins' + (S.lastPrize ? ' · prize money +' + fmtM(S.lastPrize) + ' in the budget' : ''), 'good'); render(); window.scrollTo(0, 0); return;
     case 'newcareer': U.modal = { type: 'confirmnew' }; ov.innerHTML = modalSheet(); return;
     case 'closemodal': U.modal = null; render(); return;
     case 'flip': { const i = +arg; if (!U.modal.flipped.includes(i)) U.modal.flipped.push(i); ov.innerHTML = revealSheet(); const p = TL.anyPlayer(U.modal.ids[i]); SFX.flip(); if (p) SFX.rare(TL.rarity(p)); if (p && (TL.rarity(p) === 'Epic' || TL.rarity(p) === 'Legendary') && navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} return; }
