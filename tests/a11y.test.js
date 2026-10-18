@@ -71,6 +71,8 @@ async function pass(browser, url, width) {
   await act('scoutpick'); await act('scoutok');
   if (!(await page.$('header.top'))) throw new Error('never reached the hub; page shows: ' + await page.evaluate(() => document.body.innerText.slice(0, 160).replace(/\n/g, ' ')));
   for (const tab of ['hub', 'squad', 'scout', 'market', 'calendar', 'office', 'career', 'todo']) { await act('tab', tab); await check(tab); }
+  await act('tab', 'squad'); await act('sqtab', 'players'); await page.evaluate(() => { const b = document.querySelector('.pr-main'); if (b) b.click(); }); await sleep(400); await check('player profile');
+  await act('closep'); await act('clubtab', 'season'); await check('season stats');
   await act('tab', 'hub'); await act('mmode', 'moments');
   await act('kickoff'); await check('pre-match');
   await byText('Kick off'); await sleep(1500); await check('live match');

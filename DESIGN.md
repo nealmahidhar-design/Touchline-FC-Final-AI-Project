@@ -85,6 +85,18 @@ Touchline is played from the coach's chair. Every screen answers one question: *
 
 **Scout fund:** you can move 10% of the transfer budget into the scout fund, and take back what you moved in. The club's own scouting grant stays in the fund.
 
+**Growth:** every player below his potential improves a little each week, faster when he plays.
+- **By age:** full rate at 21 and under, 75% at 22–24, 40% at 25–27, 15% at 28–30, and nothing at 31+. Ageing decline still happens at season end.
+- **Modifiers:** training focus, the coach's youth skill and personality (Professional, Dreamer) still count. Pre-season and break weeks count as training weeks.
+- **Where you see it:** a ▲ in the Players list, a "Recent growth" line on the profile, a Development line after matches, and "Improved: …" in the week summary.
+
+**Season stats and charts** (dataviz method: thin marks, one axis, a hover tooltip on every mark, a table view beside the season charts, identity never by colour alone):
+- **Colours:** us/for is blue `#4C8DF0`, them/against is orange `#D47A2E`. Both pass the CVD and contrast checks on the dark surface (ΔE 27). Single-series charts use ink.
+- **Club → Season:** stat tiles (position, played, W·D·L, goals, points), a form strip, a league-position line with the promotion and drop zones, goals per match (scored v conceded), and a player stats table (apps, goals, clean sheets, MOTM, average rating bar, last-10 sparkline).
+- **Player profile:** the season stat line, a match-rating trend, and an attribute radar against the squad average at his position.
+- **Players list:** average rating with a last-5 sparkline.
+- **Desk:** form plus a compact league-position chart.
+
 **Visual rules for v4:**
 - One accent: the club primary, used only for the main action, your team and the selected tab.
 - Panels are flat with 1px seams. No coloured stripes, no colour per section, no hard shadows.
