@@ -162,6 +162,33 @@ for (const nation of ['norway', 'colombia', 'korea']) {
   S.negotiations = {}; const p = others[0], n = TL.negotiation(p);
   const r = TL.submitBid(p, n.ask, {}, null); ok(r.ok && n.stage === 'terms', 'paying their price always agrees the fee');
 }
+// worldwide jobs: take a job in every job-offer country and play its whole season
+{
+  const world = Object.keys(TL.NATIONS).filter(k => !(TL.NATIONS[k].starters || []).length);
+  ok(world.length >= 10, `job-offer countries: ${world.length}`);
+  const lines = [];
+  for (const nation of world) {
+    const N0 = TL.NATIONS[nation];
+    ok(N0.clubs.length === 64 && [0, 1, 2, 3].every(t => N0.clubs.filter(c => c.tier === t).length === 16), `${nation}: 4 tiers of 16 clubs`);
+    ok(new Set(N0.clubs.map(c => c.code)).size === 64 && new Set(N0.clubs.map(c => c.town)).size === 64, `${nation}: unique codes and towns`);
+    ok(N0.clubs.every(c => c.kit.every(k => /^#[0-9A-F]{6}$/i.test(k)) && c.kit[0] !== c.kit[1]), `${nation}: two-colour kits`);
+    TL.begin({ nation: 'norway', currency: 'EUR', name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+    TL.S.week = TL.WEEKS + 1; TL.S.seasonOver = true; const end = TL.seasonEnd();
+    const club = TL.NATIONS[nation].clubs.find(c => c.tier === 1), info = { name: club.name, c1: club.kit[0], c2: club.kit[1], code: club.code, town: club.town, wid: club.id, crest: club.crest };
+    end.offers.push({ ...info, nation, abroad: true, tier: 1, q: 0, target: 'Finish top 10', budget: .6 });
+    TL.nextSeason(end.offers.length - 1);
+    ok(TL.S.nation === nation && TL.S.league.clubs.length === 16, `${nation}: moved, league of 16`);
+    TL.S.board.conf = 100; const keepJob = () => { TL.S.board.conf = Math.max(TL.S.board.conf, 60); };
+    let weeks = 0, matches = 0, windows = 0, open = false;
+    while (!TL.S.seasonOver && !TL.S.sacked && weeks < 200) { const wi = TL.windowInfo(); if (wi.open && !open) windows++; open = wi.open; keepJob(); if (TL.weekFixture()) { playMatch(); matches++; } else TL.advanceWeek(); weeks++; }
+    ok(TL.S.seasonOver, `${nation}: season reaches its end`);
+    ok(TL.S.league.clubs.every(c => TL.S.league.table[c.id].p === TL.WEEKS), `${nation}: every club played ${TL.WEEKS}`);
+    ok(windows === 2, `${nation}: two transfer windows (${windows})`);
+    const e2 = TL.seasonEnd();
+    lines.push(`${nation}:${TL.CAL[0].month}→${TL.CAL[TL.CAL.length - 1].month} ${matches}m ${TL.ord(e2.pos)}`);
+  }
+  console.log('  world  ' + lines.join(' · '));
+}
 console.log(fail ? `${fail} FAILURES` : 'ALL CHECKS PASSED');
 if (fail) process.exitCode = 1;
 // abroad: a well-known manager gets foreign offers; take one and check the new league
