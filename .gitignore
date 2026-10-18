@@ -3,4 +3,4 @@ files.zip
 files/
 .DS_Store
 tests/out/
-node_modules/
+node_modules
