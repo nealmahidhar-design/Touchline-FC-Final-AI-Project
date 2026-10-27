@@ -1,3 +1,7 @@
+# Regenerates the 13 job-offer countries in data/nations.json from tools/world_towns.py.
+# Usage: python3 -I tools/gen_world.py data/nations.json tools
+# It adds or replaces those countries and leaves Norway, Colombia and Korea alone (it re-indents the file).
+# Club words are local features checked against real club nicknames; the FIX table renames collisions.
 import json, sys, re, unicodedata, hashlib, importlib.util
 sys.path.insert(0, sys.argv[2])
 spec = importlib.util.spec_from_file_location('world_towns', sys.argv[2] + '/world_towns.py'); wt = importlib.util.module_from_spec(spec); spec.loader.exec_module(wt)

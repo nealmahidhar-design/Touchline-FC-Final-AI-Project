@@ -11,9 +11,10 @@ const CHROME = process.env.CHROME || [
 ].find(p => fs.existsSync(p));
 if (!CHROME) { console.error('No Chrome found: set CHROME=/path/to/chrome'); process.exit(1); }
 
-const TYPES = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
-  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
@@ -24,7 +25,7 @@ const overflow = [];
 
 async function main() {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const url = `http://127.0.0.1:${server.address().port}/touchline.html`;
+  const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--force-prefers-reduced-motion'] });
   try {
     for (const width of [1280, 390]) await pass(browser, url, width);

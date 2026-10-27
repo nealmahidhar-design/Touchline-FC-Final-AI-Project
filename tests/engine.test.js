@@ -1,9 +1,8 @@
 // Headless engine checks: node tests/engine.test.js
-// Loads the TL engine from touchline.html with the real world data and plays career starts and season ends.
+// Loads the TL engine from src/sim/engine.js with the real world data and plays career starts and season ends.
 const fs = require('fs');
 const path = require('path'), root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'touchline.html'), 'utf8');
-const src = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+const src = fs.readFileSync(path.join(root, 'src/sim/engine.js'), 'utf8').replace(/^export \{ TL \};?\s*$/m, '');   // the engine module, minus its export line
 const TL = new Function(src + '; return TL;')();
 TL.loadWorld(JSON.parse(fs.readFileSync(path.join(root, 'data/nations.json'), 'utf8')));
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('  FAIL', m); } };
@@ -126,7 +125,7 @@ for (const nation of ['norway', 'colombia', 'korea']) {
 }
 // shot camera (UI script): world left must draw on screen left for every preset and shooter position
 {
-  const ui = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][1][1], a = ui.indexOf('// ---------- camera:'), b = ui.indexOf('function keeperFrame');
+  const ui = fs.readFileSync(path.join(root, 'src/ui/app.js'), 'utf8'), a = ui.indexOf('// ---------- camera:'), b = ui.indexOf('function keeperFrame');
   const make = new Function('TL', 'U', 'Math', ui.slice(a, b) + '; return { makeCam, CAMS };');
   let bad = 0, n = 0;
   for (const dist of ['close', 'box', 'edge']) for (const lane of [-.8, 0, .8]) for (let i = 0; i < 5; i++) for (const side of [.1, .9]) {

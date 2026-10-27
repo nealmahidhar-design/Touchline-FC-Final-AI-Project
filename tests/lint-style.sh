@@ -1,6 +1,8 @@
 #!/bin/sh
 # Fails if banned styles creep back (DESIGN.md §15.2). Run: sh tests/lint-style.sh
-f="${1:-touchline.html}"; bad=0
+bad=0
+# with no argument: lint the stylesheet, the scripts and the page; with one: lint that file
+if [ -n "$1" ]; then f="$1"; else f=$(mktemp); cat src/styles.css src/sim/engine.js src/ui/app.js index.html > "$f"; fi
 check() { n=$(grep -c -E "$2" "$f"); if [ "$n" -gt 0 ]; then echo "FAIL $1: $n"; grep -n -o -E ".{0,50}($2).{0,30}" "$f" | head -5; bad=1; fi; }
 check "border-radius other than 0" 'border-radius:[^0;]|border-radius:0[.0-9]*[1-9]'
 check "gradient" 'gradient\('

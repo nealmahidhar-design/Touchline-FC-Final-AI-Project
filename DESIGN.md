@@ -1,5 +1,7 @@
 # Touchline — Design System & World Bible · v3.1
 
+> **Start with [`docs/PLAN.md`](docs/PLAN.md) and [`AGENTS.md`](AGENTS.md).** PLAN.md holds the current plan and open decisions and wins where this file disagrees. Since Oct 27 the game is a Vite project: the engine is `src/sim/engine.js`, the screens `src/ui/app.js`, the styles `src/styles.css`. Older references to `touchline.html` below mean those files.
+
 > **What this file is.** This is the single source of truth for how Touchline looks, feels and plays: brand, color, density, type, components, motion, the shot system, scouting, the calendar, screens and accessibility. **World data does not live here.** Every nation, tier, club, kit, starter hometown, calendar and name pool is in [`data/nations.json`](data/nations.json). This file describes the rules, the JSON holds the values, and if they disagree the JSON wins.
 >
 > **v3 → v3.1 changes (from the design review)**
