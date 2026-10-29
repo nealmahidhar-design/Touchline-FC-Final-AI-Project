@@ -1,9 +1,21 @@
 // Touchline engine: pure game logic, no DOM. Imported by the UI and by tests/engine.test.js.
 // ===== Touchline engine v2 (pure logic, no DOM) =====
 const TL = (() => {
-  let seed = Date.now() % 2147483647;
-  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-  function setSeed(s) { seed = (Math.abs(Math.floor(s)) % 2147483646) + 1; }
+  // ---------- labelled random streams (P0-1) ----------
+  // FNV-1a hash: string → uint32
+  function hash32(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // mulberry32: a fast, high-quality 32-bit PRNG
+  function mulberry32(seed) { return function() { seed += 0x6D2B79F5; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const streamCache = {};   // key: worldSeed + ':' + label → PRNG fn (stateful, advances on each call)
+  let activeRng = null;
+  function useStream(label) {
+    const key = (S && S.world ? S.world.seed : '0') + ':' + label;
+    if (!streamCache[key]) streamCache[key] = mulberry32(hash32(key));
+    activeRng = streamCache[key];
+  }
+  function clearStreams() { for (const k in streamCache) delete streamCache[k]; activeRng = null; }
+  function setSeed(seed) { if (!S) return; S.world = S.world || {}; S.world.seed = String(seed); clearStreams(); }
+  function rnd() { return activeRng ? activeRng() : (activeRng = mulberry32(hash32('boot:' + Date.now())), activeRng()); }
   const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const rf = (a, b) => a + rnd() * (b - a);
   const pick = arr => arr[Math.floor(rnd() * arr.length)];
@@ -416,6 +428,7 @@ const TL = (() => {
   // ---------- match ----------
   const PHASES = 30;
   function newMatch(homeId, awayId) {
+    useStream('match:' + S.season + ':' + S.week);
     const userHome = homeId === S.clubId;
     const opp = ensureAI(clubById(userHome ? awayId : homeId));
     opp._lu = autoLineup(opp, opp.formation); opp._luForm = opp.formation;
@@ -494,6 +507,7 @@ const TL = (() => {
     if (S.report && S.report.week === S.week && S.report.oppId === oppId && S.report.season === S.season) return S.report;
     const opp = ensureAI(clubById(oppId)); aiStrength(opp);
     const q = scoutQ('opp'), tier = REPORT_TIERS.find(t => q >= t[0])[1], keys = Object.keys(STYLES);
+    useStream('opp:' + S.season + ':' + S.week);
     const guess = (truth, options, conf) => rnd() < conf ? truth : pick(options.filter(o => o !== truth));
     const fConf = tier === 'Dossier' ? 1 : tier === 'Detailed' ? .95 : tier === 'Basic' ? .85 : .6;
     const sConf = clamp(Math.round((.6 + .38 * q) * 100) / 100, .6, .98);
@@ -896,11 +910,14 @@ const TL = (() => {
   }
   function youthReport() {   // first week of every month: the youth share of the scouting department reports in
     if (!S.scout || scoutAlloc().youth <= 0) return 0;
+    useStream('intake:' + S.clubId + ':' + S.season + ':' + S.calIdx);
     const Qy = scoutQ('youth'), k = Qy > .5 ? 2 : 1, T = TIER[S.league.tier], found = [];
     for (let i = 0; i < k; i++) {
       const p = genPlayer(T.base - 5 + Qy * 6 + rf(-2, 2), pick(['DEF', 'MID', 'FWD', 'MID', 'GK']), ri(15, 18));
       p.pot = clamp(p.pot + Math.round(Qy * ri(4, 10)), ovr(p), 94); p.club = 'free'; p.con = 0; p.scouted = true; p.youthReport = true;
-      p.foundWeek = S.week; p.foundSeason = S.season; p.brief = 'Youth report'; found.push(p);
+      p.foundWeek = S.week; p.foundSeason = S.season; p.brief = 'Youth report';
+      if (p.pot >= 90) p.legendary = true;
+      found.push(p);
     }
     S.prospects = found.concat(S.prospects || []).slice(0, 18);
     S.market = found.map(p => ({ pid: p.id, type: 'free' })).concat(S.market || []);
