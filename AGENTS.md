@@ -27,8 +27,8 @@ npm run build      # production build into dist/ (copies data/ alongside)
 | `src/sim/engine.js` | The game engine: pure logic, no DOM. Exports `TL` (state in `TL.S`, every rule and the match sim) |
 | `src/ui/app.js` | All screens, input and rendering (template strings into `#app`, delegated `data-act` click handling) |
 | `src/styles.css` | All styles. The authoritative design tokens are in the `:root` block near the end, followed by the "v4: the coach's view" layer |
-| `data/nations.json` | The world: 16 countries, clubs, calendars, name pools, palettes. Countries without `starters` are job-offer only |
-| `tools/gen_world.py`, `tools/world_towns.py` | Regenerate the 13 job-offer countries (see the header of `gen_world.py`) |
+| `data/nations.json` | World packs, clubs, calendars, name pools and palettes; Iberian and Nordic Peninsula are the new-career worlds |
+| `tools/gen_world.py`, `tools/world_towns.py` | Regenerate job-offer countries and the regional start worlds (see the generator header) |
 | `tests/` | `engine.test.js` (headless engine), `a11y.test.js` (axe-core in Chrome), `lint-style.sh` (banned styles), `camera-preview.js` (dev tool) |
 | `docs/PLAN.md` | **The plan and the open decisions.** Check it before building anything big |
 | `docs/BACKLOG.md` | Tasks with "done when" checks, in order |
@@ -62,7 +62,7 @@ npm run build      # production build into dist/ (copies data/ alongside)
 6. **Determinism is coming (Phase 0).** New game-state randomness should go through the engine's `rnd()` (soon labelled streams), never `Math.random()`. Purely visual randomness may use `Math.random()`.
 7. **No runtime AI-generated text.** Every in-game line comes from authored templates with tokens and variants.
 8. **The world is real towns** (until PLAN.md decision 1 says otherwise). Never use real club names or nicknames; club names are town plus a local feature.
-9. **Don't hand-edit `data/nations.json` for the 13 job-offer countries.** Change `tools/world_towns.py` and regenerate, so the generator stays the source of truth.
+9. **Don't hand-edit generated world data.** Change `tools/world_towns.py` and regenerate, so the generator stays the source of truth. Regional start worlds are assembled there from real-town source packs.
 10. **Keep changes small and focused.** One backlog task per change, with a clear commit message.
 
 ## Voice (for any text the player sees)

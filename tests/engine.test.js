@@ -34,14 +34,32 @@ for (const nation of ['norway', 'colombia', 'korea']) {
 // every starter hometown: right club, palette attached, fixed rival in the league
 const CUR = ['EUR', 'GBP', 'USD'];
 for (const nation of Object.keys(TL.NATIONS)) TL.starters(nation).forEach((h, i) => {
-  TL.begin({ nation, currency: CUR[i], hometown: h.wid, name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
+  TL.begin({ nation, currency: CUR[i % CUR.length], hometown: h.wid, name: 'T', born: '', age: 34, look: {} }); TL.pickScout('local'); TL.chooseClub(0);
   const me = TL.userClub(), riv = TL.clubById(TL.S.league.rival);
   ok(me.wid === h.wid, `${h.town}: club is the hometown`);
-  ok(me.palette && me.palette.primary === h.starter.palette.primary, `${h.town}: palette attached`);
-  if (h.starter.rival) ok(riv && riv.wid === h.starter.rival, `${h.town}: rival is ${h.rivalName}, got ${riv && riv.name}`);
-  ok(TL.fmtM(1).startsWith({ EUR: '€', GBP: '£', USD: '$' }[CUR[i]]), `${h.town}: currency`);
-  console.log(`  ${nation.padEnd(9)} ${h.town.padEnd(11)} ${me.short} ${me.palette.name.padEnd(10)} rival=${riv ? riv.name : '-'} ${TL.fmtM(6.8)}`);
+  ok(me.palette && me.palette.primary, `${h.town}: palette attached`);
+  if (h.starter && h.starter.palette) ok(me.palette.primary === h.starter.palette.primary, `${h.town}: starter palette preserved`);
+  if (h.starter && h.starter.rival) ok(riv && riv.wid === h.starter.rival, `${h.town}: rival is ${h.rivalName}, got ${riv && riv.name}`);
+  ok(TL.fmtM(1).startsWith({ EUR: '€', GBP: '£', USD: '$' }[CUR[i % CUR.length]]), `${h.town}: currency`);
+  if (i === 0) console.log(`  ${nation.padEnd(9)} ${h.town.padEnd(11)} ${me.short} ${me.palette.name.padEnd(10)} rival=${riv ? riv.name : '-'} ${TL.fmtM(6.8)}`);
 });
+{
+  ok(TL.START_REGIONS.map(n => n.id).sort().join(',') === 'iberia,nordic', 'only fictional peninsula worlds are new-career starts');
+  for (const nation of ['iberia', 'nordic']) {
+    const options = TL.starters(nation);
+    ok(options.length === 16, `${nation}: 16 clubs in the starting tier`);
+    const choice = options[7], before = TL.clubPreview(nation, choice.wid), again = TL.clubPreview(nation, choice.wid);
+    ok(JSON.stringify(before) === JSON.stringify(again), `${nation}: club preview is stable`);
+    ok(['attack', 'midfield', 'defense'].every(k => before.stats[k] >= 1), `${nation}: preview has attack, midfield and defense ratings`);
+    ok(before.stars.length === 3 && before.stars.every(p => p.n && p.pos), `${nation}: preview shows three spotlight players`);
+    const S = TL.begin({ nation, hometown: choice.wid, currency: 'EUR', name: 'Test', born: '', age: 34, look: {} });
+    ok(S.options.length === 16 && S.options[0].wid === choice.wid, `${nation}: selected club is first in the startup choices`);
+    TL.pickScout('local'); TL.chooseClub(0);
+    const chosen = TL.userClub();
+    ok(chosen.wid === choice.wid && TL.S.league.clubs.length === 16, `${nation}: selected club starts a full league`);
+    ok(before.stars.every(p => chosen.players.some(x => x.n === p.n && x.pos === p.pos && TL.ovr(x) === TL.ovr(p))), `${nation}: spotlight players match the selected squad`);
+  }
+}
 // shot model (DESIGN.md §8.6a): capped roll, grade outside s, off frame = deflections only
 {
   const base = .38, sh = { a: [60, 60, 40, 60, 60] }, ctx = { lane: 0, dist: 'box' };
@@ -127,13 +145,16 @@ for (const nation of ['norway', 'colombia', 'korea']) {
 {
   const ui = fs.readFileSync(path.join(root, 'src/ui/app.js'), 'utf8'), a = ui.indexOf('// ---------- camera:'), b = ui.indexOf('function keeperFrame');
   const make = new Function('TL', 'U', 'Math', ui.slice(a, b) + '; return { makeCam, CAMS };');
-  let bad = 0, n = 0;
-  for (const dist of ['close', 'box', 'edge']) for (const lane of [-.8, 0, .8]) for (let i = 0; i < 5; i++) for (const side of [.1, .9]) {
-    const seq = [.5, i / 5 + .01, side]; let k = 0; const M = Object.create(Math); M.random = () => seq[Math.min(k++, 2)];
+  let bad = 0, clipped = 0, n = 0;
+  for (const dist of ['close', 'box', 'edge']) for (const lane of [-.8, 0, .8]) for (let i = 0; i < 7; i++) for (const side of [.01, .99]) {
+    const seq = [.5, (i + .01) / 7, side]; let k = 0; const M = Object.create(Math); M.random = () => seq[Math.min(k++, 2)];
     const cam = make({ clamp: (v, x, y) => Math.max(x, Math.min(y, v)) }, { lastCam: -1 }, M).makeCam({ dist, lane });
     n++; if (!(cam.g(-1, 0).x < cam.g(1, 0).x && cam.g(0, 1).y < cam.g(0, 0).y)) bad++;
+    const b = cam.goalBounds;
+    if (b.left < 16 || b.right > 304 || b.top < 16 || b.bottom > 234) clipped++;
   }
   ok(bad === 0, `camera handedness: ${n - bad}/${n} views have left-left and up-up`);
+  ok(clipped === 0, `full goal stays inside the shot frame: ${n - clipped}/${n} camera and shooter combinations`);
 }
 // transfer talks: counters come down toward you but never below their real floor; insults hold; patience ends talks
 {

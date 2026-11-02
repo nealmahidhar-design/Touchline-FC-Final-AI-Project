@@ -16,9 +16,10 @@ const TL = (() => {
   // loadWorld() runs once at boot, before any career exists. Runtime-only conveniences:
   // n.tiers / n.tierNotes become arrays of names / notes (n.tierInfo keeps the full objects), n.towns lists every town.
   const C = (name, c1, c2, motto, shape) => ({ name, c1, c2, motto: motto || '', shape: shape || 'shield' });
-  const NATIONS = {}, CURRENCIES = [];
+  const NATIONS = {}, CURRENCIES = [], previewCache = new Map();
   function loadWorld(doc) {
     CURRENCIES.splice(0, CURRENCIES.length, ...doc.currencies);
+    previewCache.clear();
     for (const [id, n] of Object.entries(doc.nations)) {
       n.tierInfo = n.tiers;
       n.tiers = n.tiers.map(t => t.name);
@@ -46,9 +47,9 @@ const TL = (() => {
   const onColor = h => contrast(h, '#000000') >= contrast(h, '#FFFFFF') ? '#000000' : '#FFFFFF';
   // lighten toward white until the colour reads on the slate background and carries its own text
   function liftTo(h, min) { let c = h; for (let k = .05; k <= 1 && (contrast(c, '#111215') < min || contrast(c, onColor(c)) < 4.5); k += .05) c = mixHex(h, '#FFFFFF', k); return c; }
-  function paletteFor(club) {
+  function paletteFor(club, nationId) {
     if (club.palette) return club.palette;
-    const nat = NATIONS[S.nation], kit = [club.kit, club.kit2].filter(h => h && chroma(h) >= .04).sort((a, b) => chroma(b) - chroma(a));
+    const nat = NATIONS[nationId || (S && S.nation)], kit = [club.kit, club.kit2].filter(h => h && chroma(h) >= .04).sort((a, b) => chroma(b) - chroma(a));
     const primary = liftTo(kit[0] || nat.nationColor, 4.5);
     let secondary = kit[1] ? liftTo(kit[1], 3) : nat.nationColor;
     if (dE(secondary, primary) < .1) secondary = '#FFFFFF';
@@ -64,8 +65,8 @@ const TL = (() => {
   function starters(nationId) {
     const n = NATIONS[nationId];
     return n.starters.map(id => {
-      const c = n.clubs.find(x => x.id === id), rival = c.starter.rival && n.clubs.find(x => x.id === c.starter.rival);
-      return { ...clubInfo(c), region: c.region, starter: c.starter, rivalName: rival ? rival.name : null };
+      const c = n.clubs.find(x => x.id === id), rivalId = c.starter && c.starter.rival, rival = rivalId && n.clubs.find(x => x.id === rivalId);
+      return { ...clubInfo(c), region: c.region, starter: c.starter || null, rivalName: rival ? rival.name : null };
     });
   }
   function clubPool(nationId, tier) { return NATIONS[nationId].clubs.filter(c => c.tier === tier).map(clubInfo); }
@@ -749,20 +750,61 @@ const TL = (() => {
     S.coach.flash = { club: fbClub.name, kit: fbClub.c1, kit2: fbClub.c2, tier: highTier, pos: pick(['winger', 'striker', 'midfielder', 'centre-back']), year: 2026 - (S.coach.age - 27) };
     makeStars();
     // the hometown the player picked (one of the nation's three starters)
-    const home = starters(S.nation).find(x => x.wid === opts.hometown) || starters(S.nation)[0];
-    S.options = [home];
+    const choices = starters(S.nation), home = choices.find(x => x.wid === opts.hometown) || choices[0];
+    S.options = NATIONS[S.nation].regionPack ? [home, ...choices.filter(x => x.wid !== home.wid)] : [home];
     return S;
   }
   function makeStars() { const n = nation(), clubName = id => (n.clubs.find(c => c.id === id) || {}).name; S.stars = n.stars.map((s, i) => ({ id: 's' + i, fn: s.first, ln: s.last, nick: s.nick, pos: s.pos, ovr: s.ovr, age: s.age, club: clubName(s.club) })); }
   function pickScout(id) { const sc = SCOUTS.find(x => x.id === id) || SCOUTS[0]; S.scout = { ...sc, stars: 1, xp: 0, job: null }; }
+  function previewData(nationId, wid) {
+    const key = `${nationId}:${wid}`;
+    if (previewCache.has(key)) return previewCache.get(key);
+    const info = starters(nationId).find(x => x.wid === wid);
+    if (!info) throw new Error(`Unknown starting club ${wid} in ${nationId}`);
+    const previousS = S, previousSeed = seed;
+    try {
+      let h = 2166136261;
+      for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+      S = { nation: nationId, nextId: Math.max(1000, h >>> 0) * 100 };
+      setSeed(h >>> 0);
+      const club = newClub(info, 0, 0), lineup = autoLineup(club, '4-3-3');
+      let guard = 0;
+      while (guard++ < 30) {
+        const rating = stars(club, lineup);
+        if (rating === 2) break;
+        const delta = rating > 2 ? -1 : 1;
+        club.players.forEach(p => { p.a = p.a.map(v => clamp(v + delta, 15, 97)); });
+      }
+      club.players.forEach(p => { p.pot = Math.max(p.pot, ovr(p)); p.wage = wageFor(p); });
+      const average = ps => Math.round(ps.reduce((sum, p) => sum + ovr(p), 0) / Math.max(1, ps.length));
+      const best = (pos, count) => club.players.filter(p => p.pos === pos).sort((a, b) => ovr(b) - ovr(a)).slice(0, count);
+      const back = best('DEF', 4), mids = best('MID', 4), forwards = best('FWD', 3);
+      const starsPreview = [forwards[0], mids[0], back[0]].filter(Boolean).map(p => ({ ...p, a: p.a.slice() }));
+      const data = {
+        club: { ...club, players: club.players.map(p => ({ ...p, a: p.a.slice() })) },
+        stats: { attack: average(forwards), midfield: average(mids), defense: average(back.concat(best('GK', 1))), overall: teamOvr(club, lineup) },
+        stars: starsPreview,
+        nextId: S.nextId,
+      };
+      previewCache.set(key, data);
+      return data;
+    } finally {
+      S = previousS;
+      seed = previousSeed;
+    }
+  }
+  function clubPreview(nationId, wid) {
+    const data = previewData(nationId, wid);
+    return { club: { ...data.club, players: [] }, stats: { ...data.stats }, stars: data.stars.map(p => ({ ...p, a: p.a.slice() })) };
+  }
   function chooseClub(idx) {
     const info = S.options[idx];
-    const uc = newClub(info, 0, 0);
+    const preview = previewData(S.nation, info.wid);
+    S.nextId = Math.max(S.nextId || 1, preview.nextId);
+    const uc = { ...preview.club, id: 'c' + nid(), players: preview.club.players.map(p => ({ ...p })) };
+    uc.players.forEach(p => { p.club = uc.id; });
     if (info.starter) { uc.palette = info.starter.palette; uc.ground = info.starter.ground; uc.rivalWid = info.starter.rival; uc.board = info.starter.board; }
-    // force a two-star squad
-    let guard = 0;
-    while (guard++ < 30) { const s = stars(uc, autoLineup(uc, '4-3-3')); if (s === 2) break; const d = s > 2 ? -1 : 1; uc.players.forEach(p => { p.a = p.a.map(v => clamp(v + d, 15, 97)); }); }
-    uc.players.forEach(p => { p.pot = Math.max(p.pot, ovr(p)); p.wage = wageFor(p); });
+    else uc.palette = paletteFor(uc);
     S.clubId = uc.id;
     S.league = buildLeague(0, uc);
     S.formation = '4-3-3'; S.tactics = { press: 1, width: 1, tempo: 1 }; S.training = 'balanced';
@@ -972,7 +1014,7 @@ const TL = (() => {
   // ---------- scouting ----------
   const scoutAt = slot => slot === 1 ? S.scout2 : S.scout;
   // scouting trips go anywhere; distance sets the cost and the time
-  const CONTINENT = { norway: 'Europe', england: 'Europe', spain: 'Europe', germany: 'Europe', italy: 'Europe', france: 'Europe', netherlands: 'Europe', korea: 'Asia', japan: 'Asia', colombia: 'South America', brazil: 'South America', argentina: 'South America', usa: 'North America', mexico: 'North America', nigeria: 'Africa', australia: 'Oceania' };
+  const CONTINENT = { norway: 'Europe', england: 'Europe', spain: 'Europe', germany: 'Europe', italy: 'Europe', france: 'Europe', netherlands: 'Europe', iberia: 'Europe', nordic: 'Europe', korea: 'Asia', japan: 'Asia', colombia: 'South America', brazil: 'South America', argentina: 'South America', usa: 'North America', mexico: 'North America', nigeria: 'Africa', australia: 'Oceania' };
   const continentOf = id => CONTINENT[id] || 'Other';
   const tripReach = region => !region || region === S.nation ? 0 : continentOf(region) === continentOf(S.nation) ? 1 : 2;   // 0 home, 1 same continent, 2 further
   function scoutWeeks(region, slot) { const sc = scoutAt(slot) || S.scout, r = tripReach(region); return (sc.stars >= 2 ? 1 : 2) + (r === 2 && sc.stars >= 3 ? 1 : r); }
@@ -1533,7 +1575,7 @@ const TL = (() => {
 
   return {
     get S() { return S; }, set S(v) { S = v; },
-    get WEEKS() { return weeks(); }, MONTHS, calNow, calLabel, advanceWeek, simToNext, tournTable, zoneRules, zoneWord, conditions, get CAL() { ensureCal(); return S.cal; }, NATIONS, CURRENCIES, loadWorld, starters, setCurrency, paletteFor, STYLES, COUNTERS, maxCounters, counterHit, scoutReport, scoutQ, scoutRatings, scoutAlloc, setScoutAlloc, ensureAI, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
+    get WEEKS() { return weeks(); }, MONTHS, calNow, calLabel, advanceWeek, simToNext, tournTable, zoneRules, zoneWord, conditions, get CAL() { ensureCal(); return S.cal; }, NATIONS, CURRENCIES, loadWorld, starters, get START_REGIONS() { return Object.values(NATIONS).filter(n => n.startable); }, clubPreview, setCurrency, paletteFor, STYLES, COUNTERS, maxCounters, counterHit, scoutReport, scoutQ, scoutRatings, scoutAlloc, setScoutAlloc, ensureAI, leagueN, safeLine, fullName, TIER, ATTR, ATTR_SHORT, FORMATIONS, LAYOUT, SCOUTS, SHOUTS, PHASES, STAT_LABELS: { tactics: 'Tactics', manage: 'Man-management', youth: 'Youth development', negotiate: 'Negotiation' },
     begin, pickScout, chooseClub, clubPool, tierName, stars, ovr, value, clubById, userClub, playerById, anyPlayer, autoLineup, chemistry, teamOvr, strength,
     standings, position, wageBill, wageRoom, windowOpen, windowInfo, marketRows, AGE_GROW, askingPrice, negotiation, bidMood, agentHint, submitBid, valueRange, rateBuy, rateSale, rateRenewal, termsMood, offerTerms,
     respondOffer, renew, renewCost, release, shiftBudget, sendScout, scoutWeeks, weekFixture, startMatch, stepMatch, resolveChance, shout, sub, completeWeek,
