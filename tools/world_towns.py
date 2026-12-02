@@ -846,3 +846,74 @@ Liverpool NSW|New South Wales|Georges River|the Georges river
 Dandenong|Victoria|Ranges|the ranges
 Campbelltown|New South Wales|Macarthur|the southwest
 Salisbury|South Australia|Northern Plains|the northern plains"""]
+
+# Eight real towns per tier used to give the regional start worlds both sides
+# of each peninsula without exposing national leagues as new-career choices.
+PENINSULA_TOWNS = {
+ 'portugal': [
+"""Melgaço|Viana do Castelo|Castelo|the hilltop border castle
+Marvão|Portalegre|Muralhas|the walled ridge town
+Mértola|Beja|Guadiana|the river bend below the old keep
+Montalegre|Vila Real|Barroso|the high plateau and castle
+Alcoutim|Faro|Contrabandistas|the river crossing to Spain
+Piódão|Coimbra|Xisto|the schist houses on the hillside
+Vila Nova de Foz Côa|Guarda|Gravuras|the open-air rock art
+Peniche|Leiria|Berlengas|the fishing port and island reserve""",
+"""Viseu|Viseu|Cava|the old walled centre
+Castelo Branco|Castelo Branco|Jardim|the embroidered garden
+Beja|Beja|Torre|the tall castle tower
+Évora|Évora|Templo|the Roman temple in the old town
+Setúbal|Setúbal|Arrábida|the green ridge above the bay
+Portimão|Faro|Sardinha|the sardine quay
+Aveiro|Aveiro|Moliceiros|the striped canal boats
+Nazaré|Leiria|Ondas|the giant winter waves""",
+"""Coimbra|Coimbra|Académicos|the old university
+Braga|Braga|Bom Jesus|the hillside stairway
+Faro|Faro|Ria Formosa|the lagoon islands
+Guimarães|Braga|Berço|the old castle and birthplace
+Funchal|Madeira|Levadas|the hillside water channels
+Leiria|Leiria|Pinhal|the pine forest
+Santarém|Santarém|Gótico|the Gothic churches above the Tagus
+Chaves|Vila Real|Termas|the Roman bridge and hot springs""",
+"""Lisbon|Lisboa|Azulejos|the tiled hills and tram lines
+Porto|Porto|Ribeira|the riverfront lanes
+Sintra|Lisboa|Palácios|the hilltop palaces
+Cascais|Lisboa|Cidadela|the old sea fortress
+Amadora|Lisboa|Moinhos|the windmills above the city
+Almada|Setúbal|Cristo Rei|the statue above the Tagus
+Oeiras|Lisboa|Marquês|the palace gardens
+Matosinhos|Porto|Farol|the lighthouse and fishing docks"""],
+ 'sweden': [
+"""Kiruna|Norrbotten|Midnatt|the midnight sun
+Visby|Gotland|Ringmur|the medieval ring wall
+Ystad|Skåne|Bindingsverk|the half-timbered lanes
+Mora|Dalarna|Vasaloppet|the winter ski finish
+Falun|Dalarna|Koppar|the old copper mine
+Piteå|Norrbotten|Skärgård|the northern islands
+Östersund|Jämtland|Storsjö|the lake and mountain edge
+Varberg|Halland|Fästning|the sea fortress""",
+"""Luleå|Norrbotten|Gammelstad|the church-town lanes
+Skellefteå|Västerbotten|Bonnstan|the old parish cottages
+Umeå|Västerbotten|Björkar|the birch avenues
+Örnsköldsvik|Ångermanland|Höga Kusten|the high coast
+Sundsvall|Medelpad|Stenstan|the stone city
+Gävle|Gästrikland|Bocken|the winter straw goat
+Karlstad|Värmland|Klarälv|the river delta
+Borlänge|Dalarna|Tunabygden|the old farm country""",
+"""Uppsala|Uppland|Domkyrka|the cathedral towers
+Västerås|Västmanland|Mälaren|the lake harbour
+Örebro|Närke|Svampen|the water tower
+Linköping|Östergötland|Flyg|the aviation workshops
+Helsingborg|Skåne|Kärnan|the keep above the sound
+Jönköping|Småland|Vättern|the long lake shore
+Norrköping|Östergötland|Strömmen|the river through the mills
+Lund|Skåne|Stork|the old university town""",
+"""Stockholm|Uppland|Skärgård|the island harbour
+Gothenburg|Västergötland|Älv|the river mouth
+Malmö|Skåne|Öresund|the bridge across the sound
+Växjö|Småland|Glasriket|the glassworks country
+Eskilstuna|Södermanland|Smide|the old forge town
+Trollhättan|Västergötland|Slussar|the river locks
+Kristianstad|Skåne|Vattenrike|the wetland reserve
+Södertälje|Södermanland|Slussen|the canal passage"""],
+}

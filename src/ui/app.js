@@ -105,6 +105,46 @@ const darkC = c => { const h = c.replace('#', ''); const r = parseInt(h.slice(0,
 function kit(c1, c2, num, size = 40) {
   return `<svg class="kitsvg" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 8 L22 14 L6 30 L18 44 L26 37 L26 94 L74 94 L74 37 L82 44 L94 30 L78 14 L66 8 Q50 20 34 8 Z" fill="${c1}" stroke="#0B0D12" stroke-width="4" stroke-linejoin="round"/>${c2 && num == null ? `<rect x="44" y="12" width="12" height="82" fill="${c2}"/>` : ''}${num != null ? `<text x="50" y="74" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-stretch="condensed" font-size="34" fill="${darkC(c1) ? '#FFFFFF' : '#0B0D12'}">${num}</text>` : ''}</svg>`;
 }
+const CREST_MARKS = {
+  bridge: '<path d="M24 56 Q50 27 76 56 M30 54V69 M50 44V69 M70 54V69 M22 69H78"/>',
+  arch: '<path d="M24 68H76M31 68V53A19 19 0 0 1 69 53V68M50 34V68M23 74H77"/>',
+  houses: '<path d="M22 51L38 37L54 51V67H26V51ZM49 47L64 34L79 47V67H56M34 67V56H45V67M64 54V61"/>',
+  peak: '<path d="M22 65L43 39L51 49L63 30L80 65Z"/><path d="M38 45L44 48L49 43M57 40L63 44L68 38"/>',
+  wave: '<path d="M21 45Q31 36 41 45T61 45T81 45M21 58Q31 49 41 58T61 58T81 58M21 71Q31 62 41 71T61 71T81 71"/>',
+  sun: '<circle cx="50" cy="50" r="13"/><path d="M50 24V31M50 69V77M24 50H31M69 50H77M32 32L37 37M63 63L69 69M68 32L63 37M37 63L31 69"/>',
+  olive: '<path d="M50 73Q49 52 33 31M47 57Q31 55 27 45Q40 43 47 57ZM40 43Q41 29 53 24Q57 37 40 43ZM51 66Q62 62 72 67Q64 77 51 66ZM44 51Q56 43 69 47Q60 57 44 51Z"/>',
+  fish: '<path d="M25 50Q47 27 70 50Q47 73 25 50ZM70 50L82 39V61ZM39 47A3 3 0 1 0 39 53"/>',
+  tower: '<path d="M34 69V40L50 27L66 40V69ZM30 69H70M42 43V51M58 43V51M46 69V57H54V69"/>',
+  castle: '<path d="M25 69V39H34V31H43V39H57V31H66V39H75V69ZM20 69H80M38 50V57M62 50V57M46 69V56H54V69"/>',
+  anchor: '<circle cx="50" cy="31" r="7"/><path d="M50 38V72M35 51H65M28 58Q31 73 44 76L50 70L56 76Q69 73 72 58"/>',
+  heart: '<path d="M50 72L29 52C15 38 35 23 50 40C65 23 85 38 71 52Z"/><path d="M30 58H42L48 48L56 62L61 54H72"/>',
+  star: '<path d="M50 25L57 43L76 44L61 56L66 75L50 64L34 75L39 56L24 44L43 43Z"/>',
+  windmill: '<path d="M50 47V73M42 73H58M50 47L31 35M50 47L70 31M50 47L70 64M50 47L31 65M50 47V24"/>',
+  football: '<circle cx="50" cy="50" r="27"/><path d="M50 36L62 44L58 58H42L38 44ZM50 23V36M74 40L62 44M65 70L58 58M35 70L42 58M26 40L38 44"/>',
+};
+function crestMark(c) {
+  const text = `${c.name || ''} ${c.town || ''} ${c.hook || ''}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const clues = [
+    [/colgados|hanging|casas colgadas/, 'houses'],
+    [/puente|bridge|viaduct/, 'bridge'],
+    [/amantes|love|lovers|heart|corazon/, 'heart'],
+    [/acueduct|roman|arco|arch|ronda/, 'arch'],
+    [/river|duero|rio|waterfall|fjord|ishav|sea|boto|crab|coast|harbour|harbor|island/, 'wave'],
+    [/mount|peak|cumbre|serra|sierra|fjell|hill|cliff|cave/, 'peak'],
+    [/olive|olivar|grove|orchard|vine|citrus/, 'olive'],
+    [/castle|castillo|fort|wall|muralla/, 'castle'],
+    [/tower|clock|lighthouse/, 'tower'],
+    [/sun|solar|heat|desert|gold/, 'sun'],
+    [/wind|aero|airship|balloon/, 'windmill'],
+    [/anchor|port|sail|boat|fleet/, 'anchor'],
+    [/fish|trout|salmon|tuna|squid|skrei/, 'fish'],
+  ];
+  const match = clues.find(([pattern]) => pattern.test(text));
+  if (match) return match[1];
+  const id = String(c.id || c.code || c.name || 'touchline');
+  const hash = [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  return Object.keys(CREST_MARKS)[hash % Object.keys(CREST_MARKS).length];
+}
 function crest(c, size = 44) {
   const c1 = c.kit || c.c1, c2 = c.kit2 || c.c2 || '#FFFFFF', shape = c.shape || 'shield', sh = esc(c.short || (c.name || '').slice(0, 3).toUpperCase());
   const paths = {
@@ -118,7 +158,8 @@ function crest(c, size = 44) {
   const base = shape === 'roundel' ? `<circle cx="50" cy="50" r="44" fill="${c1}" stroke="#0B0D12" stroke-width="5"/>` : shape === 'oval' ? `<ellipse cx="50" cy="50" rx="36" ry="46" fill="${c1}" stroke="#0B0D12" stroke-width="5"/>` : `<path d="${paths[shape] || paths.shield}" fill="${c1}" stroke="#0B0D12" stroke-width="5" stroke-linejoin="round"/>`;
   const clip = 'cr' + Math.random().toString(36).slice(2, 8);
   const clipShape = shape === 'roundel' ? `<circle cx="50" cy="50" r="42"/>` : shape === 'oval' ? `<ellipse cx="50" cy="50" rx="34" ry="44"/>` : `<path d="${paths[shape] || paths.shield}"/>`;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${clip}">${clipShape}</clipPath></defs>${base}<g clip-path="url(#${clip})"><rect x="0" y="58" width="100" height="16" fill="${c2}"/></g>${shape === 'plate' ? '<g fill="#0B0D12"><circle cx="16" cy="16" r="3"/><circle cx="84" cy="16" r="3"/><circle cx="16" cy="84" r="3"/><circle cx="84" cy="84" r="3"/></g>' : ''}<text x="50" y="${shape === 'diamond' ? 54 : 50}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-stretch="condensed" font-size="${shape === 'diamond' ? 22 : 26}" fill="${darkC(c1) ? '#FFFFFF' : '#0B0D12'}">${sh}</text></svg>`;
+  const markInk = darkC(c2) ? '#FFFFFF' : '#0B0D12', mark = CREST_MARKS[crestMark(c)];
+  return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${clip}">${clipShape}</clipPath></defs>${base}<g clip-path="url(#${clip})"><path d="M0 70H100V100H0Z" fill="${c2}"/><path d="M0 76H100" stroke="#0B0D12" stroke-width="2" opacity=".55"/></g><circle cx="50" cy="45" r="27" fill="${c2}" stroke="#0B0D12" stroke-width="4"/><g class="crest-mark" fill="none" stroke="${markInk}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${mark}</g><text class="crest-code" x="50" y="91" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-stretch="condensed" font-size="16" fill="${markInk}">${sh}</text>${shape === 'plate' ? '<g fill="#0B0D12"><circle cx="16" cy="16" r="3"/><circle cx="84" cy="16" r="3"/><circle cx="16" cy="84" r="3"/><circle cx="84" cy="84" r="3"/></g>' : ''}</svg>`;
 }
 function starsSvg(n, size = 16) {
   let out = '';
@@ -148,8 +189,11 @@ function avatar(l, size = 120) {
   const beard = l.beard === 'full' ? `<path d="M38 62 Q40 88 60 90 Q80 88 82 62 Q74 74 60 74 Q46 74 38 62Z" fill="${hc}"/>` : l.beard === 'stubble' ? `<path d="M40 64 Q42 84 60 86 Q78 84 80 64 Q72 74 60 74 Q48 74 40 64Z" fill="${hc}" opacity=".35"/>` : '';
   return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/><path d="M18 120 Q20 92 60 90 Q100 92 102 120Z" fill="${l.jacket}" stroke="#0B0D12" stroke-width="3"/><path d="M52 90 L60 104 L68 90" fill="#fff" stroke="#0B0D12" stroke-width="2"/><rect x="52" y="74" width="16" height="18" fill="${sk}"/><ellipse cx="60" cy="54" rx="29" ry="33" fill="${sk}" stroke="#0B0D12" stroke-width="3"/>${beard}<circle cx="49" cy="54" r="3.2" fill="#0B0D12"/><circle cx="71" cy="54" r="3.2" fill="#0B0D12"/><path d="M52 70 Q60 74 68 70" fill="none" stroke="#0B0D12" stroke-width="2.6" stroke-linecap="round"/><path d="M43 46 L54 45 M66 45 L77 46" stroke="#0B0D12" stroke-width="2.6" stroke-linecap="round"/>${hair}<circle cx="60" cy="60" r="58" fill="none" stroke="#0B0D12" stroke-width="2.5"/></svg>`;
 }
-const NATION_CODE = { norway: 'NOR', colombia: 'COL', korea: 'KOR' };
-const nationTile = (P, size = 96) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${P.nationColor}"/><text x="50" y="62" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="30" fill="#000">${NATION_CODE[P.id] || ''}</text></svg>`;
+const NATION_CODE = { iberia: 'IB', nordic: 'ND', norway: 'NOR', colombia: 'COL', korea: 'KOR' };
+const nationTile = (P, size = 96) => {
+  const land = P.id === 'iberia' ? 'M27 21L44 14L62 21L75 35L69 48L78 62L69 77L55 84L45 73L32 69L25 54L18 43Z' : P.id === 'nordic' ? 'M48 13L62 18L66 31L61 43L70 54L62 65L66 77L52 88L41 79L47 67L39 56L45 45L39 33Z' : '';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${P.nationColor}"/><path d="${land}" fill="#111215" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="miter"/><text x="50" y="94" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="9" letter-spacing="1.5" fill="#111215">${NATION_CODE[P.id] || ''}</text></svg>`;
+};
 const SCOUT_LOOK = { local: { skin: 2, hairC: 4, hair: 'buzz', beard: 'full', jacket: '#0B0D12' }, youth: { skin: 0, hairC: 2, hair: 'long', beard: 'none', jacket: '#00A3A3' }, bargain: { skin: 3, hairC: 0, hair: 'curly', beard: 'stubble', jacket: '#F2B33D' } };
 function toast(msg, kind) { toastEl.textContent = msg; toastEl.className = 'toast' + (kind ? ' ' + kind : ''); toastEl.hidden = false; clearTimeout(U.toastT); U.toastT = setTimeout(() => { toastEl.hidden = true; }, 2600); }
 const uc = () => TL.userClub();
@@ -159,10 +203,12 @@ const form = arr => `<span class="form">${arr.map(r => `<span class="${r}">${r}<
 const tierRow = i => { const t = S.league.tier; return i < 2 && t < 3 ? 'promo' : i >= 2 && i < 6 && t < 3 ? 'po' : i >= TL.safeLine() && t > 0 ? 'rel' : ''; };
 const PAL_VARS = { primary: 'primary', 'on-primary': 'onPrimary', 'primary-press': 'primaryPress', secondary: 'secondary', 'on-secondary': 'onSecondary', good: 'good', 'on-good': 'onGood' };
 function applyTheme() {
-  const r = document.documentElement.style, p = S && S.started && S.league ? TL.paletteFor(uc()) : null;   // before a career: brand defaults
+  const d = S ? (!S.started && S.options && S.options[0] ? { nation: S.nation, hometown: S.options[0].wid } : null) : U.draft;
+  const pick = d && d.nation && d.hometown ? TL.clubPreview(d.nation, d.hometown).club : null;
+  const r = document.documentElement.style, p = S && S.started && S.league ? TL.paletteFor(uc()) : pick ? TL.paletteFor(pick, d.nation) : null;
   for (const [k, f] of Object.entries(PAL_VARS)) p ? r.setProperty('--' + k, p[f]) : r.removeProperty('--' + k);
   [1, 2, 3].forEach(n => p ? r.setProperty('--threat-' + n, p.threats[n - 1].hex) : r.removeProperty('--threat-' + n));
-  const nid = S ? S.nation : U.draft && ['nation', 'hometown', 'manager'].includes(U.step) ? U.draft.nation : null;
+  const nid = S ? S.nation : d && ['nation', 'hometown', 'manager'].includes(U.step) ? d.nation : null;
   nid ? r.setProperty('--nation', TL.NATIONS[nid].nationColor) : r.removeProperty('--nation');
 }
 const tierMark = t => `<span class="tiermark">${[0, 1, 2, 3].map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}${esc(TL.tierName(t))}</span>`;
@@ -900,22 +946,22 @@ function buyTalks() { return Object.entries(S.negotiations || {}).map(([id, n]) 
 // everything waiting on the coach, most pressing first: each is one decision with one button
 function deskCalls() {
   const out = [], c = uc(), wi = TL.windowInfo(), add = (rank, o) => out.push({ rank, ...o });
-  (S.offers || []).forEach(o => { const p = TL.playerById(o.pid); if (!p) return; add(1, { title: `${o.from} bid ${fmtM(o.fee)} for ${fullName(p)}`, detail: o.agreed ? `They agreed to ${fmtM(o.fee)}. Shake on it or walk away.` : `You paid ${p.paid ? fmtM(p.paid) : 'nothing'} for him. Counter, accept or say no.`, due: `Expires in ${weeksTxt(o.expires - S.week)}`, act: 'sale', arg: o.id, cta: 'Respond' }); });
+  (S.offers || []).forEach(o => { const p = TL.playerById(o.pid); if (!p) return; add(1, { title: `${o.from} bid ${fmtM(o.fee)} for ${fullName(p)}`, detail: o.agreed ? `Agreed · ${fmtM(o.fee)}` : `Offer · ${fmtM(o.fee)}`, due: `${weeksTxt(o.expires - S.week)} left`, act: 'sale', arg: o.id, cta: 'Respond' }); });
   buyTalks().forEach(({ p, n }) => {
     if (n.stage === 'lost') return;
-    if (n.stage === 'terms') return add(2, { title: `Agree wages with ${fullName(p)}`, detail: `${n.fee ? 'Fee agreed at ' + fmtM(n.fee) + '.' : p.club === 'loan' ? 'Loan agreed.' : 'Free agent: no fee.'} His agent wants about ${fmtW(n.demand)}/wk.`, due: wi.open ? `Window: ${weeksTxt(wi.left)}` : '', act: 'openp', arg: p.id, cta: 'Negotiate' });
-    add(1, { title: `${TL.clubLabel(p)} want ${fmtM(n.ask)} for ${fullName(p)}`, detail: `You offered ${fmtM(n.hist[n.hist.length - 1].you)}. Their patience: ${n.tries} of ${n.patience0 || 3}.${n.rival ? ` ${n.rival} are interested too.` : ''}`, due: wi.open ? `Window: ${weeksTxt(wi.left)}` : '', act: 'openp', arg: p.id, cta: 'Your move', hot: !!n.rival });
+    if (n.stage === 'terms') return add(2, { title: `Agree wages with ${fullName(p)}`, detail: `${n.fee ? fmtM(n.fee) + ' fee agreed' : p.club === 'loan' ? 'Loan agreed' : 'Free agent'} · ${fmtW(n.demand)}/wk`, due: wi.open ? `${weeksTxt(wi.left)} left` : '', act: 'openp', arg: p.id, cta: 'Negotiate' });
+    add(1, { title: `${TL.clubLabel(p)} want ${fmtM(n.ask)} for ${fullName(p)}`, detail: `Offer ${fmtM(n.hist[n.hist.length - 1].you)} · ${n.tries}/${n.patience0 || 3}${n.rival ? ' · rival bid' : ''}`, due: wi.open ? `${weeksTxt(wi.left)} left` : '', act: 'openp', arg: p.id, cta: 'Your move', hot: !!n.rival });
   });
   const rp = S.reportReady && TL.anyPlayer(S.reportReady);
-  if (rp) add(3, { title: `Scout report: ${fullName(rp)}`, detail: `Worth ${rangeTxt(rp)} by your scout's eye. Asking ${fmtM(TL.askingPrice(rp))}.`, act: 'openp', arg: rp.id, cta: 'Read' });
+  if (rp) add(3, { title: `Scout report · ${fullName(rp)}`, detail: `${rangeTxt(rp)} · ask ${fmtM(TL.askingPrice(rp))}`, act: 'openp', arg: rp.id, cta: 'Read' });
   const slots = TL.FORMATIONS[S.formation], inj = S.lineup.map(id => c.players.find(x => x.id === id)).filter(p => p && p.inj), empty = S.lineup.filter(x => !x).length;
-  if (inj.length || empty) add(2, { title: empty ? `Your XI has ${empty} empty ${empty === 1 ? 'spot' : 'spots'}` : `${fullName(inj[0])} is injured but in your XI`, detail: 'Fix the team sheet before kick-off.', act: 'tab', arg: 'squad', cta: 'Team sheet' });
+  if (inj.length || empty) add(2, { title: empty ? `${empty} ${empty === 1 ? 'place' : 'places'} open in your XI` : `${firstName(inj[0])} is injured`, detail: 'Team sheet needs a change', act: 'tab', arg: 'squad', cta: 'Team sheet' });
   const exp = c.players.filter(p => p.con <= 1 && !p.loan);
-  if (S.week >= 18 && exp.length) add(4, { title: `${exp.length} ${exp.length === 1 ? 'contract runs' : 'contracts run'} out this season`, detail: exp.slice(0, 3).map(p => p.n).join(', ') + (exp.length > 3 ? '…' : '') + '. Renew or let them go.', act: 'clubtab', arg: 'money', cta: 'Contracts' });
+  if (S.week >= 18 && exp.length) add(4, { title: `${exp.length} ${exp.length === 1 ? 'contract expires' : 'contracts expire'}`, detail: exp.slice(0, 2).map(p => firstName(p)).join(' · ') + (exp.length > 2 ? ' · +' + (exp.length - 2) : ''), act: 'clubtab', arg: 'money', cta: 'Contracts' });
   const g = (S.board.goals || []).find(x => !x.done && S.week >= x.week - 5 && TL.position() > x.n);
-  if (g) add(3, { title: `The board want ${TL.ord(g.n)} or higher by week ${g.week}`, detail: `You're ${TL.ord(TL.position())}.`, act: 'clubtab', arg: 'career', cta: 'Board' });
-  [S.scout, S.scout2].filter(sc => sc && !sc.job).forEach(sc => add(5, { title: `${sc.name.split(' ')[0]} is free`, detail: wi.open ? 'Brief your scout: what you know decides what you pay.' : 'Brief your scout before the window opens.', act: 'mtabgo', arg: 'scouting', cta: 'Brief' }));
-  if ((S.coach.bank || 0) >= 30) add(6, { title: `${S.coach.bank} XP to spend on training`, detail: 'Improve a player before you buy a replacement.', act: 'xpshop', arg: '', cta: 'Train' });
+  if (g) add(3, { title: `Board target · ${TL.ord(g.n)} or higher`, detail: `Now · ${TL.ord(TL.position())}`, act: 'clubtab', arg: 'career', cta: 'Board' });
+  [S.scout, S.scout2].filter(sc => sc && !sc.job).forEach(sc => add(5, { title: `${sc.name.split(' ')[0]} · scout available`, detail: wi.open ? 'Transfer window open' : 'Set a scouting brief', act: 'mtabgo', arg: 'scouting', cta: 'Brief' }));
+  if ((S.coach.bank || 0) >= 30) add(6, { title: `${S.coach.bank} XP · training ready`, detail: 'Spend on a player', act: 'xpshop', arg: '', cta: 'Train' });
   return out.sort((a, b) => a.rank - b.rank);
 }
 function callRow(k) { return `<li class="call${k.rank === 1 ? ' top' : ''}"><div class="c-txt"><b>${esc(k.title)}</b><span>${esc(k.detail)}</span></div>${k.due ? `<span class="c-due num">${esc(k.due)}</span>` : '<span class="c-due"></span>'}<button class="btn${k.rank === 1 ? ' primary' : ''}" data-act="${k.act}" data-arg="${esc(String(k.arg))}">${esc(k.cta)}</button></li>`; }
@@ -923,18 +969,38 @@ function nextMatchCard() {
   const fx = TL.weekFixture(), me = uc();
   if (!fx) return noMatchCard();
   const home = fx[0] === S.clubId, opp = TL.clubById(home ? fx[1] : fx[0]), md = S.matchMode || 'watch', r = TL.scoutReport();
-  return `<section class="panel nextm" aria-label="Next match"><div class="p-h"><h2>Next match</h2><span class="label">${esc(TL.tierName())} · week ${S.week} · ${home ? 'home' : 'away'}${S.league.rival === opp.id ? ' · derby' : ''}</span></div>
-    <div class="nm-row"><span class="nm-t">${crest(me, 30)}<b>${esc(me.name)}</b><small class="num">${TL.ord(TL.position())}</small></span><span class="nm-v">v</span><span class="nm-t">${crest(opp, 30)}<b>${esc(opp.name)}</b><small class="num">${TL.ord(TL.position(opp.id))}</small></span></div>
-    ${r ? `<button class="nm-rep" data-act="pmopen"><span>Scout report <b>${r.tier}</b></span><span>${r.threats.length} ${r.threats.length === 1 ? 'threat' : 'threats'} · ${r.styles.length ? esc(TL.STYLES[r.styles[0].key].name) : 'style unknown'}</span><span aria-hidden="true">›</span></button>` : ''}
+  return `<section class="panel nextm" aria-label="Next match" style="--home-kit:${me.kit};--away-kit:${opp.kit}">
+    <div class="nmatch-top"><b>UP NEXT</b><span>${esc(TL.tierName())} · MD ${S.week} · ${home ? 'HOME' : 'AWAY'}${S.league.rival === opp.id ? ' · DERBY' : ''}</span></div>
+    <div class="matchup"><svg class="match-pitch" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="398" height="148" fill="#12503A" stroke="#E8F2EB" stroke-width="2"/><path d="M200 1V149M1 75H35M365 75H399" fill="none" stroke="#E8F2EB" stroke-width="2"/><circle cx="200" cy="75" r="34" fill="none" stroke="#E8F2EB" stroke-width="2"/><circle cx="200" cy="75" r="3" fill="#E8F2EB"/><path d="M1 35H54V115H1M399 35H346V115H399" fill="none" stroke="#E8F2EB" stroke-width="2"/></svg>
+      <div class="match-team home"><div class="match-crest">${crest(me, 70)}</div><b>${esc(me.name)}</b><small>${TL.ord(TL.position())}</small></div>
+      <div class="match-mid"><span>VS</span><i aria-hidden="true"></i></div>
+      <div class="match-team away"><div class="match-crest">${crest(opp, 70)}</div><b>${esc(opp.name)}</b><small>${TL.ord(TL.position(opp.id))}</small></div>
+    </div>
+    ${r ? `<button class="nm-rep" data-act="pmopen"><span>SCOUT · ${r.tier}</span><span>${r.threats.length} threats${r.styles.length ? ' · ' + esc(TL.STYLES[r.styles[0].key].name) : ''}</span><span aria-hidden="true">›</span></button>` : ''}
     <div class="modepick" role="group" aria-label="How to play this match">${[['watch', 'Watch'], ['moments', 'Big moments'], ['quick', 'Quick sim']].map(([k, l]) => `<button class="${md === k ? 'on' : ''}" data-act="mmode" data-arg="${k}" aria-pressed="${md === k}">${l}</button>`).join('')}</div>
     <button class="btn primary big" data-act="kickoff">${md === 'quick' ? 'Get the result' : 'Kick off'}</button></section>`;
+}
+function careerIdentity() {
+  const c = uc(), P = TL.NATIONS[S.nation], squad = c.players;
+  const star = keyPlayers(c)[0]?.[0] || squad[0];
+  const avg = ps => Math.round(ps.reduce((n, p) => n + ovr(p), 0) / Math.max(1, ps.length));
+  const ratings = [
+    ['ATT', avg(squad.filter(p => p.pos === 'FWD').sort((a, b) => ovr(b) - ovr(a)).slice(0, 3))],
+    ['MID', avg(squad.filter(p => p.pos === 'MID').sort((a, b) => ovr(b) - ovr(a)).slice(0, 4))],
+    ['DEF', avg(squad.filter(p => ['GK', 'DEF'].includes(p.pos)).sort((a, b) => ovr(b) - ovr(a)).slice(0, 5))],
+  ];
+  return `<section class="club-identity" style="--club-primary:${c.kit};--club-secondary:${c.kit2}">
+    <div class="club-identity-main"><div class="identity-badge">${crest(c, 92)}</div><div class="identity-copy"><span class="label">${esc(P.name)} · ${esc(TL.tierName())} · S${S.season}</span><h2 class="display">${esc(c.name)}</h2><p>${esc(c.town)} · ${S.week} played</p></div><div class="club-rank"><small>PLACE</small><b>${TL.ord(TL.position())}</b></div></div>
+    <div class="identity-foot"><div class="identity-ratings">${ratings.map(([name, value]) => `<span><b>${value}</b><small>${name}</small></span>`).join('')}<span class="identity-ovr"><b>${TL.teamOvr(c, S.lineup)}</b><small>OVR</small></span></div>
+    <div class="identity-star">${avatar(pLook(star, c.kit), 54)}<span><small>PLAYER TO WATCH</small><b>${esc(firstName(star))}</b><em>${star.pos} ${ovr(star)} · ${esc(trait(star))}</em></span></div></div>
+  </section>`;
 }
 function hubView() {
   if (S.scout2New && !U.modal) { U.modal = { type: 'scout2' }; setTimeout(() => SFX.rare('Legendary'), 150); }
   const calls = deskCalls();
-  return `<div class="desk"><section class="panel calls"><div class="p-h"><h1 class="h-screen">Your calls</h1><span class="label num">${calls.length || 'none'}</span></div>
-    <ol class="calllist">${calls.map(callRow).join('') || '<li class="call empty">Nothing needs you. Play the match.</li>'}</ol></section>
-    <div class="desk-side">${nextMatchCard()}<section class="panel clubline" aria-label="Club status"><div><span class="label">League</span><b class="num">${TL.ord(TL.position())}</b></div><div><span class="label">Budget</span><b class="num">${fmtM(S.budget)}</b></div><div><span class="label">Wage room</span><b class="num">${fmtW(TL.wageRoom())}/wk</b></div><div><span class="label">Window</span><b>${esc(windowTxt().replace('Window ', ''))}</b></div><div style="grid-column:1 / -1"><span class="label">Form</span>${formStrip(S.seasonLog || [], 6)}</div><div style="grid-column:1 / -1">${(S.seasonLog || []).filter(x => !x.po).length >= 2 ? posChart(S.seasonLog, TL.leagueN(), true) : ''}<button class="linkbtn" data-act="clubtab" data-arg="season">Season stats</button></div></section></div></div>`;
+  return `<div class="career-desk">${careerIdentity()}<div class="desk"><section class="panel calls"><div class="p-h"><h1 class="h-screen">Manager inbox</h1><span class="label num">${calls.length || 'clear'}</span></div>
+    <ol class="calllist">${calls.map(callRow).join('') || '<li class="call empty">All quiet. Matchday is yours.</li>'}</ol></section>
+    <div class="desk-side">${nextMatchCard()}<section class="panel clubline" aria-label="Club status"><div><span class="label">League</span><b class="num">${TL.ord(TL.position())}</b></div><div><span class="label">Budget</span><b class="num">${fmtM(S.budget)}</b></div><div><span class="label">Wage room</span><b class="num">${fmtW(TL.wageRoom())}/wk</b></div><div><span class="label">Window</span><b>${esc(windowTxt().replace('Window ', ''))}</b></div><div style="grid-column:1 / -1"><span class="label">Form</span>${formStrip(S.seasonLog || [], 6)}</div><div style="grid-column:1 / -1">${(S.seasonLog || []).filter(x => !x.po).length >= 2 ? posChart(S.seasonLog, TL.leagueN(), true) : ''}<button class="linkbtn" data-act="clubtab" data-arg="season">Season stats</button></div></section></div></div></div>`;
 }
 // ---------- Transfers ----------
 function tRow(p, sub, nums, cta) {
@@ -1108,7 +1174,7 @@ function restoreFocus(id, pos) { if (!id) return; const el = document.getElement
 
 // ---------- onboarding ----------
 function stepsBar(n) { return `<div class="steps" role="img" aria-label="Step ${n} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
-function draft() { return U.draft || (U.draft = { currency: 'EUR', nation: 'norway', hometown: null, name: '', born: '', age: 34, look: { skin: 1, hairC: 0, hair: 'short', beard: 'stubble', jacket: '#2F5BFF' } }); }
+function draft() { return U.draft || (U.draft = { currency: 'EUR', nation: 'iberia', hometown: null, name: '', born: '', age: 34, look: { skin: 1, hairC: 0, hair: 'short', beard: 'stubble', jacket: '#2F5BFF' } }); }
 function onboarding() {
   const st = S ? (S.onb || 'flashback') : U.step;
   if (st === 'title') return `<div class="title-screen"><div class="brandband"><svg width="72" height="72" viewBox="0 0 120 120" aria-label="Touchline mark"><rect x="6" y="14" width="80" height="30" fill="#000"/><rect x="31" y="14" width="30" height="96" fill="#000"/><line x1="46" y1="52" x2="46" y2="100" stroke="var(--primary)" stroke-width="3"/><circle cx="100" cy="29" r="16" fill="#000" stroke="var(--primary)" stroke-width="4"/><path d="M100 21 L107.6 26.5 L104.7 35.5 L95.3 35.5 L92.4 26.5 Z" style="fill:var(--primary)"/></svg><div class="label">A coaching career game</div><div class="display big-t">Touchline</div><p>Start in the mud. Coach your way to the summit.</p></div>
@@ -1121,21 +1187,26 @@ function onboarding() {
   }
   if (st === 'nation') {
     const d = draft();
-    return `<div class="onb">${stepsBar(2)}<div><h1 class="display" style="font-size:36px;margin:0">Pick a nation</h1><p class="muted" style="margin:6px 0 0">This is where your career starts, at the very bottom.</p></div>
-    <div class="list">${Object.values(TL.NATIONS).filter(P => P.starters && P.starters.length).map(P => `<button class="pencard${d.nation === P.id ? ' on' : ''}" data-act="nation" data-arg="${P.id}" aria-pressed="${d.nation === P.id}">${nationTile(P)}<div><b>${esc(P.name)}</b><p>${esc(P.blurb)}</p><div class="tierchips">${P.tiers.map((t, i) => `<span${i === 0 ? ` style="background:${P.nationColor};color:#000"` : ''}>${esc(t)}</span>`).join('')}</div></div></button>`).join('')}</div>
+    return `<div class="onb world-select">${stepsBar(2)}<div class="onb-title"><span class="label">New career</span><h1 class="display">Pick a world</h1><p class="muted">64 clubs · four tiers</p></div>
+    <div class="world-grid">${TL.START_REGIONS.map(P => `<button class="world-card${d.nation === P.id ? ' on' : ''}" data-act="nation" data-arg="${P.id}" aria-pressed="${d.nation === P.id}" style="--region-color:${P.nationColor}">${nationTile(P, 120)}<span class="world-meta"><b class="display">${esc(P.name)}</b><span>16 clubs · four tiers</span><i>${P.tiers.map((t, i) => `<em>${i + 1}. ${esc(t)}</em>`).join('')}</i></span><span class="world-arrow" aria-hidden="true">→</span></button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="btn" data-act="go" data-arg="currency">Back</button><button class="btn primary big" data-act="go" data-arg="hometown">Continue</button></div></div>`;
   }
   if (st === 'hometown') {
     const d = draft(), P = TL.NATIONS[d.nation], opts = TL.starters(d.nation), cur = d.hometown || opts[0].wid;
-    const sw = (hex, name) => `<span style="display:inline-flex;align-items:center;gap:6px;font:600 12px/1 Archivo,sans-serif"><i style="display:inline-block;width:18px;height:18px;background:${hex};border:1px solid rgba(0,0,0,.25)"></i>${esc(name)}</span>`;
-    return `<div class="onb">${stepsBar(3)}<div><h1 class="display" style="font-size:36px;margin:0">Pick your hometown</h1><p class="muted" style="margin:6px 0 0">Three real towns in ${esc(P.tiers[0])}, ${esc(P.tierNotes[0].toLowerCase())}. Each club just sacked its manager eight games in. Its colours become yours.</p></div>
-    <div class="list">${opts.map(o => { const st = o.starter, pal = st.palette; return `<button class="optcard${cur === o.wid ? ' on' : ''}" data-act="hometown" data-arg="${o.wid}" aria-pressed="${cur === o.wid}">
-      <div class="hd">${crest({ ...o, short: o.code }, 60)}<div style="flex:1"><b>${esc(o.name)}</b>${starsSvg(2, 16)}<div class="motto">${esc(o.town)}, ${esc(o.region)} · ${esc(o.hook)}</div></div>${kit(o.c1, o.c2, null, 44)}</div>
-      <span style="font:600 14px/1.45 Archivo,sans-serif">${esc(st.story)}</span>
-      <div style="display:flex;flex-wrap:wrap;gap:10px">${sw(pal.primary, pal.colorNames.primary)}${sw(pal.secondary, pal.colorNames.secondary)}${sw(pal.good, pal.colorNames.good)}</div>
-      <span class="muted" style="font:600 13px/1.45 Archivo,sans-serif"><b>${esc(st.ground.name)}</b> · ${esc(st.ground.trait)}: ${esc(st.ground.note)}</span>
-      <span class="muted" style="font:600 13px/1.45 Archivo,sans-serif">${o.rivalName ? `Rival: ${esc(o.rivalName)} · ` : 'No local rival · '}${esc(st.board)}</span>
-      <span class="muted" style="font:600 13px/1.4 Archivo,sans-serif">Board goal: stay out of the bottom three</span></button>`; }).join('')}</div>
+    const cards = opts.map(o => ({ o, team: TL.clubPreview(d.nation, o.wid) }));
+    const selected = cards.find(x => x.o.wid === cur) || cards[0], team = selected.team, club = team.club;
+    const ratings = t => `<span class="club-rating"><b>${t.value}</b><small>${t.label}</small><i aria-hidden="true"><em style="width:${t.value}%"></em></i></span>`;
+    const playerTiles = team.stars.map(p => `<span class="spotlight-player">${avatar(pLook(p, club.kit), 52)}<b>${esc(TL.fullName(p.fn, p.n.split(' ').slice(1).join(' '), d.nation))}</b><small>${p.pos} · ${ovr(p)}</small></span>`).join('');
+    return `<div class="onb club-select">${stepsBar(3)}<div class="onb-title"><span class="label">${esc(P.name)} · ${esc(P.tiers[0])}</span><h1 class="display">Choose your club</h1><p class="muted">${cards.length} clubs · your first job</p></div>
+    <section class="club-feature" style="--club-primary:${club.kit};--club-secondary:${club.kit2}" aria-label="Selected club">
+      <div class="club-feature-head">${crest(club, 76)}<div><span class="label">Your club · ${esc(P.tiers[0])}</span><h2 class="display">${esc(club.name)}</h2><p>${esc(club.town)} · ${esc(club.hook)}</p></div>${kit(club.kit, club.kit2, null, 60)}</div>
+      <div class="club-ratings" role="group" aria-label="Team ratings">${ratings({ label: 'ATT', value: team.stats.attack })}${ratings({ label: 'MID', value: team.stats.midfield })}${ratings({ label: 'DEF', value: team.stats.defense })}</div>
+      <div class="club-spotlights"><span class="label">Players to watch</span><div>${playerTiles}</div></div>
+    </section>
+    <div class="club-grid" aria-label="Choose a club">${cards.map(({ o, team: t }) => `<button class="club-option${cur === o.wid ? ' on' : ''}" data-act="hometown" data-arg="${o.wid}" aria-pressed="${cur === o.wid}" style="--club-primary:${t.club.kit};--club-secondary:${t.club.kit2}">
+      <span class="club-option-top">${crest(t.club, 50)}<span><b>${esc(o.name)}</b><small>${esc(o.town)} · ${esc(o.region)}</small></span>${kit(t.club.kit, t.club.kit2, null, 40)}</span>
+      <span class="club-option-hook">${esc(o.hook)}</span><span class="club-option-ratings">${ratings({ label: 'ATT', value: t.stats.attack })}${ratings({ label: 'MID', value: t.stats.midfield })}${ratings({ label: 'DEF', value: t.stats.defense })}</span>
+    </button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="btn" data-act="go" data-arg="nation">Back</button><button class="btn primary big" data-act="go" data-arg="manager">Continue</button></div></div>`;
   }
   if (st === 'manager') {
@@ -1487,7 +1558,7 @@ function halfSheet(m) {
   const bench = c.players.filter(p => !m.lineup.includes(p.id) && !p.inj && !(m.subbed || []).includes(p.id)).sort((a, b) => ovr(b) - ovr(a));
   const seg = (k, labels) => `<div class="seg" role="group">${labels.map((l, i) => `<button class="${S.tactics[k] === i ? 'on' : ''}" data-act="tac" data-arg="${k}:${i}">${l}</button>`).join('')}</div><div class="hint">${TAC_HINT[k][S.tactics[k]]}</div>`;
   const subOut = U.subOut;
-  const tip = !(S.tips || {}).half ? `<div class="tipline">${avatar(S.coach.look, 34)}<span>Half-time is your moment. A team talk changes how we play for the second half, and you can swap tired players. Then start the second half.</span></div>` : '';
+  const tip = !(S.tips || {}).half ? `<div class="tipline">${avatar(S.coach.look, 34)}<span>Half-time: talk, change shape, make subs.</span></div>` : '';
   return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="hth"><div class="sheet ht-grid"><div class="stophead" style="display:flex;gap:12px;align-items:center"><div style="flex:1"><div class="label">Half-time · dressing room</div><h3 class="display" id="hth">${sc}</h3></div>${ringHTML('cd', 15)}</div>${tip}
     <div><div class="label" style="margin-bottom:6px">Team talk${m.talked ? ' · done' : ''}</div><div class="shouts" style="grid-template-columns:repeat(3,1fr)">${[['calm', 'Calm', 'Defence up'], ['fired', 'Fired up', 'Attack up'], ['demanding', 'Demanding', 'Control up']].map(([k, l, d]) => `<button class="btn${m.talked === k ? ' primary' : ''}" data-act="ttalk" data-arg="${k}" ${m.talked ? 'disabled' : ''} style="flex-direction:column;gap:2px;height:52px"><b>${l}</b><span style="font-size:10px;font-weight:600;opacity:.8">${d}</span></button>`).join('')}</div></div>
     ${impactPanel(m.lineup, 'Second half')}
@@ -1549,12 +1620,12 @@ function goalSvg(c) {
 function chanceBody(c) {
   const sh = c.info.shooter, pct = v => Math.round(v * 100) + '%';
   const head = `<div class="cin" style="padding-bottom:4px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="display chtitle" id="chh">Chance!</div>${c.flash ? `<div class="label" style="color:rgba(255,255,255,.75)">${c.minute}'</div>` : ringHTML('cd', U.chanceSecs || 8)}</div></div>`;
-  if (c.stage === 'splash') return `<div class="splash" data-act="chskip">${avatar(c.flash ? S.coach.look : pLook(sh, uc().kit), 84)}<div class="display big" id="chh">Chance!</div><div class="sub">${esc(firstName(sh))} breaks through ${c.flash ? 'on the edge of the box' : 'on goal'}!</div><div class="kbd">Tap to continue</div></div>`;
+  if (c.stage === 'splash') return `<div class="splash" data-act="chskip">${avatar(c.flash ? S.coach.look : pLook(sh, uc().kit), 84)}<div class="display big" id="chh">${c.flash ? 'For the winner' : 'Big chance'}</div><div class="sub">${esc(firstName(sh))} is through.</div><div class="kbd">Tap to shoot</div></div>`;
   if (c.stage === 'decide') {
     const mate = c.info.mate;
-    return `${head}<div class="cin" style="gap:10px"><div style="font:600 14px/1.4 Archivo,sans-serif;opacity:.9">${esc(firstName(sh))} is through. ${mate ? esc(firstName(mate)) + ' is free in the middle.' : ''} What's the call?</div>
-      <button class="opt shoot" data-act="chshoot">${avatar(pLook(sh, uc().kit), 46)}<div><b>Shoot · ${esc(firstName(sh))}</b><span class="d">Shot Power ${sh.a[0]} · Technical ${sh.a[1]} vs keeper ${c.info.gkDef}. You swipe the shot.</span></div><div class="odds">${pips(vibe(c.info.shootOdds)[1])}<small style="margin-top:5px">${vibe(c.info.shootOdds)[0]}</small></div></button>
-      ${mate ? `<button class="opt" data-act="chpass">${avatar(pLook(mate, uc().kit), 46)}<div><b>Pass to ${esc(firstName(mate))}</b><span class="d">${esc(firstName(sh))}'s Passing ${sh.a[4]} → ${esc(firstName(mate))}'s Shot Power ${mate.a[0]}. Automatic.</span></div><div class="odds">${pips(vibe(c.info.passOdds)[1])}<small style="margin-top:5px">${vibe(c.info.passOdds)[0]}</small></div></button>` : ''}
+    return `${head}<div class="cin" style="gap:10px"><div style="font:600 14px/1.4 Archivo,sans-serif;opacity:.9">${esc(firstName(sh))} is through.${mate ? ` ${esc(firstName(mate))} is free.` : ''}</div>
+      <button class="opt shoot" data-act="chshoot">${avatar(pLook(sh, uc().kit), 46)}<div><b>Shoot · ${esc(firstName(sh))}</b><span class="d">Power ${sh.a[0]} · technique ${sh.a[1]} · keeper ${c.info.gkDef}</span></div><div class="odds">${pips(vibe(c.info.shootOdds)[1])}<small style="margin-top:5px">${vibe(c.info.shootOdds)[0]}</small></div></button>
+      ${mate ? `<button class="opt" data-act="chpass">${avatar(pLook(mate, uc().kit), 46)}<div><b>Pass to ${esc(firstName(mate))}</b><span class="d">Passing ${sh.a[4]} → shot ${mate.a[0]}</span></div><div class="odds">${pips(vibe(c.info.passOdds)[1])}<small style="margin-top:5px">${vibe(c.info.passOdds)[0]}</small></div></button>` : ''}
       <button class="btn ghost" data-act="chauto" style="height:40px;font-size:13px">Let him decide</button></div>`;
   }
   if (c.stage === 'swipe') return swipeStage(c);
@@ -1607,9 +1678,9 @@ function chanceResolve(mode) {
 // The swipe is an adapter: it turns a gesture into a ShotInput { gx, gh, power, curve, type, grade }.
 // The engine (TL.shotCapped) alone decides the outcome; everything below only presents it.
 const SHOT_TIPS = [
-  ['Aim', 'Swipe from the ball toward a corner. Where you point is where it goes.'],
-  ['Power', 'Swipe speed is power. Land in the green band on the strip for a PERFECT strike.'],
-  ['Curl', 'Bow your swipe to bend it around the keeper.'],
+  ['Aim', 'Swipe toward a corner.'],
+  ['Power', 'Faster swipe. Harder shot.'],
+  ['Curl', 'Curve around the keeper.'],
 ];
 const powerCells = power => TL.clamp(Math.round(power / .065), 1, 20);
 const cellZone = n => n <= 5 ? 'weak' : n <= 8 ? 'soft' : n >= 11 && n <= 13 ? 'perfect' : n <= 15 ? 'sweet' : n <= 17 ? 'hot' : 'sky';
@@ -1644,14 +1715,17 @@ function shotCard(c, r, compact) {
 // ---------- camera: every big moment is filmed from a different angle ----------
 // World in metres: goal line on z = 0, goal 7.32 × 2.44 m centred on x = 0, the pitch runs toward −z.
 // The camera stands behind the shooter looking at goal; presets vary height, distance and side.
-const CAMS = [   // every camera sits on the shooter's line, straight behind the ball, so the ball is always bottom-centre; variety comes from height and distance (metres)
-  { id: 'striker', back: 4, h: 1.7 },      // behind the striker
-  { id: 'low', back: 2.5, h: .4 },         // ground level
-  { id: 'high', back: 10, h: 6.5 },        // high broadcast
-  { id: 'close', back: 1.8, h: 1.2 },      // over the shoulder
-  { id: 'drone', back: 14, h: 11 },        // steep from above: the goal's depth shows
+const CAMS = [
+  { id: 'striker', label: 'Behind the striker', back: 4, h: 1.7 },
+  { id: 'low', label: 'Ground level', back: 2.5, h: .4 },
+  { id: 'high', label: 'High broadcast', back: 10, h: 6.5 },
+  { id: 'close', label: 'Over the shoulder', back: 1.8, h: 1.2 },
+  { id: 'drone', label: 'From above', back: 14, h: 11 },
+  { id: 'left-oblique', label: 'Left-side replay', back: 5, h: 2.8, side: -4.5 },
+  { id: 'right-oblique', label: 'Right-side replay', back: 5, h: 2.8, side: 4.5 },
 ];
 const GW = 3.66, GH = 2.44;
+const SHOT_VIEW = { width: 320, height: 250, padX: 18, padY: 18 };
 const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
 function makeCam(c) {
   const d = (c.dist === 'close' ? 7 : c.dist === 'edge' ? 19 : 12) + (Math.random() - .5) * 2;
@@ -1660,19 +1734,21 @@ function makeCam(c) {
   if (i === U.lastCam) i = (i + 1 + Math.floor(Math.random() * (CAMS.length - 1))) % CAMS.length;   // never the same angle twice running
   U.lastCam = i;
   const v = CAMS[i];
-  const ball = [sx, .11, -d], C = [sx, v.h, -(d + v.back)];   // straight behind the ball
-  const f = v3.norm(v3.sub([sx, .7, -d * .45], C)),   // look down the shooter's line: ball and goal centre share screen x
+  const ball = [sx, .11, -d], C = [sx + (v.side || 0), v.h, -(d + v.back)];
+  const f = v3.norm(v3.sub([sx, .7, -d * .45], C)),
     r = v3.norm(v3.cross([0, 1, 0], f)), u = v3.cross(f, r);   // right-handed: world +x is screen right
   const raw = (X, Y, Z) => { const q = v3.sub([X, Y, Z], C), z = v3.dot(q, f); return [v3.dot(q, r) / z, v3.dot(q, u) / z, z]; };
-  // fit the goal and the ball into the 320 × 220 frame
-  const pts = [raw(-GW, 0, 0), raw(GW, 0, 0), raw(-GW, GH, 0), raw(GW, GH, 0), raw(ball[0], ball[1], ball[2])], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
-  const gw = Math.abs(pts[1][0] - pts[0][0]), W = c.dist === 'close' ? 270 : c.dist === 'edge' ? 190 : 230;
-  const F = Math.min(W / gw, 172 / (Math.max(...ys) - Math.min(...ys)), 290 / (Math.max(...xs) - Math.min(...xs)));
-  const ox = 160 - F * raw(ball[0], ball[1], ball[2])[0], oy = 16 + F * Math.max(...ys);   // the ball sits at the horizontal centre of every shot
+  // Fit the whole frame and the ball together; centring on the ball alone clips oblique views.
+  const frame = [[-GW - .08, 0, 0], [-GW - .08, GH + .08, 0], [GW + .08, 0, 0], [GW + .08, GH + .08, 0]];
+  const points = [...frame.map(q => raw(...q)), raw(ball[0], ball[1], ball[2])], xs = points.map(q => q[0]), ys = points.map(q => q[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const F = Math.min((SHOT_VIEW.width - 2 * SHOT_VIEW.padX) / (maxX - minX), (SHOT_VIEW.height - 2 * SHOT_VIEW.padY) / (maxY - minY));
+  const ox = SHOT_VIEW.width / 2 - F * (minX + maxX) / 2, oy = SHOT_VIEW.height / 2 + F * (minY + maxY) / 2;
   const p = (X, Y, Z = 0) => { const q = raw(X, Y, Z); return { x: ox + F * q[0], y: oy - F * q[1], z: q[2], ok: q[2] > .3 }; };
   const g = (gx, gh, z = 0) => p(gx * GW, gh * GH, z);   // a point on the goal face from normalised gx (−1..1), gh (0..1)
   const bp = p(ball[0], ball[1], ball[2]);
-  return { id: v.id, p, g, F, ballW: ball, ball: bp, ballR: TL.clamp(F * .11 / bp.z, 6.5, 14), goalW: Math.abs(g(1, 0).x - g(-1, 0).x) };
+  const goalPts = frame.map(q => p(...q)), goalBounds = { left: Math.min(...goalPts.map(q => q.x)), right: Math.max(...goalPts.map(q => q.x)), top: Math.min(...goalPts.map(q => q.y)), bottom: Math.max(...goalPts.map(q => q.y)) };
+  return { id: v.id, p, g, F, ballW: ball, ball: bp, ballR: TL.clamp(F * .11 / bp.z, 6.5, 14), goalW: Math.abs(g(1, 0).x - g(-1, 0).x), goalBounds };
 }
 // a ground or frame segment, sampled and clipped where it passes behind the camera
 function camLine(cam, a, b, n = 24) {
@@ -1751,7 +1827,7 @@ function swipeSvg(c) {
   const r = .06, bar = (x0, x1, y0, y1) => `<polygon points="${poly([cam.p(x0, y0, 0), cam.p(x0, y1, 0), cam.p(x1, y1, 0), cam.p(x1, y0, 0)])}"/>`;
   const frame = bar(-GW - r, -GW + r, 0, GH + r) + bar(GW - r, GW + r, 0, GH + r) + bar(-GW - r, GW + r, GH - r, GH + r);
   const B = cam.ball, R = cam.ballR, kshadow = cam.p((c.kx || 0) * GW, 0, -.4);
-  return `<svg id="sw" viewBox="0 0 320 220" aria-label="Goal. Swipe from the ball toward the goal to shoot." data-cam="${cam.id}">
+  return `<svg id="sw" viewBox="0 0 ${SHOT_VIEW.width} ${SHOT_VIEW.height}" aria-label="Goal. Swipe from the ball toward the goal to shoot." data-cam="${cam.id}">
     <g class="ln" stroke-width="1.4" fill="none" opacity=".45">${ground}</g>
     <g class="netfill"><polygon points="${backFill}"/><polygon points="${sideFill(-1)}"/><polygon points="${sideFill(1)}"/></g>
     <g class="ln" stroke-width=".8" fill="none" opacity=".4">${side}</g>
@@ -1766,11 +1842,13 @@ function swipeSvg(c) {
   </svg>`;
 }
 function swipeStage(c) {
+  if (!c.cam) { c.cam = makeCam(c); c.kf = keeperFrame(c); }
   const sh = c.info.shooter, tip = (S.shotTut || 0) < SHOT_TIPS.length ? SHOT_TIPS[S.shotTut || 0] : null;
-  return `<div class="cin" style="padding-bottom:4px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="display chtitle" id="chh">Chance!</div>${c.flash ? `<div class="label">${c.minute}'</div>` : ringHTML('cd', U.chanceSecs || STOP_TIMER.chance)}</div>${c.info.shooter && S.match && S.match.hotPlayers && S.match.hotPlayers[c.info.shooter.id] ? '<span class="tagHot">On a hot streak</span>' : ''}</div>
-  <div class="cin" style="padding-top:0;padding-bottom:6px"><span class="sitch">${esc({ cutback: 'Cut-back, six-yard box', rebound: 'Rebound in the box', through: 'Through on goal', cross: 'Cross to the back post', dribble: 'Beat his man in the box', edge: 'Space on the edge of the box', freekick: 'Free kick, 20 yards out' }[c.situation] || 'Through on goal')}${Math.abs(c.lane || 0) > .5 ? ' · tight angle' : ''}</span></div>
+  const situation = { cutback: 'Cut-back', rebound: 'Rebound', through: 'One on one', cross: 'Back-post cross', dribble: 'Take him on', edge: 'Room to shoot', freekick: 'Free kick' }[c.situation] || 'One on one';
+  return `<div class="shot-heading"><div><h2 class="display chtitle" id="chh">${c.flash ? 'For the winner' : 'Big chance'}</h2><span class="label">${c.flash ? '90′' : `${c.minute}′ · ${situation}${Math.abs(c.lane || 0) > .5 ? ' · tight angle' : ''}`}</span></div><span class="camera-label">${esc(CAMS.find(v => v.id === c.cam.id).label)}</span>${c.flash ? '' : ringHTML('cd', U.chanceSecs || STOP_TIMER.chance)}</div>
+  <div class="shot-player">${avatar(c.flash ? S.coach.look : pLook(sh, uc().kit), 42)}<b>${esc(firstName(sh))}</b>${c.info.shooter && S.match && S.match.hotPlayers && S.match.hotPlayers[c.info.shooter.id] ? '<span class="tagHot">On fire</span>' : ''}</div>
   ${tip ? `<div class="tuthint"><b>TIP ${(S.shotTut || 0) + 1}/3 · ${tip[0].toUpperCase()}</b> ${esc(tip[1])} <button data-act="shottutskip">Skip tips</button></div>` : ''}
-  <div class="swipewrap" id="swipewrap">${swipeSvg(c)}<div class="swipehint" id="swipehint">Swipe up to shoot ↑</div></div>${c.flash ? '<button class="btn sr-focus" data-act="autoshot">Shoot (keyboard)</button>' : ''}
+  <div class="swipewrap" id="swipewrap">${swipeSvg(c)}<div class="swipehint" id="swipehint">Swipe toward goal</div></div>${c.flash ? '<button class="btn sr-focus" data-act="autoshot">Shoot (keyboard)</button>' : ''}
   <div class="cin" id="swipecin">
   ${c.flash ? '' : '<button class="btn ghost" data-act="chback" style="height:38px;font-size:13px">Back</button>'}</div>`;
 }

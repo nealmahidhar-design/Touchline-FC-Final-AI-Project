@@ -1,6 +1,6 @@
 # Touchline — Backlog
 
-Small tasks with a clear "done when". Work top to bottom inside a phase. Every task: run `npm test` before finishing, and keep it green. Don't change the UI until the art direction (PLAN.md step 4) exists, unless the task says so.
+Small tasks with a clear "done when". Work top to bottom inside a phase. Every task: run `npm test` before finishing, and keep it green. UI work follows the visual-first, club-colored direction recorded in PLAN.md.
 
 ## Phase 0 — Foundations (from `moat-run.md`)
 

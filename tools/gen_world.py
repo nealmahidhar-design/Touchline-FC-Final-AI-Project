@@ -1,8 +1,9 @@
-# Regenerates the 13 job-offer countries in data/nations.json from tools/world_towns.py.
+# Regenerates the 13 job-offer countries and two regional start worlds in data/nations.json.
 # Usage: python3 -I tools/gen_world.py data/nations.json tools
-# It adds or replaces those countries and leaves Norway, Colombia and Korea alone (it re-indents the file).
+# Regional worlds use real-town source packs but fictional names, tiers, kits and crests.
+# It replaces generated packs, preserves the hand-built countries, and re-indents the file.
 # Club words are local features checked against real club nicknames; the FIX table renames collisions.
-import json, sys, re, unicodedata, hashlib, importlib.util
+import copy, json, sys, re, unicodedata, hashlib, importlib.util
 sys.path.insert(0, sys.argv[2])
 spec = importlib.util.spec_from_file_location('world_towns', sys.argv[2] + '/world_towns.py'); wt = importlib.util.module_from_spec(spec); spec.loader.exec_module(wt)
 path = sys.argv[1]; D = json.load(open(path, encoding='utf-8'))
@@ -103,6 +104,85 @@ for nid, m in META.items():
         "blurb": m['blurb'], "leagueSize": 16, "startable": False, "lang": m['lang'],
         "tiers": [{"index": i, "name": n, "local": None, "note": note} for i, (n, note) in enumerate(m['tiers'])], "calendar": CAL[m['cal']], "kitPool": KITPOOL, "reservedColorways": {}, "starters": [],
         "names": ({"family": last, "given": first, "shirt": "initials-family"} if m["order"] == "family-given" else {"first": first, "last": last}), "stars": stars, "clubs": clubs}
-for k in ['norway','colombia','korea']: D['nations'][k]['startable'] = True
+
+# Build compact source packs for Portugal and Sweden. Each contributes eight real towns
+# per tier to a fictional peninsula league; neither appears as a separate start world.
+PENINSULA_SOURCES = {
+ 'portugal': dict(first='Afonso Duarte Miguel João Tiago Gonçalo Martim Tomás Diogo Rui André Francisco Simão Nuno Luís Vasco Pedro', last='Silva Santos Ferreira Pereira Costa Oliveira Rodrigues Martins Sousa Fernandes Lopes Gomes Ribeiro Carvalho Almeida'),
+ 'sweden': dict(first='Erik Lars Anders Johan Nils Oskar Karl Axel Elias Hugo Viktor Arvid Emil Oscar William Isak', last='Andersson Johansson Karlsson Nilsson Eriksson Larsson Olsson Persson Svensson Gustafsson Pettersson Jonsson Jansson Hansson Bengtsson Lindberg'),
+}
+SOURCE_PACKS = {k: D['nations'][k] for k in ['spain', 'norway']}
+for nid, m in PENINSULA_SOURCES.items():
+    clubs, used = [], set()
+    for tier, block in enumerate(wt.PENINSULA_TOWNS[nid]):
+        lines = [line for line in block.strip().split('\n') if line.strip()]
+        assert len(lines) == 8, (nid, tier, len(lines))
+        for line in lines:
+            town, region, word, hook = [x.strip() for x in line.split('|')]
+            k1 = keys[h(nid + town) % len(keys)]; k2 = keys[h(town + nid + 'x') % len(keys)]
+            if k2 == k1 or (k1 in ('white','yellow','gold','lime','sky') and k2 in ('white','yellow','gold','lime','sky')): k2 = 'black' if k1 in ('white','yellow','gold','lime','sky','pink','orange') else 'white'
+            slug = re.sub(r'[^a-z0-9]+', '-', strip(town).lower()).strip('-')
+            clubs.append({"id": f"{nid[:2]}-{slug}", "code": code(town, used), "town": town, "region": region, "tier": tier, "name": f"{town} {word}", "hook": hook, "crest": CRESTS[h(town) % 5], "kit": [KITPOOL[k1], KITPOOL[k2]], "kitKeys": [k1, k2]})
+    first, last = m['first'].split(), m['last'].split()
+    top = [c for c in clubs if c['tier'] == 3]
+    stars = [{"first": first[(i * 3) % len(first)], "last": last[(i * 5 + 2) % len(last)], "nick": top[i]['name'].replace(top[i]['town'], '').strip(), "pos": ['FWD','MID','DEF','GK','FWD','MID'][i], "ovr": 91 - i, "age": 23 + (i * 3) % 9, "club": top[i]['id']} for i in range(6)]
+    SOURCE_PACKS[nid] = {"clubs": clubs, "stars": stars, "names": {"first": first, "last": last}, "nameOrder": "given-family"}
+
+# These are fictional football regions built from real-town source packs.
+# Club names, kits and crests stay fictional; the league names are authored for Touchline.
+REGIONS = {
+    'iberia': {
+        'sources': ['spain', 'portugal'], 'prefix': 'ib', 'name': 'Iberian Peninsula', 'flag': 'IB',
+        'color': '#E65A3B', 'colorName': 'Terracotta',
+        'blurb': 'Real towns. Fictional clubs. A football peninsula with its own four-tier climb.',
+        'tiers': [('El Barro', 'The mud'), ('El Polvo', 'The dust'), ('La Ladera', 'The slope'), ('La Cumbre', 'The summit')],
+    },
+    'nordic': {
+        'sources': ['norway', 'sweden'], 'prefix': 'nd', 'name': 'Nordic Peninsula', 'flag': 'ND',
+        'color': '#3D8BFF', 'colorName': 'Fjord',
+        'blurb': 'Real towns. Fictional clubs. A northern football world built for the long climb.',
+        'tiers': [('Myra', 'The bog'), ('Grusbanen', 'The gravel'), ('Lia', 'The hillside'), ('Toppen', 'The summit')],
+    },
+}
+for nid, m in REGIONS.items():
+    region = copy.deepcopy(SOURCE_PACKS[m['sources'][0]])
+    region['id'] = nid
+    region['name'] = m['name']
+    region['flag'] = m['flag']
+    region['nationColor'] = m['color']
+    region['nationColorName'] = m['colorName']
+    region['blurb'] = m['blurb']
+    region['tiers'] = [{"index": i, "name": name, "local": None, "note": note} for i, (name, note) in enumerate(m['tiers'])]
+    region['startable'] = True
+    region['regionPack'] = True
+    region['clubs'] = []
+    source_names, region_stars = {'first': [], 'last': []}, []
+    source_clubs = []
+    for source_id in m['sources']:
+        source = SOURCE_PACKS[source_id]
+        source_clubs.append(source['clubs'])
+        names = source.get('names') or {}
+        source_names['first'].extend(names.get('first') or names.get('given') or [])
+        source_names['last'].extend(names.get('last') or names.get('family') or [])
+        region_stars.extend(source['stars'])
+    for tier in range(4):
+        for clubs in source_clubs:
+            region['clubs'].extend(copy.deepcopy([club for club in clubs if club['tier'] == tier][:8]))
+    region['names'] = {key: list(dict.fromkeys(values)) for key, values in source_names.items()}
+    region['nameOrder'] = 'given-family'
+    region['stars'] = region_stars
+    region['starters'] = []
+    club_ids = {}
+    for club in region['clubs']:
+        old_id = club['id']
+        club['id'] = f"{m['prefix']}-{old_id}"
+        club_ids[old_id] = club['id']
+        club.pop('starter', None)
+    region['stars'] = [{**star, 'club': club_ids[star['club']]} for star in region['stars'] if star['club'] in club_ids]
+    region['starters'] = [club['id'] for club in region['clubs'] if club['tier'] == 0]
+    D['nations'][nid] = region
+
+for n in D['nations'].values():
+    n['startable'] = n['id'] in REGIONS
 json.dump(D, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(D['nations']), 'nations:', ', '.join(D['nations']))
