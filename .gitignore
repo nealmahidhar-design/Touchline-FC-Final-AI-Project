@@ -5,3 +5,5 @@ files/
 tests/out/
 node_modules
 dist/
+.env
+.env.local

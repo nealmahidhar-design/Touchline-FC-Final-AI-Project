@@ -1,6 +1,6 @@
 # Touchline — Plan
 
-*Neal and Zack · started Oct 27, 2026. This is the top-level plan; it outranks older notes in `DESIGN.md` where they disagree.*
+*Neal · started Oct 27, 2026. This is the top-level plan; it outranks older notes in `DESIGN.md` where they disagree.*
 
 ## Where we are
 
@@ -23,7 +23,7 @@ A playable web game: a coaching career from the bottom tier up, with fictional c
 
 | Step | What | Who |
 |---|---|---|
-| 1 | Decide the open questions below | Neal and Zack |
+| 1 | Decide the open questions below | Neal |
 | 2 | Move the game from one HTML file to a real project (Vite), so Antigravity can work in it. Behaviour unchanged, tests ported | Claude (done Oct 27, see `AGENTS.md`) |
 | 3 | Phase 0 foundations from the moat doc: world seed and split random streams, nobody deleted, the Chronicle, split saves | Antigravity or Claude, from `BACKLOG.md` |
 | 4 | Art direction: colorful, visual-first football presentation and club-colored team selection; style frames for 5 screens | Direction decided by Neal; continue with the core-screen redesign |
@@ -48,7 +48,7 @@ Fill these in before an agent builds on top of them. Each one changes data, save
 | 8 | **Save layout** | One slot split into World and Career | Yes, from Phase 0 (moat doc) | Proposed |
 | 9 | **Stack** | Vite + TypeScript, plain DOM screens today; React later if screens are rebuilt | Vite now; decide React with the UI rebuild | Proposed |
 
-The moat doc's own open questions (start rule, afterlife cap, ghost placement, fiction fixes, writing load, currency) are in [`moat-run.md`](moat-run.md#open-questions). The repo has Zack's integration notes, not the full Lore Bible; named Iberian anchors and the wider Argument system remain later work.
+The moat doc's own open questions (start rule, afterlife cap, ghost placement, fiction fixes, writing load, currency) are in [`moat-run.md`](moat-run.md#open-questions). The repo has the moat doc and its integration notes, not the full Lore Bible; named Iberian anchors and the wider Argument system remain later work.
 
 ## The FIFA-universe bar (required if the world is Iberia)
 
@@ -68,7 +68,7 @@ A fictional world has to feel like a FIFA career universe with invented names. P
 
 Most of this applies to the real-towns world too.
 
-## How Zack's moat doc fits
+## How the moat doc fits
 
 The full doc and its integration notes are in [`moat-run.md`](moat-run.md). In short:
 

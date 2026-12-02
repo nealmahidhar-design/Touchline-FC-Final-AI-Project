@@ -1,10 +1,10 @@
 # AGENTS.md — Touchline
 
-Instructions for AI coding agents (Antigravity, Cursor, Claude Code) working in this repo. Read this first, then `docs/PLAN.md`.
+Instructions for AI coding agents (Claude Code, Copilot, Antigravity, Cursor) working in this repo. For the AI 1010 final project, `SPEC.md` and `CLAUDE.md` come first; this file holds the code rules.
 
 ## What this is
 
-Touchline is a football coaching career game in the browser. You start a career in the bottom tier and climb. The core loop: transfer negotiations, the team sheet, matchday decisions and swipe-shot chances. Owners: Neal and Zack.
+Touchline is a football coaching career game in the browser. You start a career in the bottom tier and climb. The core loop: transfer negotiations, the team sheet, matchday decisions and swipe-shot chances. Owner: Neal.
 
 ## Run it
 
@@ -32,7 +32,7 @@ npm run build      # production build into dist/ (copies data/ alongside)
 | `tests/` | `engine.test.js` (headless engine), `a11y.test.js` (axe-core in Chrome), `lint-style.sh` (banned styles), `camera-preview.js` (dev tool) |
 | `docs/PLAN.md` | **The plan and the open decisions.** Check it before building anything big |
 | `docs/BACKLOG.md` | Tasks with "done when" checks, in order |
-| `docs/moat-run.md` | Zack's moat doc (persistent world, the Chronicle, seeds, afterlives) with integration notes |
+| `docs/moat-run.md` | The moat doc (persistent world, the Chronicle, seeds, afterlives) with integration notes |
 | `DESIGN.md` | The older, detailed design system and world bible. PLAN.md wins where they disagree |
 | `files/`, `files.zip` | The original design-canvas export. Not game code; don't edit |
 
@@ -60,7 +60,7 @@ npm run build      # production build into dist/ (copies data/ alongside)
    - no sideways scroll at 320 px wide.
 5. **Saves are sacred.** Any change to the shape of `TL.S` needs a migration so existing careers still load. The save version is checked in `Store.readLocal`.
 6. **Determinism is coming (Phase 0).** New game-state randomness should go through the engine's `rnd()` (soon labelled streams), never `Math.random()`. Purely visual randomness may use `Math.random()`.
-7. **No runtime AI-generated text.** Every in-game line comes from authored templates with tokens and variants.
+7. **AI-generated text only when grounded.** The final project adds an AI assistant manager (`SPEC.md`). Its answers may state as fact only what the game's records or state support, with citations checked by code before display, and it never changes game state directly. All other in-game lines still come from authored templates with tokens and variants.
 8. **The world is real towns** (until PLAN.md decision 1 says otherwise). Never use real club names or nicknames; club names are town plus a local feature.
 9. **Don't hand-edit generated world data.** Change `tools/world_towns.py` and regenerate, so the generator stays the source of truth. Regional start worlds are assembled there from real-town source packs.
 10. **Keep changes small and focused.** One backlog task per change, with a clear commit message.
